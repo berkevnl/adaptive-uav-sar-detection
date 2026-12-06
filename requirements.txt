@@ -1,0 +1,7 @@
+# Calistirma: betikler birbirini modul olarak icin aktarir; asagidaki PYTHONPATH'i ayarlayin (bkz. scripts/README.md)
+ultralytics>=8.4.0   # YOLO26 egitimi/cikarimi (8.4.212 ile test edildi)
+torch                # CUDA surumu icin https://pytorch.org kurulum komutunu kullanin
+torchvision          # NMS (dilimleme)
+opencv-python>=4.8
+numpy
+pillow
