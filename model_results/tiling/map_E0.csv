@@ -1,0 +1,4 @@
+altkume,goruntu,gt,mAP50,recall_conf025,precision_conf025,fp_per_goruntu_conf025
+heridal_val,165,313,0.6567,0.7859,0.4642,1.72
+sard_val,300,862,0.675,0.7529,0.5043,2.13
+val_toplam,465,1175,0.6706,0.7617,0.4926,1.98
