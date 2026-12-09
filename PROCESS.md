@@ -28,11 +28,12 @@
 
 **H2 – Bozulma analizi ve seçim:** `analyze.py` (dört ölçüt, ~1 ms), `select_enhancement.py` (kural, 5 karelik histerezis, kenar enerjisi denetimi), `tune_thresholds.py` (eşik arama) ve `robustness_sweep.py` yazıldı. Tür doğruluğu %93,4 (görülmemiş yarıda %92,2; hedef ≥ %90). Ölçütler denenerek seçildi: karanlık için parlaklığın alt %5'lik dilimi (ilk denemede %80,7), sis için karanlık kanal haritasının alt %5'lik dilimi (sis↔net %91,7 → %96,9). 15 birim test eklendi. Ayrıntılar: `docs/DEGRADATION_ANALYSIS.md`.
 
+**H4 – Uçtan uca hat:** `pipeline.py` yazıldı: analiz ve karar tüm kare için bir kez, iyileştirme her 640×640 karoya ayrı, ardından YOLO ve NMS. `tiled` ve `single` modları, `--enhance adaptive|none|dcp|clahe` ile ablasyon modları var. Yerel denemede adaptif mod 12 kareyi (4 gerçek, 8 sentetik bozulmuş) doğru sınıfladı, video girişinde histerezis beklendiği gibi 5. karede devreye girdi. Tek karo, yerel GPU: tespit ~11 ms, iyileştirme dahil ~22 ms (T4 değeri değil). Ayrıntı: `docs/PIPELINE.md`. Seçici, analiz+karar ve iyileştirme olarak ikiye ayrıldı (`decide`, `apply_method`).
+
 **Sınırlılıklar (rapora yazılacak):** Eşikler sentetik bozulmayla ayarlandı; gerçek sis ve gece verisiyle doğrulanmadı (hem gerçek bozulma hem insan etiketi içeren açık bir İHA seti bulunamadı). Net karelerin hataları bölgeye bağlı: HERIDAL BLA/SB bölgelerinde soluk sahneler sis, BRS bölgesinde gölgeli güneşli sahneler karanlık sanılıyor (gerçek hata, ek ölçütle ayrılamadı). Karma bozulma (sis + karanlık) kapsam dışı. İyileştirme parametreleri görüntü kalitesine göre sabitlendi, tespite göre optimize edilmedi.
 
 ## Sonraki adımlar
-1. `pipeline.py`: analiz, seçim, iyileştirme ve YOLO çıkarımını tek akışta birleştirmek (H4).
-2. Gecikmenin T4'te ölçülmesi, TensorRT FP16 ve n/s karşılaştırması (H4).
-3. Cyprus kırsal holdout için tam kare test seti (H3).
-4. H5 ablasyonu: aynı karolar ham, hep-DCP, hep-CLAHE ve adaptif olarak (eşleştirilmiş ölçüm). İyileştirmenin tespite katkısı burada ölçülecek.
-5. Kendi 100 görüntülük test seti (yetişmezse ertelenebilir). Gerçek gece/sis karesi için `WiSARDv1` ve RGBTDronePerson gibi kaynaklar değerlendirilebilir.
+1. Gecikmenin T4'te ölçülmesi (`pipeline.py --mode single`), TensorRT FP16 ve n/s karşılaştırması (H4).
+2. Cyprus kırsal holdout için tam kare test seti (H3).
+3. H5 ablasyonu: aynı karolar ham, hep-DCP, hep-CLAHE ve adaptif olarak (eşleştirilmiş ölçüm). İyileştirmenin tespite katkısı burada ölçülecek.
+4. Kendi 100 görüntülük test seti (yetişmezse ertelenebilir). Gerçek gece/sis karesi için `WiSARDv1` ve RGBTDronePerson gibi kaynaklar değerlendirilebilir.

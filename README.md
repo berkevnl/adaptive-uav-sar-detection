@@ -7,7 +7,7 @@ Samsun Üniversitesi, Yazılım Mühendisliği — YZM209 Sayısal Görüntü İ
 ## Amaç ve kapsam
 Sis, pus ve düşük ışık nedeniyle bozulan İHA arama-kurtarma görüntülerinde küçük insanları (kazazede) tespit etmek.
 
-Öneri planı: her karede bozulmayı hafif ölçütlerle sınıflandırıp uygun klasik iyileştirmeyi (Fast DCP veya LAB-CLAHE) seçmek, ardından YOLO26 ile tek sınıflı (`human`) tespit yapmak. Bozulma analizi ve kural tabanlı seçim modülü hazır ([`docs/DEGRADATION_ANALYSIS.md`](docs/DEGRADATION_ANALYSIS.md)); uçtan uca akışa (`pipeline.py`) bağlanması ve tespite katkısının ölçülmesi (H5) bekliyor. Aşağıdaki sonuçlarda iyileştirme kullanılmıyor.
+Öneri planı: her karede bozulmayı hafif ölçütlerle sınıflandırıp uygun klasik iyileştirmeyi (Fast DCP veya LAB-CLAHE) seçmek, ardından YOLO26 ile tek sınıflı (`human`) tespit yapmak. Bozulma analizi ve kural tabanlı seçim modülü hazır ([`docs/DEGRADATION_ANALYSIS.md`](docs/DEGRADATION_ANALYSIS.md)); uçtan uca akışa bağlandı ([`docs/PIPELINE.md`](docs/PIPELINE.md)); tespite katkısının ölçülmesi (H5) bekliyor. Aşağıdaki sonuçlarda iyileştirme kullanılmıyor.
 
 Kapsam: yalnızca görünür bant (RGB). Termal görüntüleme ve hareket bulanıklığı kapsam dışıdır.
 
@@ -36,14 +36,14 @@ Ayrıntılar: [`docs/COMPARISON.md`](docs/COMPARISON.md), [`model_results/`](mod
 | H1 | Veri seti ve sentetik bozulma hattı (~2.750 eğitim, 550 doğrulama karosu) | Tamamlandı |
 | H2 | Fast DCP ve LAB-CLAHE; 160×120 bozulma analizi, eşik araması, histerezis | Tamamlandı: tür doğruluğu %93,4 (hedef ≥ %90), analiz ~1 ms. Eşikler sentetik bozulmayla ayarlı, gerçek veride doğrulanmadı |
 | H3 | YOLO26s ve YOLO26n eğitimi, ablasyon | yolo26s ve yolo26n Colab'da eğitildi; yolo26n seçildi. Ablasyon yerine veri ve çıkarım deneyleri yapıldı (E0–E4) |
-| H4 | TensorRT FP16 ile gecikme ve çıkarım yöntemi | Dilimleme yöntemi sabitlendi; TensorRT yok; T4'te ölçüm yapılmadı |
+| H4 | TensorRT FP16 ile gecikme ve çıkarım yöntemi | Dilimleme yöntemi sabitlendi; analiz, seçim, iyileştirme ve tespit `pipeline.py` içinde tek akışta birleşti. TensorRT yok; T4'te gecikme ölçülmedi |
 | H5 | 100 görüntülük kendi test seti, zorlu koşul testleri | Başlanmadı |
 | H6 | Raporlama ve açık kaynak kod | Sürüyor. Haftalık ilerleme: [`PROCESS.md`](PROCESS.md) |
 
 ## Yapı
 
 ```
-scripts/            Betikler: data, imgproc, training, evaluation (ayrıntı: scripts/README.md)
+scripts/            Betikler: data, imgproc, training, evaluation, pipeline.py (ayrıntı: scripts/README.md)
 tests/              Birim testleri (python -m unittest discover -s tests -v)
 colab_notebooks/    Colab eğitim defteri (ayrıntı: colab_notebooks/README.md)
 model_results/      Deney sonuçları ve karşılaştırmalar (ayrıntı: model_results/README.md)

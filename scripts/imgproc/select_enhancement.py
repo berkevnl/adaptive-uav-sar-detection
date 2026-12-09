@@ -11,6 +11,9 @@ Kullanım:
     selector = EnhancementSelector()
     for frame in video:
         out, info = selector.process(frame)   # out: YOLO'ya verilecek kare
+
+Büyük karelerde (karo başına işleme) iki adım ayrı kullanılır: kare için `decide` bir kez,
+her karo için `apply_method` (pipeline.py böyle yapar).
 """
 import cv2
 import numpy as np
@@ -49,6 +52,23 @@ def edge_energy(img):
     return float(np.mean(np.hypot(gx, gy)))
 
 
+def apply_method(img, cls, edge_min_ratio=EDGE_MIN_RATIO):
+    """Sınıfa uygun iyileştirmeyi uygular. (çıktı, yöntem adı, geri alındı mı) döndürür.
+
+    Kalite denetimi: iyileştirme kenar enerjisini artırmadıysa zarar vermiş sayılır
+    ve ham görüntü döndürülür. edge_min_ratio = 0 denetimi kapatır.
+    """
+    if cls == HAZE:
+        out, method = fast_dcp(img), "fast_dcp"
+    elif cls == DARK:
+        out, method = lab_clahe(img), "lab_clahe"
+    else:
+        return img, "yok", False
+    if edge_energy(out) < edge_min_ratio * edge_energy(img):
+        return img, "yok", True
+    return out, method, False
+
+
 class EnhancementSelector:
     """Kareleri sırayla işler. Histerezis için önceki karelerin durumunu tutar,
     bu yüzden her video için ayrı bir nesne kullanılmalıdır."""
@@ -74,22 +94,15 @@ class EnhancementSelector:
                 self.state, self.candidate, self.streak = raw, None, 0
         return self.state
 
-    def process(self, frame):
-        """Kareyi analiz et, yöntemi seç, uygula. (çıktı kare, bilgi sözlüğü) döndürür."""
+    def decide(self, frame):
+        """Analiz + kural + histerezis. İyileştirme uygulamaz; karar bilgisini döndürür."""
         features = analyze(frame)
         raw = classify_frame(features, self.thr)
-        stable = self._stable_class(raw)
+        return {"raw_class": raw, "class": self._stable_class(raw), **features}
 
-        out, method = frame, "yok"
-        if stable == HAZE:
-            out, method = fast_dcp(frame), "fast_dcp"
-        elif stable == DARK:
-            out, method = lab_clahe(frame), "lab_clahe"
-
-        # Kalite denetimi: iyileştirme detayı artırmadıysa zarar vermiş say, ham kareyi kullan.
-        reverted = False
-        if out is not frame and edge_energy(out) < self.edge_min_ratio * edge_energy(frame):
-            out, method, reverted = frame, "yok", True
-
-        info = {"raw_class": raw, "class": stable, "method": method, "reverted": reverted, **features}
+    def process(self, frame):
+        """Kareyi analiz et, yöntemi seç, uygula. (çıktı kare, bilgi sözlüğü) döndürür."""
+        info = self.decide(frame)
+        out, method, reverted = apply_method(frame, info["class"], self.edge_min_ratio)
+        info.update(method=method, reverted=reverted)
         return out, info

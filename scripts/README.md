@@ -10,7 +10,7 @@ scripts/
   imgproc/       Klasik görüntü işleme çekirdeği (bozulma, analiz, iyileştirme, seçim)
   training/      Model eğitimi
   evaluation/    Doğrulama, hata analizi, çıkarım, süre ölçümü
-  pipeline.py    Uçtan uca akış (planlanan, H4)
+  pipeline.py    Uçtan uca akış: analiz, seçim, iyileştirme, tespit
 ```
 
 Bağımlılık yönü: `imgproc` hiçbir klasöre bağlı değildir ve veri setinden bağımsız çalışır. `data` yalnızca `imgproc`'u kullanır. `evaluation` ve `training`, `data` ve `imgproc`'u kullanabilir. `pipeline.py` en üsttedir, `imgproc` ve YOLO'yu birleştirir.
@@ -50,15 +50,16 @@ Bağımlılık yönü: `imgproc` hiçbir klasöre bağlı değildir ve veri seti
 
 ## Testler
 
-`python -m unittest discover -s tests -v` (proje kökünden). `tests/test_degradation.py`: analiz ölçütleri, kural, histerezis, kenar denetimi ve bozulma üretecini sınar. Veri setine gerek yoktur.
+`python -m unittest discover -s tests -v` (proje kökünden). `tests/test_degradation.py`: analiz ölçütleri, kural, histerezis, kenar denetimi ve bozulma üretecini sınar. `tests/test_pipeline.py`: karo yerleşimini sınar. Veri setine ve model ağırlığına gerek yoktur.
 
 Bozulma analizinin ayrıntıları: [`../docs/DEGRADATION_ANALYSIS.md`](../docs/DEGRADATION_ANALYSIS.md).
 
-## pipeline.py (planlanan, H4)
+## pipeline.py (uçtan uca hat)
 
-Tek giriş noktası: kare al → `analyze` → `select_enhancement` → seçilen iyileştirmeyi uygula → YOLO26 çıkarımı (dilimleme dahil). Çıktı: tespit kutuları, seçilen yöntem ve aşama başına süre. Hedef: T4'te toplam gecikme ≤ 33 ms.
+Tek giriş noktası: kare al → `analyze` → `select_enhancement` → seçilen iyileştirmeyi her karoya uygula → YOLO26 çıkarımı → NMS. Çıktı: tespit kutuları, seçilen yöntem ve aşama başına süre. Modlar: `tiled` (tam kare, nihai yöntem) ve `single` (tek 640 giriş, gecikme ölçümü). `--enhance adaptive|none|dcp|clahe` ile H5 ablasyonu için aynı karolar farklı hatlardan geçirilebilir. Ayrıntı: [`../docs/PIPELINE.md`](../docs/PIPELINE.md).
 
 Örnekler:
+- `python scripts/pipeline.py --weights <best.pt> --source <kare | klasör | video> --save-dir out/`
 - `python scripts/data/prepare_dataset.py --help`
 - `python scripts/evaluation/tiling.py map --model <best.pt> --out map_results.csv --holdout`
 - `python scripts/training/train_experiment.py --data <dataset> --work <work_dir> --out model_results/<deney>/yolo26n --model yolo26n --title "..." --change "..."`
