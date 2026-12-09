@@ -1,6 +1,6 @@
 # Betikler
 
-Betikler işlerine göre beş klasöre ayrılmıştır. Klasörler arası içe aktarma `scripts/` kökünden yapılır (`from imgproc.enhance import fast_dcp`). Her betik bu kökü `sys.path`'e kendisi ekler; ek bir `PYTHONPATH` ayarı gerekmez. Betikler proje kökünden çalıştırılır: `python scripts/<klasör>/<betik>.py`.
+Betikler işlerine göre dört klasöre ayrılmıştır; uçtan uca hat (`pipeline.py`) bunların üstündedir. Klasörler arası içe aktarma `scripts/` kökünden yapılır (`from imgproc.enhance import fast_dcp`). Her betik bu kökü `sys.path`'e kendisi ekler; ek bir `PYTHONPATH` ayarı gerekmez. Betikler proje kökünden çalıştırılır: `python scripts/<klasör>/<betik>.py`.
 
 ## Klasör yapısı
 
@@ -24,12 +24,12 @@ Bağımlılık yönü: `imgproc` hiçbir klasöre bağlı değildir ve veri seti
 
 ## imgproc/ (klasik görüntü işleme)
 
-| Betik | Durum | Ne yapar |
-|---|---|---|
-| `degrade.py` | Hazır | Sentetik sis (Koschmieder) ve düşük ışık (gama + gürültü) bozulması |
-| `enhance.py` | Hazır | Fast DCP (sis) ve LAB-CLAHE (düşük ışık) iyileştirmesi |
-| `analyze.py` | Hazır | Kareyi 160×120'ye küçültüp dört ölçüt çıkarır: `mean`, `std`, `dark` (karanlık kanal haritasının p5'i), `low` (parlaklığın p5'i). ~1 ms. Karar vermez, yalnızca ölçer |
-| `select_enhancement.py` | Hazır | Kural tabanlı seçim (`EnhancementSelector`): Fast DCP, LAB-CLAHE veya işlem yok. Histerezis (5 ardışık kare) ve Sobel kenar enerjisi denetimi (düşerse ham kare). Eşikler dosyanın başındadır |
+| Betik | Ne yapar |
+|---|---|
+| `degrade.py` | Sentetik sis (Koschmieder) ve düşük ışık (gama + gürültü) bozulması |
+| `enhance.py` | Fast DCP (sis) ve LAB-CLAHE (düşük ışık) iyileştirmesi |
+| `analyze.py` | Kareyi 160×120'ye küçültüp dört ölçüt çıkarır: `mean`, `std`, `dark` (karanlık kanal haritasının p5'i), `low` (parlaklığın p5'i). ~1 ms. Karar vermez, yalnızca ölçer |
+| `select_enhancement.py` | Kural tabanlı seçim (`EnhancementSelector`): Fast DCP, LAB-CLAHE veya işlem yok. Histerezis (5 ardışık kare) ve Sobel kenar enerjisi denetimi (düşerse ham kare). Eşikler dosyanın başındadır |
 
 ## training/ (eğitim)
 
@@ -39,14 +39,14 @@ Bağımlılık yönü: `imgproc` hiçbir klasöre bağlı değildir ve veri seti
 
 ## evaluation/ (değerlendirme ve ölçüm)
 
-| Betik | Durum | Ne yapar |
-|---|---|---|
-| `evaluate.py` | Hazır | Eğitilmiş modelleri doğrulama alt kümelerinde ölçer |
-| `analyze_errors.py` | Hazır | Kaçan insanlar, yanlış alarmlar, koşul etkisi ve büyük girdi boyutu analizi |
-| `tiling.py` | Hazır | Dilimleme çıkarımı. Alt komutlar: `compare` (tek geçiş ve dilimleme), `sweep` (conf × NMS IoU), `variants` (adım, TTA, 800 px), `map` (tam kare mAP50; `--holdout`) |
-| `benchmark.py` | Hazır | Fast DCP ve LAB-CLAHE için süre (medyan, p95) ve kalite (PSNR, SSIM) ölçümü. T4 gecikme ölçümü de buraya eklenecek (H4) |
-| `tune_thresholds.py` | Hazır | Doğrulama setinde ızgara aramayla bozulma eşiklerini seçer (`docs/thresholds.json`), tür doğruluğunu ve karışıklık matrisini raporlar |
-| `robustness_sweep.py` | Hazır | Eşikleri sabit bozulma şiddetlerinde dener (`docs/robustness.csv`) |
+| Betik | Ne yapar |
+|---|---|
+| `evaluate.py` | Eğitilmiş modelleri doğrulama alt kümelerinde ölçer |
+| `analyze_errors.py` | Kaçan insanlar, yanlış alarmlar, koşul etkisi ve büyük girdi boyutu analizi |
+| `tiling.py` | Dilimleme çıkarımı. Alt komutlar: `compare` (tek geçiş ve dilimleme), `sweep` (conf × NMS IoU), `variants` (adım, TTA, 800 px), `map` (tam kare mAP50; `--holdout`) |
+| `benchmark.py` | Fast DCP ve LAB-CLAHE için süre (medyan, p95) ve kalite (PSNR, SSIM) ölçümü. Kare başına tüm hattın gecikmesi `pipeline.py --mode single` ile ölçülür (özet çıktısında aşama başına medyan ve p95) |
+| `tune_thresholds.py` | Doğrulama setinde ızgara aramayla bozulma eşiklerini seçer (`docs/thresholds.json`), tür doğruluğunu ve karışıklık matrisini raporlar |
+| `robustness_sweep.py` | Eşikleri sabit bozulma şiddetlerinde dener (`docs/robustness.csv`) |
 
 ## Testler
 
@@ -70,7 +70,7 @@ Colab'da `scripts/` klasörünün tamamı (alt klasörleriyle) `/content/iha/scr
 
 | Değişken | Kullanıldığı betik | Anlamı |
 |---|---|---|
-| `PROJECT_ROOT` | `extra_data.py`, `tiling.py` | Proje kökü (`dataset/`, `sardd.v1-aaa.yolo26/` gibi klasörlerin bulunduğu yer) |
+| `PROJECT_ROOT` | `extra_data.py`, `tiling.py`; `tune_thresholds.py` ve `robustness_sweep.py` için `--data` varsayılanı (`$PROJECT_ROOT/dataset`) | Proje kökü (`dataset/`, `sardd.v1-aaa.yolo26/` gibi klasörlerin bulunduğu yer) |
 | `WISARD_ROOT`, `CYPRUS_ROOT`, `MANIPAL_ROOT` | `extra_data.py` | Ham ek veri klasörleri |
 | `HERIDAL_ROOT` | `tiling.py` | Doğrulama için HERIDAL kopyası (VOC) |
 | `HERIDAL_FULL_ROOT` | `tiling.py` | Tam HERIDAL (holdout 32 kare için) |
@@ -84,3 +84,5 @@ Colab'da `scripts/` klasörünün tamamı (alt klasörleriyle) `/content/iha/scr
 | `her`, `sard` | Kaynak kodları: `her` = HERIDAL, `sard` = SARD |
 | `insanli`, `insansiz` | Dosya adında: insanlı / insansız karo |
 | `altkume`, `goruntu`, `cikarim_ms` | Sonuç CSV'leri: alt küme, görüntü sayısı, çıkarım süresi (ms) |
+| `tur`, `seviye`, `egitim_araliginda`, `dogru_oran` | `docs/robustness.csv`: bozulma türü (`net`, `sis`, `karanlik`), şiddet (`t=…` ya da `gama=…`), şiddetin eğitim aralığında olup olmadığı, doğru sınıflanan oran |
+| `kare`, `x1`, `y1`, `x2`, `y2`, `skor` | `pipeline.py --csv` çıktısı: kare adı, kutu (xyxy, kare koordinatı), güven skoru |
