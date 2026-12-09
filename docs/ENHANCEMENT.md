@@ -1,6 +1,6 @@
 # İyileştirme modülleri
 
-Kod: [`scripts/enhance.py`](../scripts/enhance.py)
+Kod: [`scripts/imgproc/enhance.py`](../scripts/imgproc/enhance.py)
 
 ## Yöntemler
 - **Fast DCP (sis):** karanlık kanal önseli. Karanlık kanal, atmosfer ışığı ve iletim haritası 1/4 ölçekte kestirilir, yönlendirilmiş filtreyle tam çözünürlüğe taşınır. Parametreler: `patch=15, omega=0.85, t0=0.1, radius=60, eps=1e-3, sub=4`.

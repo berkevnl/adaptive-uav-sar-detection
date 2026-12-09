@@ -15,7 +15,9 @@ import cv2
 import numpy as np
 from ultralytics import YOLO
 
-import prepare_dataset as prep  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/ root
+
+from data import prepare_dataset as prep  # noqa: E402
 
 CONF = 0.25
 IOU = 0.5

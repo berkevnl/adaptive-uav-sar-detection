@@ -1,20 +1,62 @@
 # Betikler
 
-Yol bilgisi ortam değişkenlerinden okunur; tanımlı değilse çalışma dizini kullanılır. Betikler aynı klasörde olduğu için birbirini doğrudan içe aktarır; ek bir PYTHONPATH ayarı gerekmez.
+Betikler işlerine göre beş klasöre ayrılmıştır. Klasörler arası içe aktarma `scripts/` kökünden yapılır (`from imgproc.enhance import fast_dcp`). Her betik bu kökü `sys.path`'e kendisi ekler; ek bir `PYTHONPATH` ayarı gerekmez. Betikler proje kökünden çalıştırılır: `python scripts/<klasör>/<betik>.py`.
+
+## Klasör yapısı
+
+```
+scripts/
+  data/          Veri seti üretimi
+  imgproc/       Klasik görüntü işleme çekirdeği (bozulma, analiz, iyileştirme, seçim)
+  training/      Model eğitimi
+  evaluation/    Doğrulama, hata analizi, çıkarım, süre ölçümü
+  pipeline.py    Uçtan uca akış (planlanan, H4)
+```
+
+Bağımlılık yönü: `imgproc` hiçbir klasöre bağlı değildir ve veri setinden bağımsız çalışır. `data` yalnızca `imgproc`'u kullanır. `evaluation` ve `training`, `data` ve `imgproc`'u kullanabilir. `pipeline.py` en üsttedir, `imgproc` ve YOLO'yu birleştirir.
+
+## data/ (veri seti)
 
 | Betik | Ne yapar |
 |---|---|
 | `prepare_dataset.py` | HERIDAL ve SARD kaynaklarından 640×640 karo veri seti üretir; manifest, etiket ve önizleme çıktıları verir |
-| `degrade.py` | Sentetik sis (Koschmieder) ve düşük ışık (gama + gürültü) bozulması |
-| `enhance.py` | Fast DCP (sis) ve LAB-CLAHE (düşük ışık) iyileştirmesi |
 | `extra_data.py` | `select-wisard`: WiSARD'dan kare seçimi. `build-tiles`: Cyprus, Manipal ve WiSARD karolarını ana eğitim setinin kopyasına ekler (E4) |
-| `train_experiment.py` | Bir deneyi eğitir, tüm doğrulama alt kümelerinde ölçer ve model klasörünü (sonuç CSV'si ve README) üretir |
-| `evaluate.py` | Eğitilmiş modelleri doğrulama alt kümelerinde ölçer |
-| `analyze_errors.py` | Kaçan insanlar, yanlış alarmlar, koşul etkisi ve büyük girdi boyutu analizi |
-| `benchmark.py` | Fast DCP ve LAB-CLAHE için süre (medyan, p95) ve kalite (PSNR, SSIM) ölçümü |
-| `tiling.py` | Dilimleme çıkarımı. Alt komutlar: `compare` (tek geçiş ve dilimleme), `sweep` (conf × NMS IoU), `variants` (adım, TTA, 800 px), `map` (tam kare mAP50; `--holdout`) |
 
-Örnek: `python scripts/tiling.py map --model <best.pt> --out map_results.csv --holdout`
+## imgproc/ (klasik görüntü işleme)
+
+| Betik | Durum | Ne yapar |
+|---|---|---|
+| `degrade.py` | Hazır | Sentetik sis (Koschmieder) ve düşük ışık (gama + gürültü) bozulması |
+| `enhance.py` | Hazır | Fast DCP (sis) ve LAB-CLAHE (düşük ışık) iyileştirmesi |
+| `analyze.py` | Planlanan (H2) | Kareyi 160×120'ye küçültüp ortalama parlaklık, RMS kontrast ve karanlık kanal ölçütlerini çıkarır (≤ 2 ms). Karar vermez, yalnızca ölçer |
+| `select_enhancement.py` | Planlanan (H2) | Kural tabanlı seçim: Fast DCP, LAB-CLAHE veya işlem yok. Histerezis (≥ 5 ardışık kare) ve Sobel/Laplacian kenar enerjisi denetimi. Eşikleri sabit olarak tutar |
+
+## training/ (eğitim)
+
+| Betik | Ne yapar |
+|---|---|
+| `train_experiment.py` | Bir deneyi eğitir, tüm doğrulama alt kümelerinde ölçer ve model klasörünü (sonuç CSV'si ve README) üretir |
+
+## evaluation/ (değerlendirme ve ölçüm)
+
+| Betik | Durum | Ne yapar |
+|---|---|---|
+| `evaluate.py` | Hazır | Eğitilmiş modelleri doğrulama alt kümelerinde ölçer |
+| `analyze_errors.py` | Hazır | Kaçan insanlar, yanlış alarmlar, koşul etkisi ve büyük girdi boyutu analizi |
+| `tiling.py` | Hazır | Dilimleme çıkarımı. Alt komutlar: `compare` (tek geçiş ve dilimleme), `sweep` (conf × NMS IoU), `variants` (adım, TTA, 800 px), `map` (tam kare mAP50; `--holdout`) |
+| `benchmark.py` | Hazır | Fast DCP ve LAB-CLAHE için süre (medyan, p95) ve kalite (PSNR, SSIM) ölçümü. T4 gecikme ölçümü de buraya eklenecek (H4) |
+| `tune_thresholds.py` | Planlanan (H2) | Doğrulama setinde ızgara aramayla bozulma eşiklerini seçer, tür doğruluğunu (hedef ≥ %90) raporlar |
+
+## pipeline.py (planlanan, H4)
+
+Tek giriş noktası: kare al → `analyze` → `select_enhancement` → seçilen iyileştirmeyi uygula → YOLO26 çıkarımı (dilimleme dahil). Çıktı: tespit kutuları, seçilen yöntem ve aşama başına süre. Hedef: T4'te toplam gecikme ≤ 33 ms.
+
+Örnekler:
+- `python scripts/data/prepare_dataset.py --help`
+- `python scripts/evaluation/tiling.py map --model <best.pt> --out map_results.csv --holdout`
+- `python scripts/training/train_experiment.py --data <dataset> --work <work_dir> --out model_results/<deney>/yolo26n --model yolo26n --title "..." --change "..."`
+
+Colab'da `scripts/` klasörünün tamamı (alt klasörleriyle) `/content/iha/scripts` altına yüklenmelidir.
 
 ## Ortam değişkenleri
 

@@ -18,8 +18,10 @@ import zlib
 import cv2
 import numpy as np
 
-from degrade import add_haze, add_low_light  # noqa: E402
-from enhance import fast_dcp, lab_clahe  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/ root
+
+from imgproc.degrade import add_haze, add_low_light  # noqa: E402
+from imgproc.enhance import fast_dcp, lab_clahe  # noqa: E402
 
 SEED = 42
 TILE = 640

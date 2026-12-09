@@ -7,7 +7,7 @@
             HERIDAL holdout)
 
 Usage (from the repository root):
-  python scripts/tiling.py map --model <best.pt> --out map_results.csv --holdout
+  python scripts/evaluation/tiling.py map --model <best.pt> --out map_results.csv --holdout
 Environment variables: PROJECT_ROOT, HERIDAL_ROOT (validation copy), HERIDAL_FULL_ROOT (full HERIDAL).
 """
 import argparse

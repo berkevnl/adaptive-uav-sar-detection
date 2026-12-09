@@ -43,7 +43,7 @@ Ayrıntılar: [`docs/COMPARISON.md`](docs/COMPARISON.md), [`model_results/`](mod
 ## Yapı
 
 ```
-scripts/            Betikler (ayrıntı: scripts/README.md)
+scripts/            Betikler: data, imgproc, training, evaluation (ayrıntı: scripts/README.md)
 colab_notebooks/    Colab eğitim defteri (ayrıntı: colab_notebooks/README.md)
 model_results/      Deney sonuçları ve karşılaştırmalar (ayrıntı: model_results/README.md)
 docs/               Karşılaştırma, veri, iyileştirme ve hata analizi dokümanları
@@ -64,10 +64,10 @@ HERIDAL ve SARD kendi lisanslarına tabidir; WiSARD ve Cyprus verileri eğitimde
 ## Kullanım (örnek)
 ```bash
 # Eğitim
-python scripts/train_experiment.py --data <dataset> --work <work_dir> --out model_results/<deney>/yolo26n --model yolo26n --title "..." --change "..."
+python scripts/training/train_experiment.py --data <dataset> --work <work_dir> --out model_results/<deney>/yolo26n --model yolo26n --title "..." --change "..."
 
 # Dilimleme ile tam kare mAP (repo kökünden)
-PROJECT_ROOT=<proje> python scripts/tiling.py map --model <model.pt> --out map_results.csv --holdout
+PROJECT_ROOT=<proje> python scripts/evaluation/tiling.py map --model <model.pt> --out map_results.csv --holdout
 ```
 Betikler yol bilgisini ortam değişkenlerinden okur: `PROJECT_ROOT`, `HERIDAL_ROOT`, `HERIDAL_FULL_ROOT`, `CYPRUS_ROOT`, `MANIPAL_ROOT`, `WISARD_ROOT`.
 

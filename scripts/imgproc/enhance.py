@@ -1,6 +1,6 @@
 """Classical enhancement: Fast DCP (haze) and LAB-CLAHE (low light). Input/output: BGR uint8.
 
-Parameters were fixed on 2026-12-03 (measured with scripts/benchmark.py).
+Parameters were fixed on 2026-12-03 (measured with scripts/evaluation/benchmark.py).
 If these values change, the dataset must be regenerated and the models retrained.
 """
 import cv2

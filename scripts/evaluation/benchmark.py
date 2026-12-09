@@ -13,9 +13,11 @@ import time
 import cv2
 import numpy as np
 
-import prepare_dataset as prep  # noqa: E402
-from degrade import add_haze, add_low_light  # noqa: E402
-from enhance import CLAHE, DCP, fast_dcp, lab_clahe  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/ root
+
+from data import prepare_dataset as prep  # noqa: E402
+from imgproc.degrade import add_haze, add_low_light  # noqa: E402
+from imgproc.enhance import CLAHE, DCP, fast_dcp, lab_clahe  # noqa: E402
 
 PER_SOURCE = 60  # samples per source
 

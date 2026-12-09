@@ -15,4 +15,4 @@ YOLO26s ve YOLO26n'i aynı veri ve ayarlarla eğitir; iki modeli de aynı doğru
 - Drive'a yazılan: `runs/<model>/` (eğitim ve doğrulama çıktıları), `colab_metrics.csv` (alt küme metrikleri), `colab_timing.txt` (iyileştirme süresi).
 - Yerel karşılıkları: `model_results/colab_reference/`.
 
-Eğitim argümanları (`epochs=100`, `patience=20`, `mosaic=1.0`, `close_mosaic=10` vb.) yerel eğitim betiğiyle (`scripts/train_experiment.py`) aynıdır.
+Eğitim argümanları (`epochs=100`, `patience=20`, `mosaic=1.0`, `close_mosaic=10` vb.) yerel eğitim betiğiyle (`scripts/training/train_experiment.py`) aynıdır.

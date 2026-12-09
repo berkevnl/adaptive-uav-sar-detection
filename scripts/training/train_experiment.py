@@ -15,9 +15,11 @@ import os
 import shutil
 import sys
 
-import analyze_errors  # noqa: E402
-import evaluate  # noqa: E402
-import prepare_dataset as prep  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/ root
+
+from evaluation import analyze_errors  # noqa: E402
+from evaluation import evaluate  # noqa: E402
+from data import prepare_dataset as prep  # noqa: E402
 
 DONE_MARKER = "BITTI"
 READY_MARKER = "hazir"
