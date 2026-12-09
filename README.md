@@ -47,7 +47,7 @@ scripts/            Betikler: data, imgproc, training, evaluation, pipeline.py (
 tests/              Birim testleri (python -m unittest discover -s tests -v)
 colab_notebooks/    Colab eğitim defteri (ayrıntı: colab_notebooks/README.md)
 model_results/      Deney sonuçları ve karşılaştırmalar (ayrıntı: model_results/README.md)
-docs/               Karşılaştırma, veri, iyileştirme ve hata analizi dokümanları
+docs/               Karşılaştırma, veri, iyileştirme, bozulma analizi, hat ve hata analizi dokümanları
 PROCESS.md          Haftalık yapılanlar
 requirements.txt
 ```
@@ -67,6 +67,12 @@ HERIDAL ve SARD kendi lisanslarına tabidir; WiSARD ve Cyprus verileri eğitimde
 # Eğitim
 python scripts/training/train_experiment.py --data <dataset> --work <work_dir> --out model_results/<deney>/yolo26n --model yolo26n --title "..." --change "..."
 
+# Uçtan uca hat: analiz, iyileştirme seçimi, iyileştirme, tespit (görüntü, klasör veya video)
+python scripts/pipeline.py --weights <best.pt> --source <kare | klasör | video> --save-dir out/
+
+# Birim testleri
+python -m unittest discover -s tests -v
+
 # Dilimleme ile tam kare mAP (repo kökünden)
 PROJECT_ROOT=<proje> python scripts/evaluation/tiling.py map --model <model.pt> --out map_results.csv --holdout
 ```
@@ -75,7 +81,9 @@ Betikler yol bilgisini ortam değişkenlerinden okur: `PROJECT_ROOT`, `HERIDAL_R
 ## Sınırlamalar
 - Veri küçük ve sınırlı: tek sınıf, sahne çeşitliliği az, yüksekten çekilmiş insanlar az.
 - Bağımsız test kümesi yok; kendi 100 görüntülük test seti (H5) henüz derlenmedi.
-- Adaptif iyileştirme seçimi uygulanmadığı için bozulmuş karelerde iyileştirmenin katkısı henüz ölçülmedi.
+- İyileştirmenin (ve adaptif seçimin) tespite katkısı henüz ölçülmedi; H5 ablasyonu bekliyor. İyileştirme parametreleri görüntü kalitesine göre sabitlendi, tespite göre optimize edilmedi.
+- Bozulma analizinin eşikleri sentetik sis ve karanlıkla ayarlandı, gerçek veride doğrulanmadı. Net karelerde hatalı alarm bölgeye bağlı (HERIDAL BRS bölgesinde gölgeli güneşli sahneler karanlık sanılıyor). Karma bozulma (sis + karanlık) kapsam dışı. Ayrıntı: [`docs/DEGRADATION_ANALYSIS.md`](docs/DEGRADATION_ANALYSIS.md).
+- Gecikme (≤ 33 ms) T4'te ölçülmedi; TensorRT FP16 yapılmadı.
 - Karo düzeyi ölçümler ile tam kare ölçümler birbiriyle karşılaştırılamaz.
 
 ## Lisans
