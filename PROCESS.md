@@ -22,10 +22,17 @@
 
 **Repo:** Klasörler düzleştirildi, betik ve dokümanlar yeniden düzenlendi, sonuçlar `model_results/` altında tek README'de toplandı. Eğitilmiş ağırlıklar yerel olarak tutulur, git'e girmez.
 
-## Sonraki adımlar (Hafta 3)
+## Hafta 3 (07.12 – 13.12.2026)
 
-1. H2: 160×120 bozulma analizi, eşik araması (hedef doğruluk ≥ %90, histerezis ≥ 5 kare).
-2. Cyprus kırsal holdout için tam kare test seti.
-3. Kural tabanlı iyileştirme seçimi kodu ve birim testleri.
-4. H5: kendi 100 görüntülük test setinin derlenmesi ve etiketlenmesi. (Yetişmeme durumunda sonraki haftalarda değerlendirilebilir.)
-5. H4: gecikmenin T4'te ölçülmesi.
+**Repo:** Betikler `data/`, `imgproc/`, `training/`, `evaluation/` klasörlerine ayrıldı.
+
+**H2 – Bozulma analizi ve seçim:** `analyze.py` (dört ölçüt, ~1 ms), `select_enhancement.py` (kural, 5 karelik histerezis, kenar enerjisi denetimi), `tune_thresholds.py` (eşik arama) ve `robustness_sweep.py` yazıldı. Tür doğruluğu %93,4 (görülmemiş yarıda %92,2; hedef ≥ %90). Ölçütler denenerek seçildi: karanlık için parlaklığın alt %5'lik dilimi (ilk denemede %80,7), sis için karanlık kanal haritasının alt %5'lik dilimi (sis↔net %91,7 → %96,9). 15 birim test eklendi. Ayrıntılar: `docs/DEGRADATION_ANALYSIS.md`.
+
+**Sınırlılıklar (rapora yazılacak):** Eşikler sentetik bozulmayla ayarlandı; gerçek sis ve gece verisiyle doğrulanmadı (hem gerçek bozulma hem insan etiketi içeren açık bir İHA seti bulunamadı). Net karelerin hataları bölgeye bağlı: HERIDAL BLA/SB bölgelerinde soluk sahneler sis, BRS bölgesinde gölgeli güneşli sahneler karanlık sanılıyor (gerçek hata, ek ölçütle ayrılamadı). Karma bozulma (sis + karanlık) kapsam dışı. İyileştirme parametreleri görüntü kalitesine göre sabitlendi, tespite göre optimize edilmedi.
+
+## Sonraki adımlar
+1. `pipeline.py`: analiz, seçim, iyileştirme ve YOLO çıkarımını tek akışta birleştirmek (H4).
+2. Gecikmenin T4'te ölçülmesi, TensorRT FP16 ve n/s karşılaştırması (H4).
+3. Cyprus kırsal holdout için tam kare test seti (H3).
+4. H5 ablasyonu: aynı karolar ham, hep-DCP, hep-CLAHE ve adaptif olarak (eşleştirilmiş ölçüm). İyileştirmenin tespite katkısı burada ölçülecek.
+5. Kendi 100 görüntülük test seti (yetişmezse ertelenebilir). Gerçek gece/sis karesi için `WiSARDv1` ve RGBTDronePerson gibi kaynaklar değerlendirilebilir.

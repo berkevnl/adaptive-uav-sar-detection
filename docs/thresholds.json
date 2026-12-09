@@ -1,0 +1,9 @@
+{
+  "thresholds": {
+    "t_haze": 0.21,
+    "t_black": 0.06
+  },
+  "balanced_accuracy_all": 0.9339,
+  "balanced_accuracy_unseen_half": 0.9222,
+  "samples": 726
+}

@@ -32,3 +32,10 @@ Hedef: 640×640 karede ≤ 10 ms.
 | Colab CPU, 2. oturum | 2 | 8,8 ms | 10,3 ms |
 
 Hedef yerel bilgisayarda medyanda sağlanıyor; Colab CPU'sunda güvenilir biçimde sağlanmıyor.
+
+## Sınırlılıklar ve tespitle değerlendirme
+- Parametreler görüntü kalitesi ölçütleriyle (PSNR, SSIM) sabitlendi; **tespit başarımına göre optimize edilmedi** ve komşu değerlerle sistematik bir karşılaştırma yapılmadı. Optimum olduğu iddia edilmemektedir.
+- İyileştirme görüntüyü temizler ama kişiyi daha belirgin yapmaz (kişi kontrastı sabit). Karanlıkta LAB-CLAHE zayıf kalır (PSNR +3,6 dB, SSIM 0,56).
+- İyileştirmenin tespite katkısı henüz kanıtlanmadı. E0 modelinin ham ve iyileştirilmiş alt kümelerdeki mAP50 değerleri küçük örneklerle (20–60 karo) ve eşleştirilmemiş karolarla ölçüldü; tutarlı bir kazanç göstermiyor (ör. SARD karanlık: ham 0,721, iyileştirilmiş 0,588; HERIDAL sis: ham 0,756, iyileştirilmiş 0,822). Asıl sınama H5 ablasyonudur: aynı karolar ham, hep-DCP, hep-CLAHE ve adaptif olarak çalıştırılıp karşılaştırılacak.
+- Parametreler değişirse veri yeniden üretilip model yeniden eğitilmelidir; bu nedenle şimdilik sabit tutulmuştur.
+- Hangi karenin hangi yöntemle işleneceği ayrı bir modülde belirlenir: [`DEGRADATION_ANALYSIS.md`](DEGRADATION_ANALYSIS.md).

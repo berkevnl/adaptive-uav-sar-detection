@@ -28,8 +28,8 @@ Bağımlılık yönü: `imgproc` hiçbir klasöre bağlı değildir ve veri seti
 |---|---|---|
 | `degrade.py` | Hazır | Sentetik sis (Koschmieder) ve düşük ışık (gama + gürültü) bozulması |
 | `enhance.py` | Hazır | Fast DCP (sis) ve LAB-CLAHE (düşük ışık) iyileştirmesi |
-| `analyze.py` | Planlanan (H2) | Kareyi 160×120'ye küçültüp ortalama parlaklık, RMS kontrast ve karanlık kanal ölçütlerini çıkarır (≤ 2 ms). Karar vermez, yalnızca ölçer |
-| `select_enhancement.py` | Planlanan (H2) | Kural tabanlı seçim: Fast DCP, LAB-CLAHE veya işlem yok. Histerezis (≥ 5 ardışık kare) ve Sobel/Laplacian kenar enerjisi denetimi. Eşikleri sabit olarak tutar |
+| `analyze.py` | Hazır | Kareyi 160×120'ye küçültüp dört ölçüt çıkarır: `mean`, `std`, `dark` (karanlık kanal haritasının p5'i), `low` (parlaklığın p5'i). ~1 ms. Karar vermez, yalnızca ölçer |
+| `select_enhancement.py` | Hazır | Kural tabanlı seçim (`EnhancementSelector`): Fast DCP, LAB-CLAHE veya işlem yok. Histerezis (5 ardışık kare) ve Sobel kenar enerjisi denetimi (düşerse ham kare). Eşikler dosyanın başındadır |
 
 ## training/ (eğitim)
 
@@ -45,7 +45,14 @@ Bağımlılık yönü: `imgproc` hiçbir klasöre bağlı değildir ve veri seti
 | `analyze_errors.py` | Hazır | Kaçan insanlar, yanlış alarmlar, koşul etkisi ve büyük girdi boyutu analizi |
 | `tiling.py` | Hazır | Dilimleme çıkarımı. Alt komutlar: `compare` (tek geçiş ve dilimleme), `sweep` (conf × NMS IoU), `variants` (adım, TTA, 800 px), `map` (tam kare mAP50; `--holdout`) |
 | `benchmark.py` | Hazır | Fast DCP ve LAB-CLAHE için süre (medyan, p95) ve kalite (PSNR, SSIM) ölçümü. T4 gecikme ölçümü de buraya eklenecek (H4) |
-| `tune_thresholds.py` | Planlanan (H2) | Doğrulama setinde ızgara aramayla bozulma eşiklerini seçer, tür doğruluğunu (hedef ≥ %90) raporlar |
+| `tune_thresholds.py` | Hazır | Doğrulama setinde ızgara aramayla bozulma eşiklerini seçer (`docs/thresholds.json`), tür doğruluğunu ve karışıklık matrisini raporlar |
+| `robustness_sweep.py` | Hazır | Eşikleri sabit bozulma şiddetlerinde dener (`docs/robustness.csv`) |
+
+## Testler
+
+`python -m unittest discover -s tests -v` (proje kökünden). `tests/test_degradation.py`: analiz ölçütleri, kural, histerezis, kenar denetimi ve bozulma üretecini sınar. Veri setine gerek yoktur.
+
+Bozulma analizinin ayrıntıları: [`../docs/DEGRADATION_ANALYSIS.md`](../docs/DEGRADATION_ANALYSIS.md).
 
 ## pipeline.py (planlanan, H4)
 
