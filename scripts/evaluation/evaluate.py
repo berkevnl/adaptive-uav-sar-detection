@@ -28,7 +28,8 @@ def build_subsets(data, work):
     for source, name in SOURCES:
         for cond in CONDITIONS:
             sel = [r for r in val if r["kaynak"] == source and cond in (None, r["kosul"])]
-            selections.append(("%s_%s" % (name, cond or "tumu"), sel))
+            if sel:  # temiz veri setinde koşullar eksik olabilir; boş alt küme oluşturulmaz
+                selections.append(("%s_%s" % (name, cond or "tumu"), sel))
     subsets = []
     for name, sel in selections:
         listing = "%s/%s.txt" % (root, name)

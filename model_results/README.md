@@ -1,41 +1,50 @@
-# Model sonuçları ve deneyler
+# Model sonuçları
 
-Tüm eğitim denemeleri bu klasörde. Her deney klasöründe `metrics.csv` (doğrulama alt kümelerinde ölçümler) ve `egitim/` (eğitim eğrileri, `args.yaml`, `results.csv`) bulunur. Eğitilmiş ağırlıklar (`egitim/weights/best.pt`) yerel klasörlerde bulunur; `.gitignore` gereği git'e girmezler.
+Ana modelin (E0) ve araştırma modelinin (E5) eğitim sonuçları burada. Diğer deneyler [`archive/experiments/`](../archive/experiments/) altındadır.
 
-## Karar kuralı
-Bir değişiklik, E0 ile aynı doğrulama kümesinde genel mAP50'yi **en az 0,03** artırmadıkça kazanç sayılmaz. Alt küme farkları (ör. karanlık koşul) tek eğitimle güvenilir değildir; kararlar genel, SARD temiz, HERIDAL temiz ve eşleştirilmiş koşul ölçümüne göre verilir.
+Her klasörde `metrics.csv` (doğrulama alt kümelerinde ölçümler) ve `egitim/` (eğitim eğrileri, `args.yaml`, `results.csv`) bulunur.
+
+**Ağırlıklar:** Ana modelin (E0) ağırlığı repoda `weights/e0_best.pt` olarak tutulur. Diğer ağırlıklar (`egitim/weights/*.pt`) yerelde kalır ve repoya eklenmez.
+
+**Karar kuralı:** Bir değişiklik, E0 ile aynı doğrulama kümesinde genel mAP50'yi **en az 0,03** artırmadıkça kazanç sayılmaz. Alt küme farkları tek eğitimle güvenilir değildir; kararlar genel, SARD temiz, HERIDAL temiz ve eşleştirilmiş koşul ölçümüne göre verilir.
+
+---
 
 ## Özet
 
 | Deney | Klasör | Değişiklik | Genel mAP50 | SARD temiz | HERIDAL temiz | Karar |
 |---|---|---|---|---|---|---|
-| E0 (temel) | `E0_baseline/` | Colab ile aynı ayarlar, yerel GPU | **0,743** | 0,776 | 0,777 | **Nihai model** |
-| E0_mosaic | `E0_mosaic/` | mosaic 0,5, close_mosaic 20, patience 100 | 0,710 | 0,749 | 0,778 | Alınmadı |
-| E1a flipud | `E1a_flipud/` | flipud 0,5 | 0,693 | 0,692 | 0,803 | Alınmadı |
-| E2a cls | `E2a_cls/` | cls kayıp ağırlığı 1,0 | 0,697 | 0,706 | 0,755 | Alınmadı |
-| E4 (ek veri) | `E4_light/` | E0 verisi + Cyprus, Manipal, WiSARD karoları | 0,715 | 0,717 | 0,795 | Alınmadı |
+| **E0 (temel)** | `E0_baseline/` | Colab ile aynı ayarlar, yerel GPU | **0,743** | 0,776 | 0,777 | **Ana model** |
+| E5 (temiz veri) | `E5_temiz/` | Yalnızca temiz karolar (2.000 train / 400 val) | 0,579 | 0,711 | 0,753 | Araştırma modeli |
+| E0_mosaic | `archive/experiments/E0_mosaic/` | mosaic 0,5, close_mosaic 20, patience 100 | 0,710 | 0,749 | 0,778 | Alınmadı |
+| E1a flipud | `archive/experiments/E1a_flipud/` | flipud 0,5 | 0,693 | 0,692 | 0,803 | Alınmadı |
+| E2a cls | `archive/experiments/E2a_cls/` | cls kayıp ağırlığı 1,0 | 0,697 | 0,706 | 0,755 | Alınmadı |
+| E4 (ek veri) | `archive/experiments/E4_light/` | E0 verisi + Cyprus, Manipal, WiSARD karoları | 0,715 | 0,717 | 0,795 | Alınmadı |
 
-Nihai çıkarım yöntemi: E0 + 640×640 karolarla dilimleme (adım 512), NMS IoU 0,3, conf 0,25. Tam kare sonuçları ve yöntem karşılaştırmaları için [`../docs/COMPARISON.md`](../docs/COMPARISON.md).
+Ana çıkarım yöntemi: E0 + 640×640 karolarla dilimleme (adım 512), NMS IoU 0,3, conf 0,25. Yöntem karşılaştırmaları: [ENHANCEMENT.md](../docs/ENHANCEMENT.md) · [COMPARISON.md](../docs/COMPARISON.md).
+
+---
 
 ## Deneylerin ayrıntısı
 
-**E0 (temel) ve yolo26s/yolo26n seçimi.** Colab'da yolo26s ve yolo26n aynı veri ve ayarlarla eğitildi. yolo26n genel mAP50'de 0,732'ye karşılık 0,719 ile önde (fark 0,013, karar eşiğinin altında); her doğrulama alt kümesinde eşit veya yüksek ve yaklaşık iki kat hızlı. Bu yüzden yolo26n seçildi. yolo26s yerelde eğitilmedi; gerekçe [`../docs/COMPARISON.md`](../docs/COMPARISON.md) içinde.
+**E0 (temel) ve yolo26s/yolo26n seçimi.** Colab'da yolo26s ve yolo26n aynı veri ve ayarlarla eğitildi. yolo26n genel mAP50'de 0,732'ye karşılık 0,719 ile önde (fark 0,013, karar eşiğinin altında). Her doğrulama alt kümesinde eşit ya da yüksek ve yaklaşık iki kat hızlı; bu yüzden seçildi. Gerekçe: [COMPARISON.md](../docs/COMPARISON.md).
 
-**E0_mosaic.** Mozaik artırmayı azaltıp eğitimi uzatma denemesi. Genel mAP50 0,033 düştü; SARD sis ve karanlık koşullarında belirgin geriledi. Kazanç yok, alınmadı.
+**E5 (temiz veriyle eğitim).** Sis ve karanlık karo görmeden, yalnızca temiz görüntülerle eğitilen model. Amaç, iyileştirmenin etkisini bozulmuş veriyle eğitilmiş bir modelde değil, temiz veriyle eğitilmiş bir modelde ölçmekti. Genel mAP50 E0'ın altında (0,579'a karşılık 0,743) ve temiz alt kümelerde de geride. E0 ana model olarak kaldı; E5 karşılaştırma amacıyla tutuldu. Veri: SARD ve HERIDAL temiz karoları ile WiSARD'dan sahne bazında bölünmüş temiz karolar. Ayrıntı: [DATASET.md](../docs/DATASET.md).
 
-**E1a flipud.** Dikey çevirme eklendi. HERIDAL temiz (+0,026) ve HERIDAL karanlık-iyi (+0,086) iyileşti; ama SARD temiz (−0,084) ve genel mAP50 (−0,050) düştü. Karar kuralı sağlanmadığı için alınmadı.
+**E0_mosaic.** Mozaik artırmayı azaltıp eğitimi uzatma denemesi. Genel mAP50 0,033 düştü; SARD sis ve karanlık koşullarında belirgin geriledi. Kazanç yok.
 
-**E2a cls.** Sınıf kayıp ağırlığı 1,0'a çıkarıldı. Genel mAP50 0,046 düştü; tek sınıflı problemde kazanç beklenmiyordu. Alınmadı.
+**E1a flipud.** Dikey çevirme eklendi. HERIDAL temiz (+0,026) ve HERIDAL karanlık-iyi (+0,086) iyileşti; SARD temiz (−0,084) ve genel mAP50 (−0,050) düştü. Karar kuralı sağlanmadı.
 
-**E4 (ek veri).** E0 verisine Cyprus (58 karo), Manipal (66 karo) ve WiSARD (979 karo) eklendi. Genel mAP50 0,028 düştü; SARD temiz −0,059, HERIDAL temiz +0,018. En iyi doğrulama epoch'u 48, eğitim 71. epoch'ta erken durdu. Karar kuralı sağlanmadığı için alınmadı. Bu karşılaştırma tile düzeyinde; E0 + dilimleme ile E4 + dilimleme karşılaştırması henüz yapılmadı. WiSARD'ın kullanım izni netleşene kadar bu sonuç yalnızca karşılaştırma amaçlıdır.
+**E2a cls.** Sınıf kayıp ağırlığı 1,0'a çıkarıldı. Genel mAP50 0,046 düştü. Tek sınıflı problemde kazanç beklenmiyordu.
+
+**E4 (ek veri).** E0 verisine Cyprus (58 karo), Manipal (66 karo) ve WiSARD (979 karo) eklendi. Genel mAP50 0,028 düştü; SARD temiz −0,059, HERIDAL temiz +0,018. Karar kuralı sağlanmadı. Karşılaştırma tile düzeyinde yapıldı; WiSARD kullanım izni netleşene kadar yalnızca karşılaştırma amaçlıdır.
+
+---
 
 ## Klasörler
+
 ```
-E0_baseline/       metrics.csv, egitim/
-E0_mosaic/         metrics.csv, egitim/
-E1a_flipud/        metrics.csv, egitim/
-E2a_cls/           metrics.csv, egitim/
-E4_light/          metrics.csv, egitim/
-colab_reference/   Colab eğitim günlükleri ve yerel ölçümler (yolo26n, yolo26s)
-tiling/            Dilimleme çıkarımı karşılaştırmaları (compare, sweep, variants, map)
+E0_baseline/     Ana model: metrics.csv, egitim/
+E5_temiz/        Temiz veriyle eğitim: metrics.csv, egitim/, README.md
+archive/         Diğer deneyler, dilimleme karşılaştırmaları, Colab günlükleri, ablasyonlar
 ```

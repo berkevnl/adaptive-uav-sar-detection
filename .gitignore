@@ -24,3 +24,15 @@ raw_data/
 # eski ad: veri_ham/
 *.zip
 model_results/**/*.pt
+
+# Tek komut çıktıları (run.py)
+out/
+
+# Kişisel haftalık ilerleyiş notu (repoda tutulmaz)
+PROCESS.md
+
+# Ana model (E0) ağırlığı repoda tutulur; diğer ağırlıklar yerelde kalır
+!weights/e0_best.pt
+
+# Eğitim görsellerinde veri seti örnekleri olabilir (lisans); repoya girmez
+model_results/**/egitim/*_batch*.jpg

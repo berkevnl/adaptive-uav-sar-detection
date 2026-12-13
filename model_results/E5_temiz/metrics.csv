@@ -1,0 +1,8 @@
+model,altkume,goruntu,precision,recall,mAP50,mAP50_95,cikarim_ms
+yolo26n,genel,400,0.6275,0.5138,0.5787,0.2696,2.53
+yolo26n,sard_tumu,132,0.8511,0.5829,0.711,0.3953,2.79
+yolo26n,sard_temiz,132,0.8511,0.5829,0.711,0.3953,2.64
+yolo26n,heridal_tumu,110,0.7462,0.6763,0.7528,0.4525,2.63
+yolo26n,heridal_temiz,110,0.7462,0.6763,0.7528,0.4525,2.53
+yolo26n,egitim_sard_temiz,200,0.9065,0.8499,0.9154,0.5262,2.69
+yolo26n,egitim_heridal_temiz,200,0.8647,0.8123,0.8965,0.579,2.54

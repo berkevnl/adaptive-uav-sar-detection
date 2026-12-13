@@ -17,7 +17,7 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/ kökü
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'scripts')))  # scripts/ kökü
 
 from data.prepare_dataset import read_image  # noqa: E402
 from evaluation.tune_thresholds import classify  # noqa: E402

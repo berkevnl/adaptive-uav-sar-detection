@@ -1,0 +1,25 @@
+Kare sayısı: sard_val=300, heridal_holdout=32
+  25/332 kare, 20 sn
+  50/332 kare, 37 sn
+  75/332 kare, 54 sn
+  100/332 kare, 72 sn
+  125/332 kare, 90 sn
+  150/332 kare, 108 sn
+  175/332 kare, 125 sn
+  200/332 kare, 143 sn
+  225/332 kare, 162 sn
+  250/332 kare, 180 sn
+  275/332 kare, 197 sn
+  300/332 kare, 215 sn
+  325/332 kare, 280 sn
+  332/332 kare, 299 sn
+Yazıldı: model_results/ablation_E0_fusion/ablation.csv
+all          karanlik  fusion           mAP50 0.4957  R 0.610  P 0.495  FP/kare 1.83  iyilestirilen 0.929
+all          sis       fusion           mAP50 0.6753  R 0.756  P 0.507  FP/kare 2.16  iyilestirilen 0.998
+all          temiz     fusion           mAP50 0.6776  R 0.753  P 0.519  FP/kare 2.05  iyilestirilen 0.172
+heridal_holdout karanlik  fusion           mAP50 0.6135  R 0.711  P 0.547  FP/kare 2.09  iyilestirilen 0.750
+heridal_holdout sis       fusion           mAP50 0.7434  R 0.798  P 0.659  FP/kare 1.47  iyilestirilen 1.000
+heridal_holdout temiz     fusion           mAP50 0.7261  R 0.772  P 0.667  FP/kare 1.38  iyilestirilen 0.468
+sard_val     karanlik  fusion           mAP50 0.4819  R 0.596  P 0.487  FP/kare 1.80  iyilestirilen 1.000
+sard_val     sis       fusion           mAP50 0.6680  R 0.751  P 0.491  FP/kare 2.23  iyilestirilen 0.997
+sard_val     temiz     fusion           mAP50 0.6729  R 0.751  P 0.504  FP/kare 2.12  iyilestirilen 0.053

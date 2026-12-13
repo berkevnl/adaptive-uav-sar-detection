@@ -6,9 +6,9 @@ Kullanım (proje kökünden):
 Seçenekler:
   --mode tiled|single     tiled: 640 px karolarla dilimleme (tam kare, nihai yöntem).
                           single: tek 640 giriş (gecikme ölçümü için; kare 640x640 olmalı).
-  --enhance adaptive|none|dcp|clahe
-                          adaptive: kural tabanlı seçim (önerilen hat). Diğerleri H5 ablasyonu içindir:
-                          none = ham, dcp = hep Fast DCP, clahe = hep LAB-CLAHE.
+  --enhance none|adaptive|dcp|clahe   Varsayılan: none (ham E0, ana sistem).
+                          adaptive: kural tabanlı seçim (opsiyonel; sentetik ablasyonda ham modelin altında kaldı).
+                          dcp = hep Fast DCP, clahe = hep LAB-CLAHE (ablasyon).
   --hysteresis N          Yöntem değişimi için gereken ardışık kare. Varsayılan: video için 5,
                           görüntü klasörü için 1 (klasördeki görüntüler birbirinin devamı sayılmaz).
   --save-dir DIR          Kutuları çizilmiş kareleri kaydeder.     --csv FILE  Tespitleri CSV'ye yazar.
@@ -57,7 +57,7 @@ def tile_starts(total, stride=STRIDE):
 
 
 class Pipeline:
-    def __init__(self, weights, mode="tiled", enhance="adaptive", hysteresis=5,
+    def __init__(self, weights, mode="tiled", enhance="none", hysteresis=5,
                  conf=CONF, nms_iou=NMS_IOU, device=None, half=False):
         self.model = YOLO(weights)
         self.mode, self.enhance = mode, enhance
@@ -195,7 +195,7 @@ def main():
     ap.add_argument("--weights", required=True)
     ap.add_argument("--source", required=True, help="görüntü, görüntü klasörü ya da video")
     ap.add_argument("--mode", choices=("tiled", "single"), default="tiled")
-    ap.add_argument("--enhance", choices=("adaptive", "none", "dcp", "clahe"), default="adaptive")
+    ap.add_argument("--enhance", choices=("adaptive", "none", "dcp", "clahe"), default="none")
     ap.add_argument("--hysteresis", type=int, default=None)
     ap.add_argument("--conf", type=float, default=CONF)
     ap.add_argument("--device", default=None)

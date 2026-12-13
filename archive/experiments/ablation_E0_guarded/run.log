@@ -1,0 +1,25 @@
+Kare sayısı: sard_val=300, heridal_holdout=32
+  25/332 kare, 19 sn
+  50/332 kare, 37 sn
+  75/332 kare, 54 sn
+  100/332 kare, 71 sn
+  125/332 kare, 89 sn
+  150/332 kare, 107 sn
+  175/332 kare, 125 sn
+  200/332 kare, 143 sn
+  225/332 kare, 162 sn
+  250/332 kare, 179 sn
+  275/332 kare, 197 sn
+  300/332 kare, 215 sn
+  325/332 kare, 279 sn
+  332/332 kare, 298 sn
+Yazıldı: model_results/ablation_E0_guarded/ablation.csv
+all          karanlik  guarded          mAP50 0.4792  R 0.617  P 0.445  FP/kare 2.26  iyilestirilen 0.490
+all          sis       guarded          mAP50 0.6630  R 0.758  P 0.454  FP/kare 2.68  iyilestirilen 0.506
+all          temiz     guarded          mAP50 0.6786  R 0.755  P 0.518  FP/kare 2.07  iyilestirilen 0.113
+heridal_holdout karanlik  guarded          mAP50 0.5750  R 0.711  P 0.476  FP/kare 2.78  iyilestirilen 0.281
+heridal_holdout sis       guarded          mAP50 0.7079  R 0.772  P 0.587  FP/kare 1.94  iyilestirilen 0.562
+heridal_holdout temiz     guarded          mAP50 0.7309  R 0.781  P 0.659  FP/kare 1.44  iyilestirilen 0.311
+sard_val     karanlik  guarded          mAP50 0.4674  R 0.604  P 0.440  FP/kare 2.21  iyilestirilen 0.573
+sard_val     sis       guarded          mAP50 0.6579  R 0.756  P 0.440  FP/kare 2.76  iyilestirilen 0.483
+sard_val     temiz     guarded          mAP50 0.6734  R 0.752  P 0.503  FP/kare 2.14  iyilestirilen 0.033

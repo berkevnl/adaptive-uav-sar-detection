@@ -13,7 +13,7 @@ import time
 import cv2
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/ root
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'scripts')))  # scripts/ root
 
 from data import prepare_dataset as prep  # noqa: E402
 from imgproc.degrade import add_haze, add_low_light  # noqa: E402

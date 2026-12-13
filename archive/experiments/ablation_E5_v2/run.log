@@ -1,0 +1,43 @@
+Kare sayısı: sard_val=300, heridal_holdout=32
+  25/332 kare, 35 sn
+  50/332 kare, 65 sn
+  75/332 kare, 94 sn
+  100/332 kare, 124 sn
+  125/332 kare, 155 sn
+  150/332 kare, 185 sn
+  175/332 kare, 214 sn
+  200/332 kare, 244 sn
+  225/332 kare, 277 sn
+  250/332 kare, 307 sn
+  275/332 kare, 340 sn
+  300/332 kare, 378 sn
+  325/332 kare, 505 sn
+  332/332 kare, 537 sn
+Yazıldı: model_results/ablation_E5_v2/ablation.csv
+all          karanlik  clahe_dn         mAP50 0.3299  R 0.529  P 0.270  FP/kare 4.21  iyilestirilen 1.000
+all          karanlik  adaptive_dn      mAP50 0.3305  R 0.530  P 0.271  FP/kare 4.20  iyilestirilen 0.927
+all          karanlik  adaptive_strong  mAP50 0.3142  R 0.528  P 0.265  FP/kare 4.31  iyilestirilen 0.929
+all          sis       clahe_dn         mAP50 0.5127  R 0.603  P 0.426  FP/kare 2.39  iyilestirilen 1.000
+all          sis       adaptive_dn      mAP50 0.5599  R 0.668  P 0.341  FP/kare 3.80  iyilestirilen 0.998
+all          sis       adaptive_strong  mAP50 0.5640  R 0.663  P 0.362  FP/kare 3.44  iyilestirilen 0.835
+all          temiz     clahe_dn         mAP50 0.5309  R 0.680  P 0.358  FP/kare 3.58  iyilestirilen 1.000
+all          temiz     adaptive_dn      mAP50 0.6048  R 0.733  P 0.350  FP/kare 4.00  iyilestirilen 0.172
+all          temiz     adaptive_strong  mAP50 0.6078  R 0.733  P 0.350  FP/kare 3.99  iyilestirilen 0.065
+heridal_holdout karanlik  clahe_dn         mAP50 0.2729  R 0.509  P 0.172  FP/kare 8.72  iyilestirilen 1.000
+heridal_holdout karanlik  adaptive_dn      mAP50 0.2887  R 0.517  P 0.177  FP/kare 8.56  iyilestirilen 0.750
+heridal_holdout karanlik  adaptive_strong  mAP50 0.2805  R 0.526  P 0.172  FP/kare 9.00  iyilestirilen 0.750
+heridal_holdout sis       clahe_dn         mAP50 0.5603  R 0.649  P 0.468  FP/kare 2.62  iyilestirilen 1.000
+heridal_holdout sis       adaptive_dn      mAP50 0.6567  R 0.746  P 0.472  FP/kare 2.97  iyilestirilen 1.000
+heridal_holdout sis       adaptive_strong  mAP50 0.6434  R 0.746  P 0.477  FP/kare 2.91  iyilestirilen 0.906
+heridal_holdout temiz     clahe_dn         mAP50 0.5504  R 0.658  P 0.431  FP/kare 3.09  iyilestirilen 1.000
+heridal_holdout temiz     adaptive_dn      mAP50 0.6730  R 0.763  P 0.565  FP/kare 2.09  iyilestirilen 0.468
+heridal_holdout temiz     adaptive_strong  mAP50 0.6682  R 0.754  P 0.558  FP/kare 2.12  iyilestirilen 0.094
+sard_val     karanlik  clahe_dn         mAP50 0.3409  R 0.531  P 0.290  FP/kare 3.73  iyilestirilen 1.000
+sard_val     karanlik  adaptive_dn      mAP50 0.3409  R 0.531  P 0.290  FP/kare 3.73  iyilestirilen 0.998
+sard_val     karanlik  adaptive_strong  mAP50 0.3229  R 0.528  P 0.285  FP/kare 3.81  iyilestirilen 1.000
+sard_val     sis       clahe_dn         mAP50 0.5080  R 0.596  P 0.421  FP/kare 2.36  iyilestirilen 1.000
+sard_val     sis       adaptive_dn      mAP50 0.5495  R 0.658  P 0.327  FP/kare 3.89  iyilestirilen 0.997
+sard_val     sis       adaptive_strong  mAP50 0.5545  R 0.652  P 0.349  FP/kare 3.49  iyilestirilen 0.807
+sard_val     temiz     clahe_dn         mAP50 0.5326  R 0.683  P 0.351  FP/kare 3.63  iyilestirilen 1.000
+sard_val     temiz     adaptive_dn      mAP50 0.6013  R 0.729  P 0.333  FP/kare 4.20  iyilestirilen 0.053
+sard_val     temiz     adaptive_strong  mAP50 0.6021  R 0.730  P 0.334  FP/kare 4.19  iyilestirilen 0.053

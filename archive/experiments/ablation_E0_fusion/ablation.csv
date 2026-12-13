@@ -1,0 +1,10 @@
+yontem,kosul,altkume,mAP50,recall_025,precision_025,fp_kare_025,iyilestirilen_karo_orani,kare,gt
+fusion,karanlik,all,0.4957,0.6096,0.4946,1.83,0.929,332,976
+fusion,sis,all,0.6753,0.7561,0.5072,2.16,0.998,332,976
+fusion,temiz,all,0.6776,0.7531,0.5191,2.05,0.172,332,976
+fusion,karanlik,heridal_holdout,0.6135,0.7105,0.5473,2.09,0.75,32,114
+fusion,sis,heridal_holdout,0.7434,0.7982,0.6594,1.47,1.0,32,114
+fusion,temiz,heridal_holdout,0.7261,0.7719,0.6667,1.38,0.468,32,114
+fusion,karanlik,sard_val,0.4819,0.5963,0.4872,1.8,1.0,300,862
+fusion,sis,sard_val,0.668,0.7506,0.4913,2.23,0.997,300,862
+fusion,temiz,sard_val,0.6729,0.7506,0.5039,2.12,0.053,300,862

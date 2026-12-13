@@ -1,0 +1,52 @@
+Kare sayısı: sard_val=300, heridal_holdout=32
+  25/332 kare, 37 sn
+  50/332 kare, 70 sn
+  75/332 kare, 103 sn
+  100/332 kare, 135 sn
+  125/332 kare, 168 sn
+  150/332 kare, 200 sn
+  175/332 kare, 232 sn
+  200/332 kare, 265 sn
+  225/332 kare, 298 sn
+  250/332 kare, 330 sn
+  275/332 kare, 362 sn
+  300/332 kare, 394 sn
+  325/332 kare, 513 sn
+  332/332 kare, 546 sn
+Yazıldı: model_results/ablation_E5/ablation.csv
+all          karanlik  none             mAP50 0.3517  R 0.515  P 0.224  FP/kare 5.24  iyilestirilen 0.000
+all          karanlik  dcp              mAP50 0.3129  R 0.496  P 0.203  FP/kare 5.73  iyilestirilen 1.000
+all          karanlik  clahe            mAP50 0.3132  R 0.526  P 0.263  FP/kare 4.33  iyilestirilen 1.000
+all          karanlik  adaptive         mAP50 0.3142  R 0.528  P 0.265  FP/kare 4.31  iyilestirilen 0.929
+all          sis       none             mAP50 0.5300  R 0.557  P 0.512  FP/kare 1.56  iyilestirilen 0.000
+all          sis       dcp              mAP50 0.5602  R 0.669  P 0.340  FP/kare 3.81  iyilestirilen 1.000
+all          sis       clahe            mAP50 0.5102  R 0.611  P 0.408  FP/kare 2.61  iyilestirilen 1.000
+all          sis       adaptive         mAP50 0.5599  R 0.668  P 0.341  FP/kare 3.80  iyilestirilen 0.998
+all          temiz     none             mAP50 0.6073  R 0.731  P 0.347  FP/kare 4.04  iyilestirilen 0.000
+all          temiz     dcp              mAP50 0.5423  R 0.717  P 0.282  FP/kare 5.37  iyilestirilen 1.000
+all          temiz     clahe            mAP50 0.5266  R 0.685  P 0.348  FP/kare 3.77  iyilestirilen 1.000
+all          temiz     adaptive         mAP50 0.6055  R 0.733  P 0.350  FP/kare 3.99  iyilestirilen 0.172
+heridal_holdout karanlik  none             mAP50 0.4363  R 0.605  P 0.275  FP/kare 5.69  iyilestirilen 0.000
+heridal_holdout karanlik  dcp              mAP50 0.3806  R 0.553  P 0.209  FP/kare 7.47  iyilestirilen 1.000
+heridal_holdout karanlik  clahe            mAP50 0.2662  R 0.509  P 0.165  FP/kare 9.16  iyilestirilen 1.000
+heridal_holdout karanlik  adaptive         mAP50 0.2805  R 0.526  P 0.172  FP/kare 9.00  iyilestirilen 0.750
+heridal_holdout sis       none             mAP50 0.6818  R 0.737  P 0.613  FP/kare 1.66  iyilestirilen 0.000
+heridal_holdout sis       dcp              mAP50 0.6567  R 0.746  P 0.472  FP/kare 2.97  iyilestirilen 1.000
+heridal_holdout sis       clahe            mAP50 0.5764  R 0.684  P 0.448  FP/kare 3.00  iyilestirilen 1.000
+heridal_holdout sis       adaptive         mAP50 0.6567  R 0.746  P 0.472  FP/kare 2.97  iyilestirilen 1.000
+heridal_holdout temiz     none             mAP50 0.6798  R 0.763  P 0.572  FP/kare 2.03  iyilestirilen 0.000
+heridal_holdout temiz     dcp              mAP50 0.6712  R 0.754  P 0.494  FP/kare 2.75  iyilestirilen 1.000
+heridal_holdout temiz     clahe            mAP50 0.5561  R 0.667  P 0.425  FP/kare 3.22  iyilestirilen 1.000
+heridal_holdout temiz     adaptive         mAP50 0.6715  R 0.754  P 0.558  FP/kare 2.12  iyilestirilen 0.468
+sard_val     karanlik  none             mAP50 0.3429  R 0.503  P 0.218  FP/kare 5.19  iyilestirilen 0.000
+sard_val     karanlik  dcp              mAP50 0.3050  R 0.488  P 0.202  FP/kare 5.55  iyilestirilen 1.000
+sard_val     karanlik  clahe            mAP50 0.3229  R 0.528  P 0.285  FP/kare 3.81  iyilestirilen 1.000
+sard_val     karanlik  adaptive         mAP50 0.3229  R 0.528  P 0.285  FP/kare 3.81  iyilestirilen 1.000
+sard_val     sis       none             mAP50 0.5096  R 0.534  P 0.497  FP/kare 1.55  iyilestirilen 0.000
+sard_val     sis       dcp              mAP50 0.5498  R 0.659  P 0.327  FP/kare 3.90  iyilestirilen 1.000
+sard_val     sis       clahe            mAP50 0.5032  R 0.601  P 0.403  FP/kare 2.56  iyilestirilen 1.000
+sard_val     sis       adaptive         mAP50 0.5495  R 0.658  P 0.327  FP/kare 3.89  iyilestirilen 0.997
+sard_val     temiz     none             mAP50 0.5996  R 0.726  P 0.329  FP/kare 4.26  iyilestirilen 0.000
+sard_val     temiz     dcp              mAP50 0.5335  R 0.712  P 0.266  FP/kare 5.65  iyilestirilen 1.000
+sard_val     temiz     clahe            mAP50 0.5274  R 0.688  P 0.340  FP/kare 3.83  iyilestirilen 1.000
+sard_val     temiz     adaptive         mAP50 0.6021  R 0.730  P 0.334  FP/kare 4.19  iyilestirilen 0.053
