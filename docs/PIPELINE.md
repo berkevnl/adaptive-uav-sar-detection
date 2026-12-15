@@ -86,7 +86,7 @@ Sabit modlarda (`dcp`, `clahe`) analiz yapılmaz ve kenar denetimi kapalıdır. 
 
 - **Karma kare seti:** 4 gerçek SARD karesi ve bunların sentetik sisli (t = 0,5) ve karanlık (γ = 3) sürümleri (12 kare, 1920×1080, 8 karo). Adaptif mod 12 karenin 12'sinde sınıfı doğru seçti. Dört mod da hatasız çalıştı. Tespit sayıları ground truth olmadan başarım göstermez; karşılaştırma etiketli kümelerde yapıldı.
 - **Video girişi** (6 net, 9 sisli, 5 net kare; histerezis 5): sınıf 10. karede (5. ardışık sisli kare) sise, 19. karede (5. ardışık net kare) nete döndü.
-- **Tek karo modu, yerel GPU:** analiz ~1 ms, tespit ~11 ms, toplam medyan ~12 ms (iyileştirme olmayan karelerde), iyileştirmeli karelerde ~22 ms. **Bunlar T4 değerleri değildir.** H4 gecikme hedefi (≤ 33 ms) Colab T4'te ayrıca ölçülecek.
+- **Tek karo modu, yerel GPU:** analiz ~1 ms, tespit ~11 ms, toplam medyan ~12 ms (iyileştirme olmayan karelerde), iyileştirmeli karelerde ~22 ms. **Bunlar T4 değerleri değildir.** Colab T4 sonuçları (TensorRT FP16: ham ~4,7 ms, iyileştirmeli en kötü yol ~19–24 ms; hedef ≤ 33 ms) [LATENCY.md](LATENCY.md) içindedir.
 - **Birim testleri:** `tests/test_pipeline.py` (karo yerleşimi). Model gerektiren kısımlar yukarıdaki elle denemelerle sınandı.
 
 ---
@@ -94,7 +94,8 @@ Sabit modlarda (`dcp`, `clahe`) analiz yapılmaz ve kenar denetimi kapalıdır. 
 ## Sınırlılıklar
 
 - İlk kare yavaştır (model ve CUDA ısınması, ~4 s). Süre özeti ilk 5 kareyi atlar.
-- Gecikme T4'te ölçülmedi; TensorRT FP16 dönüşümü ve mAP kaybı ölçümü yapılmadı.
+- Gecikme Colab T4'te ölçüldü, İHA donanımında ölçülmedi. TensorRT motoru `.pt` ile aynı doğruluğu veriyor (640 girdide); karo mAP50'lerin 672 girdili `val` ile ölçüldüğü notu için [LATENCY.md](LATENCY.md).
+- Dilimli modda TensorRT için dinamik batch'li motor gerekir (`batch=16, dynamic=True`); statik batch-1 motor 8 karoyu birden alamaz.
 - `--half`, kullanılan Ultralytics sürümünde (8.4.212) kullanımdan kalkma uyarısı verir; yalnızca istenirse eklenir.
 - Karo başına iyileştirme, bindirmeli bölgelerde aynı pikseli iki kez işler (küçük bir ek maliyet).
 - Bozulma analizinin sınırlılıkları geçerlidir (sentetik ayar, bölgeye bağlı hatalı alarm): [DEGRADATION_ANALYSIS.md](DEGRADATION_ANALYSIS.md).

@@ -21,6 +21,8 @@ Her klasörde `metrics.csv` (doğrulama alt kümelerinde ölçümler) ve `egitim
 | E2a cls | `archive/experiments/E2a_cls/` | cls kayıp ağırlığı 1,0 | 0,697 | 0,706 | 0,755 | Alınmadı |
 | E4 (ek veri) | `archive/experiments/E4_light/` | E0 verisi + Cyprus, Manipal, WiSARD karoları | 0,715 | 0,717 | 0,795 | Alınmadı |
 
+**Ölçüm notu:** Bu tablodaki karo düzeyi mAP50 değerleri Ultralytics `val`'ın varsayılan dikdörtgen girdisiyle (`rect=True`, 640×640 karo 672×672 gri dolguyla verilir) ölçüldü. Sistemin gerçekte kullandığı 640×640 düz girdide E0'ın genel karo mAP50'si 0,706'dır (aynı model, aynı veri; ayrıntı: [LATENCY.md](../docs/LATENCY.md)). Deneyler aynı yolla karşılaştırıldığı için göreli sonuçlar geçerlidir.
+
 Ana çıkarım yöntemi: E0 + 640×640 karolarla dilimleme (adım 512), NMS IoU 0,3, conf 0,25. Yöntem karşılaştırmaları: [ENHANCEMENT.md](../docs/ENHANCEMENT.md) · [COMPARISON.md](../docs/COMPARISON.md).
 
 ---

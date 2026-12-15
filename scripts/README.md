@@ -47,6 +47,7 @@ scripts/
 | Betik | Görev |
 |---|---|
 | `evaluate.py` | Eğitilmiş modelleri doğrulama alt kümelerinde ölçer |
+| `ap50_predict_path.py` | Karo düzeyi AP50'yi `predict` yolundan hesaplar; girdi boyutu `--pad` ile belirlenir. `.pt`, ONNX ve TensorRT'yi aynı girdide karşılaştırmak için kullanıldı (`docs/LATENCY.md`) |
 | `analyze_errors.py` | Kaçan insanlar, yanlış alarmlar, koşul etkisi ve girdi boyutu analizi. `train_experiment.py` tarafından kullanılır |
 | `tiling.py` | Dilimleme çıkarımı. Alt komutlar: `compare` (tek geçiş ve dilimleme), `sweep` (conf × NMS IoU), `variants` (adım, TTA, 800 px), `map` (tam kare mAP50; `--holdout`) |
 | `tune_thresholds.py` | Doğrulama setinde ızgara aramayla bozulma eşiklerini seçer (`docs/thresholds.json`); tür doğruluğunu ve karışıklık matrisini raporlar. `select_enhancement.py` ve testler bu kuralı kullanır |

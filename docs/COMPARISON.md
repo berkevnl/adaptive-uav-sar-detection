@@ -137,5 +137,5 @@ Conf eşiği mAP'i değiştirmez; bir dağıtım kararıdır. Ayarlar doğrulama
 
 - Gerçek sis ve gece İHA verisi yok. Hocanın drone çekimleri bu boşluğu dolduracak; bu veri gelene kadar iyileştirme kararı kesin değil.
 - Üretilmiş pilot küme (20 görüntü) gerçek dünya performansını göstermez.
-- Gecikme hedef cihazda (T4) ölçülmedi.
+- Gecikme Colab T4'te ölçüldü ([LATENCY.md](LATENCY.md)); İHA donanımında (ör. Jetson) ölçülmedi.
 - E0 + dilimleme ile E4 + dilimleme karşılaştırması yapılmadı.

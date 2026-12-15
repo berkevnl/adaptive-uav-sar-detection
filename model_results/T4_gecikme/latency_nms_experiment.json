@@ -1,0 +1,10 @@
+{
+ "pt val nms=None (default)": 0.7421167979181411,
+ "pt val nms=False (NMS-free head)": 0.717682135244047,
+ "onnx export nms=None | val default": 0.7061778978650954,
+ "onnx export nms=None | val nms=None": 0.7061778978650954,
+ "onnx export nms=None | val nms=False": 0.7061778978650954,
+ "onnx export nms=False | val default": 0.6894140234087978,
+ "onnx export nms=False | val nms=None": 0.6894140234087978,
+ "onnx export nms=False | val nms=False": 0.6894140234087978
+}

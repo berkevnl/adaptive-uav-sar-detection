@@ -1,0 +1,46 @@
+GPU: Tesla T4 | torch 2.14.1+cu130 | ultralytics 8.4.212 | TensorRT 11.5.0.63 | yolo26s weights: trained (Drive)
+50 warmup + 300 measured frames per configuration
+
+Pipeline, single 640x640 input (median / p95 total ms, FPS):
+  n .pt FP32 | none                13.7 /   20.0 ms   73.2 FPS
+  n .pt FP32 | adaptive            30.9 /   46.7 ms   32.3 FPS
+  n .pt FP32 | dcp                 26.4 /   38.2 ms   37.8 FPS
+  n .pt FP32 | clahe               29.1 /   45.9 ms   34.3 FPS
+  n .pt FP16 | none                15.6 /   22.9 ms   64.0 FPS
+  n .pt FP16 | adaptive            35.6 /   51.8 ms   28.1 FPS
+  n TensorRT FP16 | none            4.8 /    5.6 ms  208.3 FPS
+  n TensorRT FP16 | adaptive       24.3 /   37.3 ms   41.2 FPS
+  n TensorRT FP16 | dcp            19.5 /   26.6 ms   51.2 FPS
+  n TensorRT FP16 | clahe          21.9 /   32.7 ms   45.8 FPS
+  n TensorRT FP32 | none            5.6 /    6.3 ms  177.3 FPS
+  n TensorRT FP32 | adaptive       27.1 /   40.5 ms   36.9 FPS
+  n TensorRT FP32 | dcp            22.1 /   24.4 ms   45.3 FPS
+  n TensorRT FP32 | clahe          25.9 /   36.6 ms   38.6 FPS
+
+Model only (preprocess / inference / postprocess = total ms):
+  yolo26n FP32      1.08 / 10.29 / 1.22 = 12.58
+  yolo26n FP16      0.99 / 13.62 / 1.41 = 16.02
+  yolo26n TRT-FP16  0.99 / 2.18 / 1.43 = 4.60
+  yolo26s FP32      1.05 / 11.16 / 1.27 = 13.48
+  yolo26s FP16      1.04 / 14.09 / 1.40 = 16.54
+  yolo26s TRT-FP16  0.94 / 2.54 / 1.51 = 4.99
+
+Tiled 1920x1080 (informational):
+  n .pt FP32                 39.7 ms (25.2 FPS)
+  n .pt FP16                 34.5 ms (29.0 FPS)
+  n TRT FP16 dynamic-batch   22.6 ms (44.3 FPS)
+
+mAP50 (tile level)  pt_fp32_b16 | pt_fp16_b16 | pt_fp32_b1 | trt_fp32_b1 | trt_fp16_b1
+  genel          0.7421 | 0.7430 | 0.7421 | 0.7062 | 0.7060
+  sard_temiz     0.7708 | 0.7701 | 0.7708 | 0.7414 | 0.7415
+  heridal_temiz  0.7773 | 0.7765 | 0.7773 | 0.7240 | 0.7228
+
+Diagnosis (genel, points below FP32 .pt batch 16):
+  .pt FP32 batch 1 : +0.00   (batch-size effect of the validation path)
+  .pt FP16         : -0.09   (FP16 in PyTorch)
+  TensorRT FP32    : +3.59   (export effect, no FP16)
+  TensorRT FP16    : +3.62   (export + FP16)
+  -> cause of the accuracy loss: TensorRT export (FP32 engine also loses accuracy): not an FP16 precision problem
+
+H4 deployable engine: none within 1 point of FP32 .pt
+H4 latency of TRT-FP16 (worst path): 24.3 ms -> MET, but accuracy criterion NOT MET (FP16 max loss +5.44 points)

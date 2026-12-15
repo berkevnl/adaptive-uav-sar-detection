@@ -184,7 +184,7 @@ HERIDAL ve SARD kendi lisanslarına tabidir. WiSARD ve Cyprus verileri eğitimde
 | H1 · Veri seti ve sentetik bozulma | Tamamlandı |
 | H2 · İyileştirme modülleri ve bozulma analizi | Tamamlandı. Tür doğruluğu %93,4; eşikler gerçek veride doğrulanmadı |
 | H3 · Model eğitimi ve ablasyon | yolo26n seçildi (Colab). E0–E5 ve iyileştirme ablasyonu tamamlandı |
-| H4 · Uçtan uca hat ve gecikme | Hat tamam. T4 gecikmesi ve TensorRT FP16 ölçülmedi |
+| H4 · Uçtan uca hat ve gecikme | Tamamlandı (kısmen). Hat tamam; T4'te gecikme hedefi karşılandı (ham 4,7 ms, iyileştirmeli en kötü yol ~19–24 ms). FP16/TensorRT doğruluk kaybı yok (aynı 640 girdide `.pt` 0,7062, TensorRT 0,7060); karo mAP50 değerleri 672 girdili `val` ile ölçüldü (640 düz girdide E0 0,706). Ayrıntı: [LATENCY.md](docs/LATENCY.md) |
 | H5 · Kendi test seti | Kısmen. Üretilmiş 20 görüntülük pilot tamamlandı; gerçek drone verisi bekleniyor |
 | H6 · Raporlama ve açık kaynak | Sürüyor |
 
@@ -196,7 +196,7 @@ HERIDAL ve SARD kendi lisanslarına tabidir. WiSARD ve Cyprus verileri eğitimde
 - Gerçek sis ve gece İHA verisi yok. Üretilmiş pilot küme gerçek dünya performansını göstermez.
 - İyileştirmenin tespite katkısı ablasyonda kanıtlanamadı; ana sistem ham modeldir.
 - Bozulma eşikleri sentetik sis ve karanlıkla ayarlandı. Net karelerde hatalar bölgeye bağlı (HERIDAL BRS: gölgeli güneşli sahneler karanlık sanılıyor). Karma bozulma (sis + karanlık) kapsam dışıdır.
-- Gecikme (≤ 33 ms hedefi) T4'te ölçülmedi.
+- Gecikme Colab T4'te ölçüldü (hedef ≤ 33 ms karşılandı) ama İHA donanımında (ör. Jetson) ölçülmedi. Karo düzeyi mAP50 değerleri Ultralytics `val`'ın 672×672 dolgulu girdisiyle ölçüldü; sistemin kullandığı 640×640 düz girdide E0'ın genel karo mAP50'si 0,706'dır ([LATENCY.md](docs/LATENCY.md)).
 - Karo düzeyi ve tam kare ölçümleri birbiriyle karşılaştırılamaz.
 
 ---
@@ -218,6 +218,7 @@ Henüz belirlenmedi. Veri setlerinin lisansları ayrıdır.
 | [COMPARISON.md](docs/COMPARISON.md) | Model seçimi, E5, karşılaştırmalar, pilot |
 | [DATASET.md](docs/DATASET.md) | Veri setleri, bölmeler, temiz veri seti |
 | [ERROR_ANALYSIS.md](docs/ERROR_ANALYSIS.md) | Kaçan insanlar, yanlış alarmlar, genelleme |
+| [LATENCY.md](docs/LATENCY.md) | T4 gecikmesi, TensorRT, n/s karşılaştırması, FP16 doğruluk kaybı |
 | [model_results/README.md](model_results/README.md) | Eğitim sonuçları özeti |
 | [scripts/README.md](scripts/README.md) | Betikler ve ortam değişkenleri |
-| [colab_notebooks/README.md](colab_notebooks/README.md) | Colab eğitim defteri |
+| [colab_notebooks/README.md](colab_notebooks/README.md) | Colab eğitim ve gecikme defterleri |
