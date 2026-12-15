@@ -1,8 +1,8 @@
 # Model sonuçları
 
-Ana modelin (E0) ve araştırma modelinin (E5) eğitim sonuçları burada. Diğer deneyler [`archive/experiments/`](../archive/experiments/) altındadır.
+Ana modelin (E0) ve araştırma modelinin (E5) eğitim sonuçları ile Colab T4 gecikme ölçümünün ham çıktıları burada. Diğer deneyler [`archive/experiments/`](../archive/experiments/) altındadır.
 
-Her klasörde `metrics.csv` (doğrulama alt kümelerinde ölçümler) ve `egitim/` (eğitim eğrileri, `args.yaml`, `results.csv`) bulunur.
+`E0_baseline/` ve `E5_temiz/` klasörlerinde `metrics.csv` (doğrulama alt kümelerinde ölçümler) ve `egitim/` (eğitim eğrileri, `args.yaml`, `results.csv`) bulunur. `T4_gecikme/` farklı yapıdadır (aşağıya bakın).
 
 **Ağırlıklar:** Ana modelin (E0) ağırlığı repoda `weights/e0_best.pt` olarak tutulur. Diğer ağırlıklar (`egitim/weights/*.pt`) yerelde kalır ve repoya eklenmez.
 
@@ -48,5 +48,6 @@ Ana çıkarım yöntemi: E0 + 640×640 karolarla dilimleme (adım 512), NMS IoU 
 ```
 E0_baseline/     Ana model: metrics.csv, egitim/
 E5_temiz/        Temiz veriyle eğitim: metrics.csv, egitim/, README.md
+T4_gecikme/      Colab T4 gecikme ve TensorRT ham çıktıları (yorum: docs/LATENCY.md), README.md
 archive/         Diğer deneyler, dilimleme karşılaştırmaları, Colab günlükleri, ablasyonlar
 ```
