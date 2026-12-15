@@ -41,6 +41,8 @@ Ana çıkarım yöntemi: E0 + 640×640 karolarla dilimleme (adım 512), NMS IoU 
 
 **E4 (ek veri).** E0 verisine Cyprus (58 karo), Manipal (66 karo) ve WiSARD (979 karo) eklendi. Genel mAP50 0,028 düştü; SARD temiz −0,059, HERIDAL temiz +0,018. Karar kuralı sağlanmadı. Karşılaştırma tile düzeyinde yapıldı; WiSARD kullanım izni netleşene kadar yalnızca karşılaştırma amaçlıdır.
 
+**T4 gecikme (H4).** Eğitim deneyi değil, E0 ağırlığının Colab T4'te ölçümü (`T4_gecikme/`). Tek 640×640 girişte TensorRT FP16: ham sistem 4,6–4,8 ms, iyileştirmeli en kötü yol 19,5–24,3 ms (hedef ≤ 33 ms karşılandı); 1920×1080 tam kare dilimli modda ~22 ms (dinamik batch'li motor). n/s farkı TensorRT'de yalnızca 0,6 ms (4,45 ve 5,02 ms). FP16 doğruluk kaybı yok: aynı 640 girdide `.pt` 0,7062, TensorRT 0,7060. Yukarıdaki tablodaki karo mAP50 değerlerinden (672 girdili `val`) düşük görünmesinin nedeni girdi boyutudur, dışa aktarma değil. Ayrıntı: [LATENCY.md](../docs/LATENCY.md).
+
 ---
 
 ## Klasörler
