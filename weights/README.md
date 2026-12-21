@@ -1,27 +1,16 @@
 # Model ağırlığı
 
-> **Bu klasör:** Çıkarım için kullanılan YOLO ağırlığını içerir. Repoda yalnızca ana model (E0) bulunur.
+Çıkarım için kullanılan nihai model.
 
-## Dosyalar
+| Dosya | Model | Ne için |
+|---|---|---|
+| `yolo26n_final.pt` | YOLO26n, `yeni_dataset` ile eğitildi (en iyi epoch: 56) | Standart çalışma. `run.py` bunu varsayılan olarak kullanır |
 
-| Dosya | Model | Repoda mı? | Ne için |
-|---|---|---|---|
-| `e0_best.pt` | E0 (yolo26n, karma veri) | **Evet** | Ana sistem. `run.py` bunu varsayılan olarak kullanır |
-
-Diğer eğitim ağırlıkları (E5 ve deneyler) yerelde tutulur ve repoya eklenmez. Deneylerin sonuçları [archive/experiments/README.md](../archive/experiments/README.md) dosyasındadır.
-
-## Kullanım
+Seçim gerekçesi ve dört modelin karşılaştırması: [`results/README.md`](../results/README.md). Eğitim ayarları: [`results/training/yolo26n/egitim/args.yaml`](../results/training/yolo26n/egitim/args.yaml).
 
 ```bash
-python run.py <kaynak>                              # varsayılan: weights/e0_best.pt
+python run.py <kaynak>                              # varsayılan: weights/yolo26n_final.pt
 python run.py <kaynak> --weights <başka_model.pt>   # başka bir ağırlık
 ```
 
-## Kaynak
-
-`e0_best.pt`, E0 eğitiminin en iyi epoch'undan alınmıştır (`archive/experiments/E0_baseline/egitim/weights/best.pt` ile aynı dosya). Dosya yaklaşık 5,5 MB'dır.
-
-## Notlar
-
-- `.gitignore` dosyasında `*.pt` dışarıda bırakılır; bu klasörde yalnızca `e0_best.pt` bir istisna olarak izlenir.
-- Başka bir ağırlığı repoya eklemek istenirse `.gitignore` içindeki istisna satırına yeni yol eklenmelidir.
+Diğer modellerin ağırlıkları (YOLOv11n, YOLOv8n, YOLOX-s-lite) repoya eklenmez; yeniden üretmek için eğitim betikleri ve ayarları `results/training/` ve `scripts/training/` altındadır. `.gitignore` içinde `*.pt` dışarıda bırakılır, yalnızca nihai ağırlık istisnadır.

@@ -6,7 +6,7 @@ Kullanım (proje kökünden):
 Seçenekler:
   --mode tiled|single     tiled: 640 px karolarla dilimleme (tam kare, nihai yöntem).
                           single: tek 640 giriş (gecikme ölçümü için; kare 640x640 olmalı).
-  --enhance none|adaptive|dcp|clahe   Varsayılan: none (ham E0, ana sistem).
+  --enhance none|adaptive|dcp|clahe   Varsayılan: none (ham görüntü, ana sistem).
                           adaptive: kural tabanlı seçim (opsiyonel; sentetik ablasyonda ham modelin altında kaldı).
                           dcp = hep Fast DCP, clahe = hep LAB-CLAHE (ablasyon).
   --hysteresis N          Yöntem değişimi için gereken ardışık kare. Varsayılan: video için 5,

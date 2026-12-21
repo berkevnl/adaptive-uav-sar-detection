@@ -32,8 +32,8 @@ out/
 # Kişisel haftalık ilerleyiş notu (repoda tutulmaz)
 PROCESS.md
 
-# Ana model (E0) ağırlığı repoda tutulur; diğer ağırlıklar yerelde kalır
-!weights/e0_best.pt
+# Nihai model ağırlığı repoda tutulur; diğer ağırlıklar yerelde kalır
+!weights/yolo26n_final.pt
 
 # Eğitim görsellerinde veri seti örnekleri olabilir (lisans); repoya girmez
 results/**/egitim/*_batch*.jpg

@@ -66,7 +66,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--source", required=True, help="görüntü ya da görüntü klasörü")
     ap.add_argument("--out", default=os.path.join(ROOT, "results", "side_by_side"))
-    ap.add_argument("--weights", default=os.path.join(ROOT, "weights", "e0_best.pt"))
+    ap.add_argument("--weights", default=os.path.join(ROOT, "weights", "yolo26n_final.pt"))
     ap.add_argument("--labels", default=None, help="YOLO etiket klasörü (verilirse gerçek kutular yeşil çizilir)")
     ap.add_argument("--enhance", choices=("adaptive", "dcp", "clahe"), default="adaptive")
     ap.add_argument("--conf", type=float, default=CONF)
