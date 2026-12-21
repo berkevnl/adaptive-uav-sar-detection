@@ -2,9 +2,9 @@
 
 > **Arşiv.** Güncel betik açıklaması: [`scripts/README.md`](../../scripts/README.md). Bu sayfa, iyileştirme ablasyonu, bozulma analizi eşik seçimi, hata analizi ve girdi boyutu bulgusunun **eski E0 modeline (karma veri seti)** ait ayrıntılı sayılarını saklar.
 
-> Eski açıklama: Repodaki tüm betiklerin ve süreç modüllerinin (uçtan uca hat, iyileştirme, bozulma analizi, hata analizi, değerlendirme girdisi bulgusu) tek yerde anlatımı. Model karşılaştırma sonuçları ve nihai model seçimi: [RESULTS.md](../results/README.md).
+> Eski açıklama: Repodaki tüm betiklerin ve süreç modüllerinin (uçtan uca hat, iyileştirme, bozulma analizi, hata analizi, değerlendirme girdisi bulgusu) tek yerde anlatımı. Model karşılaştırma sonuçları ve nihai model seçimi: [RESULTS.md](../../results/README.md).
 
-> **Sayıların kapsamı:** Aşağıdaki iyileştirme, hata analizi sayıları, yeni veri setiyle karşılaştırma yapılmadan önceki **E0 modeli (yolo26n, eski karma veri seti)** ile ölçülmüştür. Yöntemin davranışını gösterirler; nihai model için sayılar [RESULTS.md](../results/README.md) içindedir. Eski E0/E5 model karşılaştırması: [`archive/docs/COMPARISON_E0_E5.md`](../archive/docs/COMPARISON_E0_E5.md).
+> **Sayıların kapsamı:** Aşağıdaki iyileştirme, hata analizi sayıları, yeni veri setiyle karşılaştırma yapılmadan önceki **E0 modeli (yolo26n, eski karma veri seti)** ile ölçülmüştür. Yöntemin davranışını gösterirler; nihai model için sayılar [RESULTS.md](../../results/README.md) içindedir. Eski E0/E5 model karşılaştırması: [`archive/docs/COMPARISON_E0_E5.md`](COMPARISON_E0_E5.md).
 
 ## İçindekiler
 
@@ -19,7 +19,7 @@
 
 ## Betik haritası
 
-Ana süreç betikleri dört klasörde toplanır. Uçtan uca hat `pipeline.py` bunların üstündedir. Deney ve yardımcı betikler [`archive/scripts/`](../archive/scripts) altındadır.
+Ana süreç betikleri dört klasörde toplanır. Uçtan uca hat `pipeline.py` bunların üstündedir. Deney ve yardımcı betikler [`archive/scripts/`](../scripts) altındadır.
 
 Betikler proje kökünden çalıştırılır: `python scripts/<klasör>/<betik>.py`. Klasörler arası içe aktarma `scripts/` kökünden yapılır (`from imgproc.enhance import fast_dcp`); her betik bu kökü kendisi ekler, `PYTHONPATH` gerekmez.
 
@@ -71,7 +71,7 @@ scripts/
 | `analyze_errors.py` | Kaçan insanlar, yanlış alarmlar, koşul etkisi ve girdi boyutu analizi. `train_experiment.py` tarafından kullanılır |
 | `hud.py` | Çıktı görüntülerine HUD çizer: sol üstte görüntü türü (HAM / İYİLEŞTİRİLMİŞ + yöntem), sağ üstte insan sayısı; tespit kutuları. `pipeline.draw` ve `side_by_side.py` kullanır |
 | `side_by_side.py` | Test görüntülerinde **ham** (sol, standart çalışma biçimi) ve **iyileştirilmiş** (sağ, varsayılan adaptif) girdi üzerindeki çıkarımı tek JPEG'de yan yana çizer; `--labels` ile gerçek kutuları yeşil gösterir. İyileştirme karo başına uygulandığı için sağ panelde karo birleşim izleri görülebilir |
-| `compare_models.py` | Dört modeli **tek ortak değerlendiriciyle** karşılaştırır (Ultralytics ve YOLOX aynı dilimleme, aynı AP kodu). Alt komutlar: `run` (bir model, bir küme → JSON), `report` (tablolar, eeşli bootstrap güven aralıkları), `select` (doğrulama + test bileşik skoru ve seçim kuralı). Sonuçlar: [RESULTS.md](../results/README.md) |
+| `compare_models.py` | Dört modeli **tek ortak değerlendiriciyle** karşılaştırır (Ultralytics ve YOLOX aynı dilimleme, aynı AP kodu). Alt komutlar: `run` (bir model, bir küme → JSON), `report` (tablolar, eeşli bootstrap güven aralıkları), `select` (doğrulama + test bileşik skoru ve seçim kuralı). Sonuçlar: [RESULTS.md](../../results/README.md) |
 | `tiling.py` | Dilimleme çıkarımı. Alt komutlar: `compare` (tek geçiş ve dilimleme), `sweep` (conf × NMS IoU), `variants` (adım, TTA, 800 px), `map` (tam kare mAP50; `--holdout`) |
 | `tune_thresholds.py` | Doğrulama setinde ızgara aramayla bozulma eşiklerini seçer (`scripts/evaluation/thresholds.json`); tür doğruluğunu ve karışıklık matrisini raporlar. `select_enhancement.py` ve testler bu kuralı kullanır |
 
@@ -160,13 +160,13 @@ Bu betikler deney tekrarı içindir; bağımlılık ve yollar eski düzenden kal
 
 ---
 
-Kod: [`scripts/pipeline.py`](pipeline.py) · Giriş noktası: [`run.py`](../run.py)
+Kod: [`scripts/pipeline.py`](../../scripts/pipeline.py) · Giriş noktası: [`run.py`](../../run.py)
 
 ```
 Kare → Bozulma analizi → İyileştirme seçimi → İyileştirme → İnsan tespiti
 ```
 
-Bölüm ayrıntıları: [Bozulma analizi](#bozulma-analizi-ve-iyileştirme-seçimi) (analiz ve seçim) · [İyileştirme](#iyileştirme-modülleri) (iyileştirme) · [RESULTS.md](../results/README.md) (dilimleme ve model).
+Bölüm ayrıntıları: [Bozulma analizi](#bozulma-analizi-ve-iyileştirme-seçimi) (analiz ve seçim) · [İyileştirme](#iyileştirme-modülleri) (iyileştirme) · [RESULTS.md](../../results/README.md) (dilimleme ve model).
 
 ---
 
@@ -226,7 +226,7 @@ Karo adımı 512 (%20 bindirme), güven eşiği 0,25, NMS IoU 0,3. Bu ayarlar `t
 | `dcp` | Her karede Fast DCP | Ablasyon |
 | `clahe` | Her karede LAB-CLAHE | Ablasyon |
 
-Sabit modlarda (`dcp`, `clahe`) analiz yapılmaz ve kenar denetimi kapalıdır. Korumalı mod ve füzyon bu listede yoktur; yalnızca ablasyon betiğinde deneysel olarak bulunur ([`archive/scripts/evaluation/ablation.py`](../archive/scripts/evaluation/ablation.py)). Ayrıntı: [İyileştirme](#iyileştirme-modülleri).
+Sabit modlarda (`dcp`, `clahe`) analiz yapılmaz ve kenar denetimi kapalıdır. Korumalı mod ve füzyon bu listede yoktur; yalnızca ablasyon betiğinde deneysel olarak bulunur ([`archive/scripts/evaluation/ablation.py`](../scripts/evaluation/ablation.py)). Ayrıntı: [İyileştirme](#iyileştirme-modülleri).
 
 "Ham + veri artırma" varyantı farklı bir model gerektirir (ayrı eğitim) ve `--weights` ile verilir.
 
@@ -260,7 +260,7 @@ Sabit modlarda (`dcp`, `clahe`) analiz yapılmaz ve kenar denetimi kapalıdır. 
 
 ---
 
-Kod: [`scripts/imgproc/enhance.py`](imgproc/enhance.py)
+Kod: [`scripts/imgproc/enhance.py`](../../scripts/imgproc/enhance.py)
 
 **Özet:** Fast DCP ve LAB-CLAHE görüntüyü temizler ama insanı daha belirgin yapmaz. Ablasyonda ana modeli (E0) geçemedi. Ana sistem ham çıkarımdır; iyileştirme opsiyoneldir.
 
@@ -347,7 +347,7 @@ Hedef yerel bilgisayarda medyanda sağlanıyor; Colab CPU'sunda güvenilir biçi
 
 ### Üretilmiş test kümesi (pilot)
 
-20 görüntü (10 sisli, 10 karanlık, 1920×1080). Yapay zekâ aracıyla üretilip elle etiketlendi. **Gerçek bir kayıt değildir**; gerçek sis ve gece verisinin yerini tutmaz. E0 ile dört yöntem aynı görüntüler üzerinde karşılaştırıldı ([RESULTS.md](../results/README.md)).
+20 görüntü (10 sisli, 10 karanlık, 1920×1080). Yapay zekâ aracıyla üretilip elle etiketlendi. **Gerçek bir kayıt değildir**; gerçek sis ve gece verisinin yerini tutmaz. E0 ile dört yöntem aynı görüntüler üzerinde karşılaştırıldı ([RESULTS.md](../../results/README.md)).
 
 Sonuç yönü ablasyonla tutarlı: sisli karelerde füzyon ham modelin üzerinde görünüyor (+0,035; tek karşılaştırmada güven aralığı sıfırı dışarıda bırakıyor). Karanlıkta ham model en iyi ya da eşit.
 
@@ -375,7 +375,7 @@ Sonuç yönü ablasyonla tutarlı: sisli karelerde füzyon ham modelin üzerinde
 
 Her kareyi hafif ölçütlerle üç sınıftan birine ayırır: **net**, **sis** veya **karanlık**. Sınıfa göre iyileştirme seçilir. Yöntem öğrenme gerektirmez; her karar dört ölçüte ve iki eşiğe dayanır.
 
-**Kod:** [`analyze.py`](imgproc/analyze.py) · [`select_enhancement.py`](imgproc/select_enhancement.py) · [`tune_thresholds.py`](evaluation/tune_thresholds.py) · [`robustness_sweep.py`](../archive/scripts/evaluation/robustness_sweep.py) · **Testler:** [`tests/test_degradation.py`](../tests/test_degradation.py)
+**Kod:** [`analyze.py`](../../scripts/imgproc/analyze.py) · [`select_enhancement.py`](../../scripts/imgproc/select_enhancement.py) · [`tune_thresholds.py`](../../scripts/evaluation/tune_thresholds.py) · [`robustness_sweep.py`](../scripts/evaluation/robustness_sweep.py) · **Testler:** [`tests/test_degradation.py`](../../tests/test_degradation.py)
 
 ---
 
@@ -436,7 +436,7 @@ Sis hiç kaçmıyor, sis ile karanlık karışmıyor. Hatalar net ile bozulmuş 
 
 ### Dayanıklılık (sabit şiddet)
 
-Eşikler rastgele şiddetli bozulmayla seçildi. Burada sabit şiddetlerle denendi ([`robustness.csv`](evaluation/robustness.csv)). Doğru sınıflanan oran:
+Eşikler rastgele şiddetli bozulmayla seçildi. Burada sabit şiddetlerle denendi ([`robustness.csv`](../../scripts/evaluation/robustness.csv)). Doğru sınıflanan oran:
 
 | Sis (t, A = 0,9) | 0,9* | 0,8 | 0,7 | 0,6 | 0,5 | 0,4 | 0,3 | 0,2* |
 |---|---|---|---|---|---|---|---|---|
@@ -531,7 +531,7 @@ Eğitim ve doğrulama arasında belirgin fark var. Temiz karolarda eğitim mAP50
 
 ## Değerlendirme girdisi boyutu (672 bulgusu)
 
-Ultralytics `val` ile bizim ortak değerlendiricimizin (640×640 düz girdi) sayıları neden farklı çıkıyor? Yerel RTX 5060'ta, E0 ağırlığı ve 550 doğrulama karosuyla ölçüldü (kendi AP50 hesabımız: [`scripts/evaluation/ap50_predict_path.py`](evaluation/ap50_predict_path.py)):
+Ultralytics `val` ile bizim ortak değerlendiricimizin (640×640 düz girdi) sayıları neden farklı çıkıyor? Yerel RTX 5060'ta, E0 ağırlığı ve 550 doğrulama karosuyla ölçüldü (kendi AP50 hesabımız: [`scripts/evaluation/ap50_predict_path.py`](../../scripts/evaluation/ap50_predict_path.py)):
 
 | Ölçüm (genel, 550 doğrulama karosu) | mAP50 |
 |---|---|

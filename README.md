@@ -14,7 +14,7 @@ Samsun Üniversitesi · Yazılım Mühendisliği · YZM209 Sayısal Görüntü �
 
 ## Çalışma mantığı
 
-![Çalışma şeması](docs/img/sema.png)
+![Çalışma şeması](docs/img/sema.svg)
 
 ---
 

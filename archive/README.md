@@ -1,10 +1,13 @@
 # Arşiv
 
-Ana süreçte yer almayan deneyler ve yardımcı betikler. Silinmedi; yöntem notları ve karşılaştırmalar için saklanıyor.
+> Önceki veri setiyle (karma, karanlık dahil) yapılan deneyler ve ana süreç dışı betikler. Silinmedi; yöntem notları ve geçmiş kararların gerekçeleri için saklanıyor. **Güncel sonuçlar değildir.**
 
-| Klasör | İçerik |
+| Klasör / dosya | İçerik |
 |---|---|
-| [`experiments/`](experiments) | Eğitim denemeleri (E0_mosaic, E1a, E2a, E4), dilimleme karşılaştırmaları (`tiling`), Colab referans günlükleri, iyileştirme ablasyonları |
-| [`scripts/`](scripts) | Ana süreç dışı betikler: ablasyon, test kümesi, süre ölçümü, bozulma taraması, ek veri ve temiz veri hazırlığı |
+| [`experiments/`](experiments/README.md) | Eğitim denemeleri (E0, E5, ayar ve ek veri), dilimleme karşılaştırmaları, ablasyonlar |
+| [`docs/COMPARISON_E0_E5.md`](docs/COMPARISON_E0_E5.md) | Eski model seçimi (yolo26s / yolo26n) ve E5 karşılaştırması |
+| [`docs/SURECLER_E0_AYRINTI.md`](docs/SURECLER_E0_AYRINTI.md) | Sis giderme ablasyonu, eşik seçimi, hata analizi ve girdi boyutu bulgusunun eski E0 sayıları |
+| [`scripts/`](scripts/) | Ana süreç dışı betikler: ablasyon, süre ölçümü, bozulma taraması, ek veri hazırlığı |
 
-Bu klasördeki betikler ve yollar eski proje düzenine göre yazılmıştır; her zaman çalışacakları garanti edilmez. Ayrıntı: [`scripts/README.md`](../scripts/README.md#arşiv).
+> [!NOTE]
+> Bu klasördeki betikler ve yollar eski proje düzenine göre yazıldı; çalışmaları garanti edilmez.
