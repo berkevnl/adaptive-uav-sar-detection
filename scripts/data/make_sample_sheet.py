@@ -18,7 +18,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/ kökü
 
-from hud import annotate, condition  # noqa: E402
+from imgproc.hud import annotate, condition  # noqa: E402
 from pipeline import Pipeline  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

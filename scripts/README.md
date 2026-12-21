@@ -5,11 +5,10 @@
 ```
 scripts/
   data/          Veri seti üretimi
-  imgproc/       Görüntü işleme: sentetik sis, sis ölçümü, sis giderme
+  imgproc/       Görüntü işleme: sentetik sis, sis ölçümü, sis giderme, çıktı etiketi
   training/      Model eğitimi, Ultralytics ve YOLOX
-  evaluation/    Model karşılaştırma, doğrulama, dilimleme çıkarımı, eşik araması
+  evaluation/    Model karşılaştırma, yan yana gösterim, eşik araması
   pipeline.py    Uçtan uca hat: ölçüm, isteğe bağlı iyileştirme, tespit
-  hud.py         Çıktı görüntüsüne etiket ve kutu çizimi
 ```
 
 > [!NOTE]
@@ -34,6 +33,7 @@ scripts/
 | `analyze.py` | Kareyi 160×120'ye küçültüp sis ölçütlerini çıkarır, yaklaşık 1 ms. Karar vermez, yalnızca ölçer |
 | `select_enhancement.py` | Sisli mi, net mi? Tek eşikli kural, histerezis ve kenar denetimi |
 | `enhance.py` | Fast DCP ile sis giderme |
+| `hud.py` | Çıktı görüntüsüne kutuları ve etiketi çizer: görüntü türü, sis düzeyi, insan sayısı, iyileştirme durumu |
 
 ### `training/`
 

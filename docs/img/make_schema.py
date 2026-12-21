@@ -21,7 +21,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
-from hud import condition  # noqa: E402
+from imgproc.hud import condition  # noqa: E402
 from imgproc.analyze import ANALYSIS_SIZE, DARK_PATCH, DARK_PERCENTILE, FOG_LEVEL_EDGES, analyze  # noqa: E402
 from imgproc.select_enhancement import NET, THRESHOLDS  # noqa: E402
 from pipeline import TILE, STRIDE, Pipeline, read_frames, tile_starts  # noqa: E402

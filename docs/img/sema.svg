@@ -222,6 +222,6 @@
 <text x="1354.0" y="3352.0" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="21" font-weight="600" fill="#1e293b" text-anchor="start" >detections.csv</text>
 <text x="1354.0" y="3388.0" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="21" font-weight="600" fill="#1e293b" text-anchor="start" >ozet.txt</text>
 <rect x="60.0" y="3468.5" width="1680.0" height="80.0" rx="14" fill="#f1f5f9" stroke="none" stroke-width="0" />
-<text x="900.0" y="3504.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="600" fill="#1e293b" text-anchor="middle" >Toplam süre 29 ms · 8 parça · RTX 5060 Laptop</text>
+<text x="900.0" y="3504.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="600" fill="#1e293b" text-anchor="middle" >Toplam süre 27 ms · 8 parça · RTX 5060 Laptop</text>
 <text x="900.0" y="3532.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="400" fill="#94a3b8" text-anchor="middle" >Tüm değerler bu görüntüden hesaplandı: docs/img/make_schema.py</text>
 </svg>

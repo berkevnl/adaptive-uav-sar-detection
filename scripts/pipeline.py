@@ -34,7 +34,7 @@ import torch
 from torchvision.ops import nms as torch_nms
 from ultralytics import YOLO
 
-from hud import annotate
+from imgproc.hud import annotate
 from imgproc.select_enhancement import HAZE, NET, EnhancementSelector, apply_method
 
 TILE = 640     # modelin eğitildiği karo boyutu
@@ -173,7 +173,7 @@ def read_frames(source):
 
 
 def draw(frame, boxes, scores, info):
-    """Kutuları ve HUD'u (tür + insan sayısı) çizilmiş kare. Ayrıntı: hud.py"""
+    """Kutuları ve HUD'u (tür + insan sayısı) çizilmiş kare. Ayrıntı: imgproc/hud.py"""
     return annotate(frame, boxes, info)
 
 

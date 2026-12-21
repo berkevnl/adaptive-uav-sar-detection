@@ -23,7 +23,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
-from hud import annotate  # noqa: E402
+from imgproc.hud import annotate  # noqa: E402
 from pipeline import CONF, TILE, Pipeline, read_frames, tile_starts  # noqa: E402
 
 PANEL_W = 1280  # çıktıda her panelin genişliği (büyük kareler küçültülür)
