@@ -326,16 +326,15 @@ def main():
     for b, sc in zip(raw_boxes, raw_scores):
         x1, y1 = P(b[0], b[1]); x2, y2 = P(b[2], b[3])
         s.rect(x1, y1, x2 - x1, y2 - y1, stroke=ACC, sw=2.5)
-    stat(y, "%d ham kutu" % n_raw, "aynı kişi birden çok parçada bulunur")
     y += PH + 80
 
     # 6) Birleştirme: yalnızca not
     sep(y - 40)
-    left(y, 6, "Birleştirme", "Aynı kişiye ait çakışan kutulardan en güvenilir olan kalır.")
+    left(y, 6, "Birleştirme", "Kutular tek görüntüde toplanır.")
     s.rect(PX, y, W - 60 - PX, 110, fill="#f8fafc", stroke=LINE, sw=2, rx=14)
     s.text(PX + 24, y + 50, "%d insan bulundu" % n_fin, 30, NAVY, "700")
-    s.text(PX + 24, y + 86, "%d ham kutu, çakışanlar elenince %d kişiye indi." % (n_raw, n_fin), 21, SLATE)
-    y += 170 + 70
+    s.text(PX + 24, y + 86, "Çakışan kutu varsa elenir, en güvenilir olan alınır.", 21, SLATE)
+    y += 110 + 80
 
     # 7) Çıktı
     sep(y - 40)
