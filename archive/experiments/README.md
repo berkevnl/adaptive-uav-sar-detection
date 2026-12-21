@@ -59,4 +59,6 @@ ablation*/ tiling/ colab_reference/        İyileştirme ablasyonları, dilimlem
 E5 için yalnızca temiz karolardan oluşan ayrı bir küme hazırlandı: `temiz_dataset` (repo dışında). Karma veri setindeki temiz karolar (SARD ve HERIDAL) ile WiSARD'dan eklenen temiz karolardan oluşur.
 
 | Bölme | Toplam | SARD + HERIDAL (temiz) | WiSARD | İnsanlı | İnsansız |
-|
+|---|---|---|---|---|---|
+| train | 2.000 | 1.210 | 790 | 1.812 | 188 |
+| val | 400 | 242 | 158 | 363 | 37 |
