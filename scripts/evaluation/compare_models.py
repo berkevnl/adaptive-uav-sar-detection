@@ -12,6 +12,7 @@ Usage (one call per model; YOLOX needs the edgeai-yolox environment on PYTHONPAT
   python compare_models.py run --name yolo26n --kind ultra --weights best.pt --set val  --data <yeni_dataset> --out <dir>
   python compare_models.py run --name yolo26n --kind ultra --weights best.pt --set test --data <test-seti>   --out <dir>
   python compare_models.py run --name yolox --kind yolox --weights best_ckpt.pth --set test --data <test-seti> --out <dir>
+  python compare_models.py latency --name yolo26n --kind ultra --weights best.pt --data <test-seti> --out <dir> --device 0
   python compare_models.py report --dir <dir> --out <report.md>
   python compare_models.py select --dir <dir> --out <selection.md>   (composite score + paired bootstrap)
 
@@ -222,6 +223,12 @@ def cmd_report(a):
     print("\n".join(lines))
 
 
+def set_score(frames):
+    """mean(mAP50, recall, F1) of one image set."""
+    m = metrics(frames)
+    return float(np.mean([m["mAP50"], m["recall"], m["f1"]]))
+
+
 def composite(val, test):
     """Selection score: mean over the two sets of mean(mAP50, recall, F1).
 
@@ -230,6 +237,26 @@ def composite(val, test):
     with fog), so both get the same weight regardless of their sizes."""
     per_set = [np.mean([m["mAP50"], m["recall"], m["f1"]]) for m in (metrics(val), metrics(test))]
     return float(np.mean(per_set))
+
+
+def cmd_latency(a):
+    """Median / p95 time of one 640x640 tile (single image, batch 1) through the same detector wrapper
+    that `run` uses (pre-processing, network, NMS). Same machine and device for every model."""
+    detector = (UltraDetector if a.kind == "ultra" else YoloxDetector)(a.weights, a.device)
+    img = read_image(sorted(glob.glob(os.path.join(a.data, "goruntuler", "*")))[0])
+    tile = img[:TILE, :TILE]
+    for _ in range(30):                       # warm-up (CUDA initialisation, cache)
+        detector([tile])
+    ms = []
+    for _ in range(a.runs):
+        t0 = time.perf_counter()
+        detector([tile])
+        ms.append((time.perf_counter() - t0) * 1000)
+    res = dict(name=a.name, device=str(a.device or "auto"), runs=a.runs,
+               median_ms=float(np.median(ms)), p95_ms=float(np.percentile(ms, 95)))
+    with open(os.path.join(a.out, "latency_%s.json" % a.name), "w", encoding="utf-8") as f:
+        json.dump(res, f)
+    print("%s: median %.2f ms, p95 %.2f ms" % (a.name, res["median_ms"], res["p95_ms"]))
 
 
 def cmd_select(a):
@@ -268,10 +295,29 @@ def cmd_select(a):
                 ties.append(n)
         lines.append("| %s | %.3f [%.3f–%.3f] | %.3f / %.3f / %.3f | %.3f / %.3f / %.3f | %s |" % (
             n, point[n], lo, hi, mv["mAP50"], mv["recall"], mv["f1"], mt["mAP50"], mt["recall"], mt["f1"], diff))
-    lines += ["", "**Karar:** en yüksek bileşik skor %s (%.3f)." % (best, point[best]),
-              ("Aşağıdaki modellerden farkı istatistiksel olarak ayırt edilemiyor (fark aralığı 0'ı içeriyor): %s. "
-               "Eşitlik bozucu sıra: (1) doğrulama ile test skoru arasındaki fark daha küçük olan, (2) daha düşük "
-               "çıkarım süresi." % ", ".join(ties)) if ties else "Lider, tüm modellerden istatistiksel olarak ayrılıyor."]
+    gap = {n: abs(set_score(val[n]) - set_score(test[n])) for n in names}
+    lat = {}
+    for n in names:
+        fp = os.path.join(a.dir, "latency_%s.json" % n)
+        if os.path.exists(fp):
+            lat[n] = json.load(open(fp))["median_ms"]
+    candidates = [best] + ties            # lider ve ondan ayırt edilemeyenler
+    lines += ["", "**Lider:** %s (bileşik skor %.3f)." % (best, point[best])]
+    if not ties:
+        winner = best
+        lines.append("Lider, tüm modellerden istatistiksel olarak ayrılıyor; seçim: **%s**." % winner)
+    else:
+        lines += ["Fark aralığı 0'ı içeren (ayırt edilemeyen) modeller: %s." % ", ".join(ties), "",
+                  "Eşitlik bozucu sıra (bu sıra Ultralytics sonuçları görüldükten sonra, YOLOX sonuçlarından önce belirlendi; bkz. docs/RESULTS.md):",
+                  "1. Doğrulama ile test skoru arasındaki fark küçük olan (daha tutarlı); fark 0,01'den az ise eşit sayılır.",
+                  "2. Eşitse tek 640×640 karede daha düşük çıkarım süresi.", "",
+                  "| Model | Doğrulama–test farkı | Çıkarım (ms, medyan) |", "|---|---|---|"]
+        for n in candidates:
+            lines.append("| %s | %.3f | %s |" % (n, gap[n], "%.2f" % lat[n] if n in lat else "ölçülmedi"))
+        min_gap = min(gap[n] for n in candidates)
+        close = [n for n in candidates if gap[n] - min_gap < 0.01]
+        winner = min(close, key=lambda n: lat.get(n, float("inf"))) if len(close) > 1 else close[0]
+        lines += ["", "Seçim: **%s**." % winner]
     with open(a.out, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
     print("\n".join(lines))
@@ -288,12 +334,17 @@ def main():
     p = sub.add_parser("report")
     p.add_argument("--dir", required=True)
     p.add_argument("--out", required=True)
+    l = sub.add_parser("latency")
+    for arg in ("--name", "--kind", "--weights", "--data", "--out"):
+        l.add_argument(arg, required=True)
+    l.add_argument("--device", default=None)
+    l.add_argument("--runs", type=int, default=200)
     q = sub.add_parser("select")
     q.add_argument("--dir", required=True)
     q.add_argument("--out", required=True)
     q.add_argument("--rounds", type=int, default=1000)
     a = ap.parse_args()
-    {"run": cmd_run, "report": cmd_report, "select": cmd_select}[a.command](a)
+    {"run": cmd_run, "report": cmd_report, "select": cmd_select, "latency": cmd_latency}[a.command](a)
 
 
 if __name__ == "__main__":
