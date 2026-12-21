@@ -7,7 +7,7 @@ Kullanım (proje kökünden):
 Her görüntü için tek bir JPEG üretilir:
   sol panel  = HAM görüntü + modelin tespitleri (projenin standart çalışma biçimi)
   sağ panel  = İYİLEŞTİRİLMİŞ görüntü + modelin tespitleri (varsayılan: adaptif seçim; net karede sağ panel solla aynıdır)
-  HUD        = sol üstte görüntü türü, sağ üstte bulunan insan sayısı
+  HUD        = sol üstte kompakt etiket: görüntü türü (temiz / sisli: hafif-orta-yoğun), insan sayısı, iyileştirme var/yok
   yeşil kutu = gerçek etiket (--labels verilirse), sarı kutu = tespit
 
 Çıkarım her iki panelde de aynı ağırlık ve aynı dilimleme ayarıyla yapılır (pipeline.Pipeline);
@@ -55,9 +55,9 @@ def read_labels(label_dir, name, shape):
     return boxes
 
 
-def panel(img, boxes, info, gt, left_text=None, kind=None):
-    """Kutuları ve HUD'u çizip paneli PANEL_W genişliğine küçültür."""
-    out = annotate(img, boxes, info, gt, left_text, kind)
+def panel(img, boxes, info, gt, original, enhanced):
+    """Kutuları ve HUD'u çizip paneli PANEL_W genişliğine küçültür. Tür, orijinal kareden belirlenir."""
+    out = annotate(img, boxes, info, gt, analysis_frame=original, enhanced=enhanced)
     scale = PANEL_W / img.shape[1]
     return cv2.resize(out, (PANEL_W, int(img.shape[0] * scale)), interpolation=cv2.INTER_AREA)
 
@@ -85,8 +85,8 @@ def main():
         b1, s1, info = enh.process(frame)
         shown = enhanced_frame(enh, frame, info["class"])
         gt = read_labels(args.labels, name, frame.shape) if args.labels else []
-        left = panel(frame, b0, {}, gt, "HAM GÖRÜNTÜ", "ham")
-        right = panel(shown, b1, info, gt)   # sağ panel: seçilen yönteme göre (net karede ham ile aynı)
+        left = panel(frame, b0, {}, gt, frame, False)
+        right = panel(shown, b1, info, gt, frame, any(m != "yok" for m in info["methods"]))   # net karede ham ile aynı
         h = max(left.shape[0], right.shape[0])
         pad = lambda p: np.vstack([p, np.zeros((h - p.shape[0], PANEL_W, 3), np.uint8)])
         path = os.path.join(args.out, os.path.splitext(name)[0] + "_yan_yana.jpg")

@@ -140,3 +140,13 @@ class DegradeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FogLevelTest(unittest.TestCase):
+    """HUD için sis düzeyi: dark ölçütü eşiklere göre hafif / orta / yoğun."""
+
+    def test_levels(self):
+        from imgproc.analyze import fog_level
+        self.assertEqual(fog_level(0.30), "hafif")
+        self.assertEqual(fog_level(0.47), "orta")
+        self.assertEqual(fog_level(0.60), "yoğun")

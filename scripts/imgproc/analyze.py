@@ -28,6 +28,20 @@ LOW_PERCENTILE = 5
 # gölgeli ya da bitkili bir bölge haritanın alt ucunu düşük tutar. Alt uç bu yüzden daha ayırıcı.
 DARK_PERCENTILE = 5
 
+# Sis yoğunluğu (yalnızca gösterim için; kararı etkilemez). `dark` ölçütü sentetik sis kalınlığıyla
+# güçlü ilişkilidir (doğrulama setinde t ile korelasyon -0,94). Eşikler doğrulama setindeki t
+# aralıklarının dark medyanlarının ortasından alındı:
+#   t 0,6-0,8 -> dark ~0,33 (hafif) | t 0,45-0,6 -> ~0,48 (orta) | t 0,3-0,45 -> ~0,60 (yoğun)
+# Test kümesindeki hafif/orta/yoğun grupların medyanları (0,33 / 0,47 / 0,58) aynı yerde çıktı.
+FOG_LEVEL_EDGES = (0.40, 0.53)   # dark < 0,40 hafif; < 0,53 orta; üstü yoğun
+
+
+def fog_level(dark):
+    """Sisli kabul edilmiş bir karenin yoğunluk düzeyi: 'hafif', 'orta' ya da 'yoğun'."""
+    if dark < FOG_LEVEL_EDGES[0]:
+        return "hafif"
+    return "orta" if dark < FOG_LEVEL_EDGES[1] else "yoğun"
+
 
 def analyze(img):
     """Kareyi 160x120'ye küçültüp dört ölçüt döndürür. Hepsi 0-1 aralığındadır.

@@ -1,21 +1,26 @@
-"""Çıktı görüntülerine HUD (bilgi şeridi) ve tespit kutularını çizer.
+"""Çıktı görüntülerine kompakt bir HUD ve tespit kutularını çizer.
 
-Şerit görüntünün üstüne yarı saydam biçimde biner:
-  sol üst  = görüntü türü (HAM ya da İYİLEŞTİRİLMİŞ + yöntem + koşul)
-  sağ üst  = bulunan insan sayısı
+HUD sol üstte, tek satırlık küçük bir etikettir:
+    ● Sisli · Orta  │  İnsan: 3  │  İyileştirme: yok
+  görüntü türü (temiz / sisli: hafif, orta, yoğun / karanlık) · bulunan insan sayısı · iyileştirme var/yok
 
-Türkçe karakterler için TrueType yazı tipi gerekir (Arial / Segoe UI / DejaVu aranır);
+Görüntü türü ve sis düzeyi, ORİJİNAL karenin hızlı analizinden (imgproc.analyze) çıkarılır; sağ panelde
+iyileştirilmiş kare gösterilse bile tür orijinale aittir.
+
+Türkçe karakterler için TrueType yazı tipi gerekir (Segoe UI / Arial / DejaVu aranır);
 bulunamazsa ASCII'ye çevrilmiş metinle OpenCV yazı tipine düşer.
 """
-import os
-
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from imgproc.analyze import analyze, fog_level
+from imgproc.select_enhancement import DARK, HAZE, classify_frame
+
 BOX_COLOR = (0, 255, 255)      # BGR: sarı, tespit kutusu
 GT_COLOR = (0, 200, 0)         # BGR: yeşil, gerçek etiket
-KIND_COLORS = {"ham": (190, 140, 40), "iyilestirilmis": (60, 160, 60)}  # RGB: şerit rozeti
+DOT = {"temiz": (80, 200, 120), "hafif": (255, 220, 80), "orta": (255, 150, 40),
+       "yoğun": (235, 60, 60), "karanlık": (110, 150, 255)}   # RGB: tür noktası
 
 _FONT_FILES = ("segoeuib.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf",
                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
@@ -32,13 +37,16 @@ def _font(size):
     return None
 
 
-def kind_label(info):
-    """info['methods'] içinden görüntü türü: (metin, 'ham' | 'iyilestirilmis')."""
-    used = [m for m in (info.get("methods") or {}) if m != "yok"]
-    if not used:
-        return "HAM GÖRÜNTÜ", "ham"
-    names = {"fast_dcp": "Fast DCP", "lab_clahe": "LAB-CLAHE"}
-    return "İYİLEŞTİRİLMİŞ · " + ", ".join(names.get(m, m) for m in used), "iyilestirilmis"
+def condition(frame):
+    """Orijinal karenin türü: ('Temiz', 'temiz') | ('Sisli · Orta', 'orta') | ('Karanlık', 'karanlık')."""
+    feats = analyze(frame)
+    cls = classify_frame(feats)
+    if cls == HAZE:
+        lvl = fog_level(feats["dark"])
+        return "Sisli · " + lvl.capitalize(), lvl
+    if cls == DARK:
+        return "Karanlık", "karanlık"
+    return "Temiz", "temiz"
 
 
 def draw_boxes(img, boxes, color=BOX_COLOR, thickness=None):
@@ -47,48 +55,65 @@ def draw_boxes(img, boxes, color=BOX_COLOR, thickness=None):
         cv2.rectangle(img, (int(x1), int(y1)), (int(x2), int(y2)), color, th)
 
 
-def draw_hud(img, left_text, kind, count, right_label="İNSAN"):
-    """img üzerine HUD şeridini çizer (yerinde). kind: 'ham' ya da 'iyilestirilmis'."""
+def draw_hud(img, cond_text, cond_key, count, enhanced):
+    """Kompakt HUD'u img üzerine çizer (yerinde). enhanced: iyileştirme uygulandı mı."""
     H, W = img.shape[:2]
-    bar_h = max(44, int(H * 0.06))
-    size = int(bar_h * 0.52)
+    size = max(16, int(0.027 * min(H, 0.75 * W)))
     font = _font(size)
-    right_text = "%s: %d" % (right_label, count)
-
-    overlay = img[:bar_h].copy()
-    img[:bar_h] = (overlay * 0.35 + np.array([20, 20, 20]) * 0.65).astype(np.uint8)
-
-    pil = Image.fromarray(cv2.cvtColor(img[:bar_h], cv2.COLOR_BGR2RGB))
-    d = ImageDraw.Draw(pil)
-    pad = int(bar_h * 0.25)
-    if font is None:   # yazı tipi yok: ASCII yedeği
-        cv2.putText(img, left_text.translate(_TR), (pad, int(bar_h * 0.68)), cv2.FONT_HERSHEY_SIMPLEX,
-                    bar_h / 60, (255, 255, 255), 2, cv2.LINE_AA)
-        txt = right_text.translate(_TR)
-        w = cv2.getTextSize(txt, cv2.FONT_HERSHEY_SIMPLEX, bar_h / 60, 2)[0][0]
-        cv2.putText(img, txt, (W - w - pad, int(bar_h * 0.68)), cv2.FONT_HERSHEY_SIMPLEX,
-                    bar_h / 60, (0, 255, 255), 2, cv2.LINE_AA)
+    enh_text = "İyileştirme: " + ("var" if enhanced else "yok")
+    segs = [cond_text, "İnsan: %d" % count, enh_text]
+    if font is None:   # yazı tipi yok: ASCII yedeği, düz metin
+        txt = "  |  ".join(segs).translate(_TR)
+        scale = size / 30
+        (tw, th), _ = cv2.getTextSize(txt, cv2.FONT_HERSHEY_SIMPLEX, scale, 2)
+        m = size // 3
+        cv2.rectangle(img, (m, m), (m + tw + 2 * m, m + th + 2 * m), (30, 30, 30), -1)
+        cv2.putText(img, txt, (2 * m, m + th + m // 2), cv2.FONT_HERSHEY_SIMPLEX, scale, (255, 255, 255), 2, cv2.LINE_AA)
         return img
-    # sol: rozet (tür rengi) + metin
-    lw = d.textlength(left_text, font=font)
-    d.rounded_rectangle([pad, pad * 0.6, pad * 2.2 + lw, bar_h - pad * 0.6], radius=bar_h // 4,
-                        fill=KIND_COLORS[kind])
-    d.text((pad * 1.6, bar_h / 2), left_text, font=font, fill=(255, 255, 255), anchor="lm")
-    # sağ: insan sayısı
-    rw = d.textlength(right_text, font=font)
-    d.rounded_rectangle([W - rw - pad * 2.6, pad * 0.6, W - pad, bar_h - pad * 0.6], radius=bar_h // 4,
-                        fill=(0, 0, 0))
-    d.text((W - rw - pad * 1.8, bar_h / 2), right_text, font=font, fill=(255, 230, 0), anchor="lm")
-    img[:bar_h] = cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
+
+    m = size // 2                     # kenar boşluğu
+    pad = int(size * 0.45)            # etiket iç boşluğu
+    dot = int(size * 0.62)
+    gap = int(size * 0.9)             # bölümler arası boşluk (ayırıcı çizgi ortada)
+    meas = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    widths = [meas.textlength(s, font=font) for s in segs]
+    total = pad * 2 + dot + size * 0.35 + sum(widths) + gap * 2 * 2
+    h = int(size * 1.55)
+    x0, y0, x1, y1 = m, m, int(m + total), m + h
+    x1, y1 = min(x1, W - 1), min(y1, H - 1)
+
+    # yarı saydam koyu zemin: yalnızca etiketin bulunduğu bölge işlenir
+    region = img[y0:y1, x0:x1].astype(np.float32)
+    img[y0:y1, x0:x1] = (region * 0.25 + 18 * 0.75).astype(np.uint8)
+    pil = Image.fromarray(cv2.cvtColor(img[y0:y1, x0:x1], cv2.COLOR_BGR2RGB))
+    d = ImageDraw.Draw(pil)
+    cy = (y1 - y0) / 2
+    x = pad
+    d.ellipse([x, cy - dot / 2, x + dot, cy + dot / 2], fill=DOT[cond_key])
+    x += dot + size * 0.35
+    colors = [(255, 255, 255), (255, 230, 0), (140, 230, 150) if enhanced else (190, 190, 190)]
+    for i, (s, w_) in enumerate(zip(segs, widths)):
+        d.text((x, cy), s, font=font, fill=colors[i], anchor="lm")
+        x += w_ + gap
+        if i < 2:
+            d.line([(x - gap / 2, cy - size * 0.5), (x - gap / 2, cy + size * 0.5)], fill=(120, 120, 120), width=max(1, size // 14))
+            x += gap
+    img[y0:y1, x0:x1] = cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
     return img
 
 
-def annotate(frame, boxes, info, gt=None, left_text=None, kind=None):
-    """Kutuları ve HUD'u çizilmiş kopya döndürür. left_text/kind verilmezse info'dan türetilir."""
+def annotate(frame, boxes, info, gt=None, analysis_frame=None, enhanced=None):
+    """Kutuları ve HUD'u çizilmiş kopya döndürür.
+
+    frame          : gösterilecek kare (ham ya da iyileştirilmiş)
+    analysis_frame : türü belirlenecek ORİJİNAL kare (verilmezse frame)
+    enhanced       : iyileştirme uygulandı mı (verilmezse info['methods']'tan: 'yok' dışında yöntem var mı)
+    """
     out = frame.copy()
     if gt is not None and len(gt):
         draw_boxes(out, gt, GT_COLOR)
     draw_boxes(out, boxes)
-    if left_text is None:
-        left_text, kind = kind_label(info)
-    return draw_hud(out, left_text, kind, len(boxes))
+    if enhanced is None:
+        enhanced = any(m != "yok" for m in (info.get("methods") or {}))
+    text, key = condition(analysis_frame if analysis_frame is not None else frame)
+    return draw_hud(out, text, key, len(boxes), enhanced)
