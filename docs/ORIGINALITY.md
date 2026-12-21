@@ -32,3 +32,11 @@
 
 > [!WARNING]
 > Denenmedi; kazanç garantisi yoktur. Sis giderme hem sabit hem uyarlanan haliyle ham modeli geçemedi, bu yüzden mimari değişikliğin de kazandıracağı varsayılmamalıdır.
+
+---
+
+## Sınırlar
+
+- Sis ölçümü eşikleri sentetik sisle seçildi; gerçek sis görüntüsünde doğrulanmadı.
+- Test kümesinin sisi sentetiktir; gerçek sis başarımını ölçmez.
+- Tek eğitim, tek tohum: küçük farklar gürültü içinde olabilir, bu yüzden güven aralığı raporlanır.
