@@ -55,10 +55,10 @@ def draw_boxes(img, boxes, color=BOX_COLOR, thickness=None):
         cv2.rectangle(img, (int(x1), int(y1)), (int(x2), int(y2)), color, th)
 
 
-def draw_hud(img, cond_text, cond_key, count, enhanced):
+def draw_hud(img, cond_text, cond_key, count, enhanced, scale=1.0):
     """Kompakt HUD'u img üzerine çizer (yerinde). enhanced: iyileştirme uygulandı mı."""
     H, W = img.shape[:2]
-    size = max(16, int(0.027 * min(H, 0.75 * W)))
+    size = max(16, int(0.027 * scale * min(H, 0.75 * W)))
     font = _font(size)
     enh_text = "İyileştirme: " + ("var" if enhanced else "yok")
     segs = [cond_text, "İnsan: %d" % count, enh_text]
@@ -102,12 +102,13 @@ def draw_hud(img, cond_text, cond_key, count, enhanced):
     return img
 
 
-def annotate(frame, boxes, info, gt=None, analysis_frame=None, enhanced=None):
+def annotate(frame, boxes, info, gt=None, analysis_frame=None, enhanced=None, hud_scale=1.0):
     """Kutuları ve HUD'u çizilmiş kopya döndürür.
 
     frame          : gösterilecek kare (ham ya da iyileştirilmiş)
     analysis_frame : türü belirlenecek ORİJİNAL kare (verilmezse frame)
     enhanced       : iyileştirme uygulandı mı (verilmezse info['methods']'tan: 'yok' dışında yöntem var mı)
+    hud_scale      : HUD boyut çarpanı (küçük resimlerde okunaklı olsun diye büyütmek için)
     """
     out = frame.copy()
     if gt is not None and len(gt):
@@ -116,4 +117,4 @@ def annotate(frame, boxes, info, gt=None, analysis_frame=None, enhanced=None):
     if enhanced is None:
         enhanced = any(m != "yok" for m in (info.get("methods") or {}))
     text, key = condition(analysis_frame if analysis_frame is not None else frame)
-    return draw_hud(out, text, key, len(boxes), enhanced)
+    return draw_hud(out, text, key, len(boxes), enhanced, hud_scale)
