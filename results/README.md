@@ -17,7 +17,7 @@
 | YOLOX-s-lite | TI `edgeai-yolox` | 8,94 M | TI'nin uç donanım sürümü, ReLU; farklı eğitim tarifi |
 
 ```
-Veri        yeni_dataset: 2750 eğitim / 550 doğrulama karosu (SARD + HERIDAL, temiz + sentetik sis)
+Veri        yeni_dataset: 2750 eğitim / 550 doğrulama karosu, SARD + HERIDAL, temiz + sentetik sis
 Ayar        640 px · 100 epoch · patience 20 · batch 16 · tohum 42 · mosaic 1,0, son 10 epoch kapalı
 YOLOX       Aynı veri ve bölme; SGD, EMA, kosinüs öğrenme oranı, patience yok
 Ölçüm       Hepsi aynı kodla: 640 karo, adım 512, NMS IoU 0,3, güven 0,25, mAP için 0,001
@@ -45,7 +45,7 @@ Test kümesinin ayrıntısı: [`scripts/data/README.md`](../scripts/data/README.
 
 Doğrulamada **YOLOv8n** önde özellikle precision ve yanlış alarmda. Güven aralıkları örtüşüyor, fark kesin değil.
 
-## 3. Test sonuçları (50 gerçek görüntü)
+## 3. Test sonuçları, 50 gerçek görüntü
 
 | Model | mAP50 [%95 GA] | Recall | Precision | F1 | Yanlış alarm / görüntü |
 |---|---|---|---|---|---|
@@ -63,7 +63,7 @@ Sis düzeyine göre mAP50:
 | Orta sis | 11 | **0,625** | 0,612 | 0,598 | 0,566 |
 | Yoğun sis | 8 | **0,804** | 0,681 | 0,635 | 0,728 |
 
-İnsansız 10 görüntüde yanlış alarm (görüntü başına): **YOLO26n 0,40**, YOLOv8n 0,60, YOLOX 1,00, YOLOv11n 1,30.
+İnsansız 10 görüntüde yanlış alarm, görüntü başına: **YOLO26n 0,40**, YOLOv8n 0,60, YOLOX 1,00, YOLOv11n 1,30.
 
 Testte **YOLO26n** önde, özellikle sisli görüntülerde. Bu kümede yalnızca 50 görüntü var; aralıklar geniş.
 
@@ -82,7 +82,7 @@ Testte **YOLO26n** önde, özellikle sisli görüntülerde. Bu kümede yalnızca
 
 Fark aralıklarının hepsi 0'ı içeriyor: **dört model istatistiksel olarak ayırt edilemiyor.** Bu yüzden eşitlik bozucu sıra uygulandı:
 
-1. Doğrulama ile test skoru arasındaki fark küçük olan (daha tutarlı). Fark 0,01'den küçükse eşit sayılır.
+1. Doğrulama ile test skoru arasındaki fark küçük olan, yani daha tutarlı. Fark 0,01'den küçükse eşit sayılır.
 2. Eşitse çıkarım süresi daha düşük olan.
 
 | Model | Doğrulama–test farkı | Çıkarım, ms |
@@ -102,8 +102,8 @@ Fark aralıklarının hepsi 0'ı içeriyor: **dört model istatistiksel olarak a
 | Doğrulama ağırlığı | Sıra |
 |---|---|
 | %30 | YOLO26n › YOLOX › YOLOv8n › YOLOv11n |
-| **%50 (seçim)** | **YOLO26n** › YOLOv8n › YOLOX › YOLOv11n |
-| %70 | YOLO26n (0,737) › YOLOv8n (0,733) › … |
+| **%50, seçilen** | **YOLO26n** › YOLOv8n › YOLOX › YOLOv11n |
+| %70 | YOLO26n 0,737 › YOLOv8n 0,733 › … |
 | %90 | **YOLOv8n** › YOLO26n › … |
 
 Yalnızca doğrulamaya neredeyse tam güvenirsek YOLOv8n öne geçer.
@@ -115,13 +115,13 @@ Yalnızca doğrulamaya neredeyse tam güvenirsek YOLOv8n öne geçer.
 **YOLO26n** seçildi:
 
 - **Genelleme:** Doğrulamadan teste en az düşen model (0,747 → 0,713). YOLOv8n 0,760 → 0,670.
-- **Recall:** Kurtarmada kaçırılan insan, yanlış alarmdan pahalıdır. YOLO26n recall'da doğrulamada (0,759) ve testte (0,760) üst sıralarda.
-- **Sisli test:** Yoğun sislide mAP50 0,804 (ikinci en iyi 0,728). İnsansız görüntülerde en az yanlış alarm.
+- **Recall:** Kurtarmada kaçırılan insan, yanlış alarmdan pahalıdır. YOLO26n recall'da doğrulamada 0,759 ve testte 0,760 ile üst sıralarda.
+- **Sisli test:** Yoğun sislide mAP50 0,804, ikinci en iyi 0,728. İnsansız görüntülerde en az yanlış alarm.
 
 **Sınırlar:**
 
 - Fark istatistiksel olarak anlamlı değil. "En iyi model" değil, "makul ve savunulabilir seçim" denmeli.
-- YOLOv8n doğrulamada daha iyi (precision, yanlış alarm) ve daha hızlı (6,7 ms). Testin küçüklüğü bunu tersine çeviremez.
+- YOLOv8n doğrulamada daha iyi, precision ve yanlış alarmda, ve daha hızlı: 6,7 ms. Testin küçüklüğü bunu tersine çeviremez.
 - Tek eğitim, tek tohum. 50 görüntülük test kümesinde sis sentetik; gerçek sisteki başarımı ölçmez.
 
 ---
@@ -135,7 +135,7 @@ Eğitim sırasında Ultralytics'in kendi `val` çıktısı 672×672 dolgulu gird
 | YOLO26n | 56 / 76 | 0,779 | 0,467 | 0,780 | 0,698 |
 | YOLOv11n | 50 / 70 | 0,784 | 0,446 | 0,792 | 0,698 |
 | YOLOv8n | 79 / 99 | 0,802 | 0,472 | 0,821 | 0,737 |
-| YOLOX-s-lite | 49 / 100 | 0,768 (AP50, COCO) | 0,458 | | |
+| YOLOX-s-lite | 49 / 100 | 0,768 AP50, COCO | 0,458 | | |
 
 YOLOX'un sayıları kendi COCO değerlendiricisindendir; diğerleriyle doğrudan karşılaştırılmaz. Karşılaştırma için Bölüm 2–3'teki ortak değerlendirici kullanıldı.
 
@@ -143,9 +143,9 @@ YOLOX'un sayıları kendi COCO değerlendiricisindendir; diğerleriyle doğrudan
 
 ## 7. Yöntem notları
 
-- **Neden ortak değerlendirici:** Ultralytics `val` ve YOLOX'un COCO değerlendirmesi AP'yi biraz farklı hesaplar. Hepsi aynı kodla (`scripts/evaluation/compare_models.py`) ölçüldü.
+- **Neden ortak değerlendirici:** Ultralytics `val` ve YOLOX'un COCO değerlendirmesi AP'yi biraz farklı hesaplar. Hepsi aynı kodla ölçüldü: `scripts/evaluation/compare_models.py`.
 - **672 girdi bulgusu:** Ultralytics `val`, 640×640 karoyu 672×672'ye gri dolguyla taşır. Aynı model 640 düz girdide 0,706, 672'de 0,742 veriyor E0 modeliyle ölçüldü. Bu yüzden eğitim çıktısı sayıları (Bölüm 6) ortak değerlendiricinin sayılarından (Bölüm 2) yüksek çıkar. Sistem gerçekte 640 düz girdiyle çalışır.
-- **YOLOX eşit koşulda değil:** Parametresi 3,5 kat fazla, eğitim tarifi farklı (SGD, EMA, patience yok). Adil bir mimari karşılaştırması değil, hazır tarifleriyle bir karşılaştırmadır.
+- **YOLOX eşit koşulda değil:** Parametresi 3,5 kat fazla, eğitim tarifi farklı: SGD, EMA, patience yok. Adil bir mimari karşılaştırması değil, hazır tarifleriyle bir karşılaştırmadır.
 - **Güven aralıkları** görüntüler yeniden örneklenerek hesaplandı; eğitim tekrarının varyansını içermez.
 
 ---
@@ -154,8 +154,8 @@ YOLOX'un sayıları kendi COCO değerlendiricisindendir; diğerleriyle doğrudan
 
 ```
 comparison/    Ortak değerlendirici çıktıları: val_<model>.json, test_<model>.json,
-               latency_<model>.json, rapor.md (tüm tablolar), secim.md (seçim çıktısı)
-training/      Model başına eğitim çıktısı: metrics.csv, README.md, egitim/ (eğriler, args.yaml)
+               latency_<model>.json, rapor.md, secim.md
+training/      Model başına eğitim çıktısı: metrics.csv, README.md, egitim/
 ```
 
-Yeniden üretme: [`scripts/README.md`](../scripts/README.md) içinde `compare_models.py`. Ağırlıklar repoya girmez, yalnızca nihai model [`weights/`](../weights/README.md) altındadır. Eski deneyler (E0–E5): [`archive/`](../archive/experiments/README.md).
+Yeniden üretme: [`scripts/README.md`](../scripts/README.md) içinde `compare_models.py`. Ağırlıklar repoya girmez, yalnızca nihai model [`weights/`](../weights/README.md) altındadır. Eski deneyler, E0–E5: [`archive/`](../archive/experiments/README.md).
