@@ -47,6 +47,7 @@ scripts/
 | Betik | Görev |
 |---|---|
 | `compare_models.py` | Dört modeli tek ortak değerlendiriciyle karşılaştırır. Alt komutlar: `run`, `latency`, `report`, `select`, `threshold` |
+| `scale_pass.py` | Küçültülmüş ek geçiş deneyi: büyük görünen insanlar için kareyi küçültüp ikinci kez taramak. Sonuç: [`results/comparison/olcek_gecis.md`](../results/comparison/olcek_gecis.md) |
 | `size_recall.py` | Kutu boyutuna göre recall: model hangi boyutta insanları kaçırıyor. Sonuç: [`results/comparison/boyut_recall.md`](../results/comparison/boyut_recall.md) |
 | `adaptive_dcp.py` | Sis düzeyine göre ayarlanan Fast DCP deneyi: ham, sabit ve uyarlanan karşılaştırması. Sonuç: [`results/comparison/adaptive_dcp.md`](../results/comparison/adaptive_dcp.md) |
 | `side_by_side.py` | Ham ve iyileştirilmiş girdi üzerindeki çıkarımı tek görüntüde yan yana çizer |

@@ -176,6 +176,21 @@ Tam tablo: [`comparison/boyut_recall.md`](comparison/boyut_recall.md). Önemli s
 
 Yeniden üretme: `python scripts/evaluation/size_recall.py --weights results/training/yolo26n/weights/yolo26n_final.pt --val <yeni_dataset> --test <test-seti> --out results/comparison/boyut_recall.md`
 
+### Küçültülmüş ek geçiş
+
+Fikir: model küçük görünen insanlarla eğitildiği için yakın, büyük görünen insanı kaçırabilir. Kareyi 0,75 ya da 0,5 kat küçültüp ikinci kez taramak büyük insanı eğitim ölçeğine yaklaştırabilir. Karolar 640 piksele gri dolguyla tamamlandı, böylece model onları yeniden büyütmedi.
+
+| Varyant | Doğrulama mAP50 | Fark [%95] | Test mAP50 | Fark [%95] |
+|---|---|---|---|---|
+| Temel | 0,753 | | 0,698 | |
+| Temel + 0,75 geçişi | 0,722 | −0,030 [−0,046, −0,014] | 0,699 | +0,002 [−0,030, +0,032] |
+| Temel + 0,50 geçişi | 0,699 | −0,054 [−0,071, −0,032] | 0,725 | +0,028 [−0,009, +0,068] |
+| Temel + 0,75, yalnızca büyük kutular | 0,728 | −0,025 [−0,036, −0,013] | 0,706 | +0,008 [−0,013, +0,033] |
+
+Büyük insanlarda (128 px üstü) recall doğrulamada 12/17'den 14/17'ye çıktı, yani iki insan daha bulundu. Karşılığında yanlış alarm arttı ve doğrulama mAP50'si anlamlı biçimde düştü. Testte fark sıfırı kapsıyor ve testte 128 px üstü insan yok. Karar: eklenmedi. Büyük insan sayısı çok az olduğu için kazanç ölçülemiyor; yalnızca küçültülmüş geçiş ise tek başına çok daha kötü.
+
+Tam tablo: [`comparison/olcek_gecis.md`](comparison/olcek_gecis.md). Yeniden üretme: `python scripts/evaluation/scale_pass.py --weights results/training/yolo26n/weights/yolo26n_final.pt --val <yeni_dataset> --test <test-seti> --out results/comparison/olcek_gecis.md`
+
 ---
 
 ## 6. Eğitim çıktıları

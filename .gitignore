@@ -38,3 +38,4 @@ PROCESS.md
 # Eğitim görsellerinde veri seti örnekleri olabilir (lisans); repoya girmez
 results/**/egitim/*_batch*.jpg
 archive/experiments/**/egitim/*_batch*.jpg
+.yolo26n.pt.*.part
