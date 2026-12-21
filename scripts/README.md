@@ -47,6 +47,7 @@ scripts/
 | Betik | Görev |
 |---|---|
 | `compare_models.py` | Dört modeli tek ortak değerlendiriciyle karşılaştırır. Alt komutlar: `run`, `latency`, `report`, `select` |
+| `adaptive_dcp.py` | Sis düzeyine göre ayarlanan Fast DCP deneyi: ham, sabit ve uyarlanan karşılaştırması. Sonuç: [`results/comparison/adaptive_dcp.md`](../results/comparison/adaptive_dcp.md) |
 | `side_by_side.py` | Ham ve iyileştirilmiş girdi üzerindeki çıkarımı tek görüntüde yan yana çizer |
 | `tune_thresholds.py` | Sis eşiğini doğrulama setinde ızgara aramayla seçer, `thresholds.json` |
 | `ap50_predict_path.py` | Karo AP50'yi `predict` yolundan hesaplar; girdi boyutu `--pad` ile ayarlanır |

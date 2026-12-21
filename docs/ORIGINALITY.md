@@ -18,7 +18,9 @@
 | 5 | Bağımsız, gerçek görüntülü test kümesi | Eğitimde olmayan HERIDAL ve WiSARD görüntüleri; sis sentetik, görüntüler gerçek; hafif / orta / yoğun düzeyler ve insansız görüntüler | [`scripts/data/`](../scripts/data/README.md#test-kümesi-test-seti) |
 | 6 | Olumsuz sonucu da raporlayan ablasyon | Sis gidermenin ham modeli geçmediğini ölçtük; kabul kuralı önceden yazıldı. Bu yüzden standart çalışma ham görüntüdür | [`archive/docs/SURECLER_E0_AYRINTI.md`](../archive/docs/SURECLER_E0_AYRINTI.md) |
 | 7 | Değerlendirme girdisi bulgusu | Ultralytics `val` 640 karoyu 672'ye dolgular; aynı model 0,706 yerine 0,742 çıkıyor. İki ölçüm yolunun sayıları karıştırılmıyor | [`results/README.md`](../results/README.md#7-yöntem-notları) |
-| 8 | HUD ve yan yana gösterim | Çıktıda görüntü türü, sis düzeyi, insan sayısı ve iyileştirme durumu; ham ve iyileştirilmiş girdiyi tek görüntüde karşılaştıran betik | `scripts/hud.py`, `side_by_side.py` |
+| 8 | HUD ve yan yana gösterim | Çıktıda görüntü türü, sis düzeyi, insan sayısı ve iyileştirme durumu; ham ve iyileştirilmiş girdiyi tek görüntüde karşılaştıran betik | `scripts/imgproc/hud.py`, `side_by_side.py` |
+
+| 9 | Yoğunluğa duyarlı sis giderme denemesi | `dark` ölçütünden Fast DCP `omega` değeri her kare için seçildi; eşleme yalnızca doğrulamada belirlendi, testte bir kez ölçüldü. Ham modeli geçemedi, kabul edilmedi | [`results/comparison/adaptive_dcp.md`](../results/comparison/adaptive_dcp.md) |
 
 ---
 
@@ -26,16 +28,7 @@
 
 | Fikir | Gerekçe |
 |---|---|
-| Yoğunluğa duyarlı sis giderme | `dark` ölçütünden giderme parametresini o karenin sis yoğunluğuna göre ayarlamak; sabit parametre hafif sisi gereğinden fazla düzeltebilir |
 | Mimari değişiklik | P2 başlığı, SPD-Conv, NWD kaybı. Küçük insanlar için; yalnızca doğrulama ve testte kazanç gösterirse nihai modele alınır |
 
 > [!WARNING]
-> Bunlar denenmedi; kazanç garantisi yoktur. Önceki deneyde sis giderme ham modeli geçemedi, bu yüzden yoğunluğa duyarlı sürümün de geçeceği varsayılmamalıdır.
-
----
-
-## Sınırlar
-
-- Sis ölçümü eşikleri sentetik sisle seçildi; gerçek sis görüntüsünde doğrulanmadı.
-- Test kümesinin sisi sentetiktir; gerçek sis başarımını ölçmez.
-- Tek eğitim, tek tohum: küçük farklar gürültü içinde olabilir, bu yüzden güven aralığı raporlanır.
+> Denenmedi; kazanç garantisi yoktur. Sis giderme hem sabit hem uyarlanan haliyle ham modeli geçemedi, bu yüzden mimari değişikliğin de kazandıracağı varsayılmamalıdır.
