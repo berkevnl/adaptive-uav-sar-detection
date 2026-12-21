@@ -66,7 +66,7 @@ Ağırlık `results/training/yolo26n/weights/yolo26n_final.pt` repoda hazırdır
 |---|---|---|
 | `--weights <yol>` | `results/training/yolo26n/weights/yolo26n_final.pt` | Başka bir ağırlık |
 | `--enhance` | `none` | `none`: ham görüntü. `adaptive`: sisliyse sis giderme |
-| `--conf <değer>` | `0.25` | Güven eşiği. Düşürmek kaçan insanı azaltır, yanlış alarmı artırır |
+| `--conf <değer>` | `0.25` | Güven eşiği. 0,25 kurtarma modu: kaçan insan en az. 0,40 dengeli mod: yanlış alarm yaklaşık %30 daha az, recall biraz düşer |
 | `--device <cihaz>` | otomatik | `0` GPU, ya da `cpu` |
 
 Ham ve iyileştirilmiş çıkarımı yan yana görmek için:
@@ -106,6 +106,7 @@ archive/            Önceki deneyler
 ## Sınırlılıklar
 
 - Sis sentetiktir (Koschmieder); gerçek sisteki başarımı ölçmez. Test kümesi 50 görüntüden oluşur, güven aralıkları geniştir.
+- Sis giderme, sabit ya da sis düzeyine göre ayarlanmış haliyle, testte ham modeli geçemedi. Bu yüzden kapalıdır; iyileştirme güven eşiği ayarında aranır. Ayrıntı: [results/README.md](results/README.md#sis-giderme-ve-güven-eşiği)
 - Dört model istatistiksel olarak ayırt edilemiyor. Seçim bir eşitlik bozucu kuralla yapıldı ve kural sonuçlar görüldükten sonra belirlendi.
 - Veri küçük ve tek sınıf. Model dikey, kuşbakışı görüntülere göre eğitildi. Farklı yükseklik, kamera ya da bölgede performans düşebilir.
 - Tespit sayısı doğruluk değildir; kritik kararlar için insan kontrolü gerekir.

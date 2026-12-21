@@ -53,7 +53,7 @@ def main():
     ap.add_argument("--out", default=DEFAULT_OUT, help="çıktıların yazılacağı klasör")
     ap.add_argument("--enhance", choices=("none", "adaptive", "dcp"), default="none",
                     help="iyileştirme. Varsayılan none (ana sistem). adaptive opsiyoneldir.")
-    ap.add_argument("--conf", type=float, default=None, help="güven eşiği (varsayılan 0,25)")
+    ap.add_argument("--conf", type=float, default=None, help="güven eşiği: 0,25 kurtarma modu (varsayılan), 0,40 dengeli mod")
     ap.add_argument("--device", default=None, help="örn. 0 (GPU) ya da cpu")
     args = ap.parse_args()
 

@@ -119,8 +119,8 @@
 <circle cx="90.0" cy="1649.8" r="28" fill="#1e293b"/>
 <text x="90.0" y="1659.8" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="29.400000000000002" font-weight="700" fill="white" text-anchor="middle" >3</text>
 <text x="140.0" y="1659.8" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="32" font-weight="700" fill="#1e293b" text-anchor="start" >Sis giderme</text>
-<text x="60.0" y="1719.8" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#475569" text-anchor="start" >İsteğe bağlı. Varsayılan olarak</text>
-<text x="60.0" y="1755.8" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#475569" text-anchor="start" >kapalıdır.</text>
+<text x="60.0" y="1719.8" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#475569" text-anchor="start" >İsteğe bağlı, varsayılan kapalı.</text>
+<text x="60.0" y="1755.8" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#475569" text-anchor="start" >Testte ham modeli geçemedi.</text>
 <g clip-path="url(#c5)"><use href="#photo" transform="translate(600.0,1619.8) scale(0.17708,0.17708)"/></g>
 <rect x="600.0" y="1619.8" width="340.0" height="191.2" rx="10" fill="none" stroke="#1e293b" stroke-width="4" />
 <g clip-path="url(#c6)"><use href="#enh" transform="translate(990.0,1619.8) scale(0.17708,0.17708)"/></g>
@@ -222,6 +222,6 @@
 <text x="1354.0" y="3352.0" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="21" font-weight="600" fill="#1e293b" text-anchor="start" >detections.csv</text>
 <text x="1354.0" y="3388.0" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="21" font-weight="600" fill="#1e293b" text-anchor="start" >ozet.txt</text>
 <rect x="60.0" y="3468.5" width="1680.0" height="80.0" rx="14" fill="#f1f5f9" stroke="none" stroke-width="0" />
-<text x="900.0" y="3504.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="600" fill="#1e293b" text-anchor="middle" >Toplam süre 27 ms · 8 parça · RTX 5060 Laptop</text>
+<text x="900.0" y="3504.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="600" fill="#1e293b" text-anchor="middle" >Toplam süre 29 ms · 8 parça · RTX 5060 Laptop</text>
 <text x="900.0" y="3532.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="400" fill="#94a3b8" text-anchor="middle" >Tüm değerler bu görüntüden hesaplandı: docs/img/make_schema.py</text>
 </svg>

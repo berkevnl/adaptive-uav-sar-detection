@@ -282,7 +282,7 @@ def main():
 
     # 3) Sis giderme
     sep(y - 40)
-    left(y, 3, "Sis giderme", "İsteğe bağlı. Varsayılan olarak kapalıdır.")
+    left(y, 3, "Sis giderme", "İsteğe bağlı, varsayılan kapalı. Testte ham modeli geçemedi.")
     thumb(PX, y, stroke=NAVY, swd=4)
     thumb(PX + TW + GAP, y, "enh", stroke=LINE)
     caption(PX, y + TH + 30, "ham · varsayılan", NAVY)

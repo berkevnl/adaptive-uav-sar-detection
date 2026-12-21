@@ -15,6 +15,7 @@ Usage (one call per model; YOLOX needs the edgeai-yolox environment on PYTHONPAT
   python compare_models.py latency --name yolo26n --kind ultra --weights best.pt --data <test-seti> --out <dir> --device 0
   python compare_models.py report --dir <dir> --out <report.md>
   python compare_models.py select --dir <dir> --out <selection.md>   (composite score + paired bootstrap)
+  python compare_models.py threshold --dir <dir> --name yolo26n --out <thresholds.md>   (confidence threshold sweep)
 
 `run` writes <dir>/<set>_<name>.json (per-image scores and match flags); `report` merges them into
 Markdown tables with bootstrap 95% confidence intervals (images are resampled).
@@ -383,6 +384,29 @@ def cmd_select(a):
     print("\n".join(lines))
 
 
+def cmd_threshold(a):
+    """Bir modelin güven eşiği taraması: doğrulama ve test için recall / precision / F1 / yanlış alarm."""
+    sets = {k: json.load(open(os.path.join(a.dir, "%s_%s.json" % (k, a.name))))["frames"] for k in ("val", "test")}
+
+    def at(frames, thr):
+        s = np.concatenate([np.array(f["scores"], np.float32) for f in frames])
+        tp = np.concatenate([np.array(f["tp"], np.float32) for f in frames])
+        n = sum(f["n_gt"] for f in frames)
+        keep = s >= thr
+        hit = tp[keep].sum()
+        rec, pre = hit / max(n, 1), hit / max(keep.sum(), 1)
+        return rec, pre, 2 * rec * pre / max(rec + pre, 1e-9), (keep.sum() - hit) / len(frames)
+
+    lines = ["# Güven eşiği taraması: %s" % a.name, "",
+             "| Eşik | Doğrulama recall | Doğrulama precision | Doğrulama F1 | Doğrulama yanlış alarm/karo | "
+             "Test recall | Test precision | Test F1 | Test yanlış alarm/görüntü |", "|---|---|---|---|---|---|---|---|---|"]
+    for thr in (0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.60):
+        v, t = at(sets["val"], thr), at(sets["test"], thr)
+        lines.append("| %.2f | %.3f | %.3f | %.3f | %.2f | %.3f | %.3f | %.3f | %.2f |" % ((thr,) + v + t))
+    open(a.out, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    print("\n".join(lines))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="command", required=True)
@@ -403,8 +427,13 @@ def main():
     q.add_argument("--dir", required=True)
     q.add_argument("--out", required=True)
     q.add_argument("--rounds", type=int, default=1000)
+    th = sub.add_parser("threshold")
+    th.add_argument("--dir", required=True)
+    th.add_argument("--name", required=True)
+    th.add_argument("--out", required=True)
     a = ap.parse_args()
-    {"run": cmd_run, "report": cmd_report, "select": cmd_select, "latency": cmd_latency}[a.command](a)
+    {"run": cmd_run, "report": cmd_report, "select": cmd_select, "latency": cmd_latency,
+     "threshold": cmd_threshold}[a.command](a)
 
 
 if __name__ == "__main__":

@@ -46,7 +46,7 @@ scripts/
 
 | Betik | Görev |
 |---|---|
-| `compare_models.py` | Dört modeli tek ortak değerlendiriciyle karşılaştırır. Alt komutlar: `run`, `latency`, `report`, `select` |
+| `compare_models.py` | Dört modeli tek ortak değerlendiriciyle karşılaştırır. Alt komutlar: `run`, `latency`, `report`, `select`, `threshold` |
 | `adaptive_dcp.py` | Sis düzeyine göre ayarlanan Fast DCP deneyi: ham, sabit ve uyarlanan karşılaştırması. Sonuç: [`results/comparison/adaptive_dcp.md`](../results/comparison/adaptive_dcp.md) |
 | `side_by_side.py` | Ham ve iyileştirilmiş girdi üzerindeki çıkarımı tek görüntüde yan yana çizer |
 | `tune_thresholds.py` | Sis eşiğini doğrulama setinde ızgara aramayla seçer, `thresholds.json` |
@@ -103,7 +103,7 @@ Sis düzeyi (yalnızca HUD'da gösterilir, kararı etkilemez): `dark` ile sentet
 Giderme: Fast DCP, `patch=15, omega=0,85, t0=0,1`. Parametreler görüntü kalitesine göre seçildi, tespit başarımına göre optimize edilmedi.
 
 > [!WARNING]
-> **Sis gidermenin tespite katkısı kanıtlanmadı.** Önceki deneyde, eski veri setinde ve E0 modeliyle, hiçbir giderme yöntemi ham modeli geçemedi; bu yüzden varsayılan kapalıdır. Bu ablasyon nihai model ve yeni veriyle yeniden yapılmadı. Ayrıntılı eski sayılar: [`archive/docs/SURECLER_E0_AYRINTI.md`](../archive/docs/SURECLER_E0_AYRINTI.md).
+> **Sis gidermenin tespite katkısı kanıtlanmadı.** Nihai modelde ve test kümesinde sabit DCP hamdan 0,069, sis düzeyine göre ayarlanan DCP 0,024 mAP50 geride kaldı; bu yüzden varsayılan kapalıdır. Eski E0 deneyi de aynı yöndeydi. Gelişme güven eşiği ayarında aranır, bkz. [`results/README.md`](../results/README.md#sis-giderme-ve-güven-eşiği). Ayrıntılı eski sayılar: [`archive/docs/SURECLER_E0_AYRINTI.md`](../archive/docs/SURECLER_E0_AYRINTI.md).
 
 ---
 
@@ -124,6 +124,7 @@ python scripts/evaluation/compare_models.py select --dir results/comparison --ou
 | `run` | `val_<model>.json`, `test_<model>.json`: kare başına skorlar ve eşleşme bayrakları |
 | `latency` | `latency_<model>.json`: tek 640×640 karede medyan ve p95 süre |
 | `report` | Doğrulama ve test tabloları, alt kümeler, bootstrap güven aralıkları |
+| `threshold` | Güven eşiği taraması: doğrulama ve test için recall, precision, F1, yanlış alarm |
 | `select` | Bileşik skor, eşli bootstrap, eşitlik bozucu sıra, seçilen model |
 
 Sonuçlar ve yorum: [`results/README.md`](../results/README.md).

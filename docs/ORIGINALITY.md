@@ -21,6 +21,7 @@
 | 8 | HUD ve yan yana gösterim | Çıktıda görüntü türü, sis düzeyi, insan sayısı ve iyileştirme durumu; ham ve iyileştirilmiş girdiyi tek görüntüde karşılaştıran betik | `scripts/imgproc/hud.py`, `side_by_side.py` |
 
 | 9 | Yoğunluğa duyarlı sis giderme denemesi | `dark` ölçütünden Fast DCP `omega` değeri her kare için seçildi; eşleme yalnızca doğrulamada belirlendi, testte bir kez ölçüldü. Ham modeli geçemedi, kabul edilmedi | [`results/comparison/adaptive_dcp.md`](../results/comparison/adaptive_dcp.md) |
+| 10 | Çalışma noktası analizi | Sis gidermeden vazgeçip güven eşiğini doğrulamada taradık: eşik 0,40'ta yanlış alarm yaklaşık %30 azalıyor, F1 artıyor, recall düşüyor. İki mod olarak belgelendi | [`results/README.md`](../results/README.md#sis-giderme-ve-güven-eşiği) |
 
 ---
 

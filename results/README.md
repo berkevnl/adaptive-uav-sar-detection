@@ -124,6 +124,45 @@ Sınırlar:
 - YOLOv8n doğrulamada daha iyi, precision ve yanlış alarmda, ve daha hızlı: 6,7 ms. Testin küçüklüğü bunu tersine çeviremez.
 - Tek eğitim, tek tohum. 50 görüntülük test kümesinde sis sentetik; gerçek sisteki başarımı ölçmez.
 
+### Sis giderme ve güven eşiği
+
+Karar: standart çalışma ham görüntü üzerindedir. Sis giderme kapalı kalır; gelişmeyi güven eşiğinde aradık.
+
+Sis giderme testte ham modeli geçemedi. Sisli 36 test görüntüsünde mAP50:
+
+| Yöntem | mAP50 | Hamdan fark, eşli bootstrap %95 |
+|---|---|---|
+| Ham | 0,713 | |
+| Sabit Fast DCP, omega 0,85 | 0,644 | −0,069 [−0,106, −0,029] |
+| Sis düzeyine göre ayarlanan DCP | 0,689 | −0,024 [−0,062, +0,017] |
+
+Tam rapor: [`comparison/adaptive_dcp.md`](comparison/adaptive_dcp.md). Ham model sentetik sisten zaten pek etkilenmiyor: test mAP50 temiz 0,680, hafif 0,756, orta 0,625, yoğun 0,804. Zayıf nokta sis değil, precision.
+
+Sis gidermenin sınırları:
+
+- Sis sentetiktir. Gerçek sisli görüntüde giderme farklı davranabilir, denenmedi.
+- Test 36 sisli görüntüden oluşur. Ayarlanan DCP'nin −0,024 farkının aralığı 0'ı kapsıyor, yani ham ile eşit de olabilir.
+- Omega eşlemesi doğrulamada 41–83 karoluk gruplarla seçildi. Orta sisteki +0,05 kazanç testte tekrarlanmadı.
+- Test görüntüleri tam çözünürlüktür, eğitim karoları küçültülmüş HERIDAL karolarıdır. DCP penceresi bu ölçek farkından etkilenmiş olabilir.
+- Karoları çıkarımda 672 piksele gri dolguyla taşımak da kazandırmadı: doğrulamada +0,001, testte −0,010.
+
+Çalışma noktası: güven eşiği YOLO26n için doğrulamada tarandı. F1 0,40–0,45 aralığında tepe yapıyor, test aynı yönü gösteriyor.
+
+| Eşik | Test recall | Test precision | Test F1 | Yanlış alarm/görüntü |
+|---|---|---|---|---|
+| 0,25 | 0,760 | 0,616 | 0,680 | 1,86 |
+| 0,40 | 0,709 | 0,688 | 0,698 | 1,26 |
+| 0,45 | 0,689 | 0,714 | 0,701 | 1,08 |
+
+Tam tablo: [`comparison/esik_yolo26n.md`](comparison/esik_yolo26n.md). Eşiği yükseltmek yanlış alarmı yaklaşık %35–40 azaltır, recall'u 0,76'dan 0,69–0,71'e indirir. Bu bir takastır, bedava kazanç değil:
+
+- Kurtarma modu, `--conf 0.25` varsayılan: kaçan insanı en aza indirir.
+- Dengeli mod, `--conf 0.40`: yanlış alarm azalır, F1 biraz yükselir.
+
+F1 farkı küçüktür ve 50 görüntülük testte güven aralığı hesaplanmadı. Eşik aralığı doğrulama F1 tepesinden belirlendi, test tablosu sonradan aynı yönde okundu.
+
+Yeniden üretme: `python scripts/evaluation/compare_models.py threshold --dir results/comparison --name yolo26n --out results/comparison/esik_yolo26n.md`
+
 ---
 
 ## 6. Eğitim çıktıları
