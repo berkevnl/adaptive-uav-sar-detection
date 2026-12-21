@@ -1,91 +1,59 @@
-# Veri seti
+# Veri
 
-> **Bu sayfa:** Eğitim ve doğrulama için kullanılan veri seti (`yeni_dataset`), bağımsız test kümesi, bölme kuralları ve karo üretimi.
+> Eğitim ve doğrulama için `yeni_dataset`, model karşılaştırması için ayrı bir **test kümesi**. Veri setleri repoda yoktur (`.gitignore`); kaynaklar, bölme kuralları ve lisanslar aşağıda.
 
-## Kısaca
+```
+yeni_dataset    2750 eğitim + 550 doğrulama karosu · SARD + HERIDAL · temiz + sentetik sis
+test-seti       50 gerçek İHA görüntüsü · HERIDAL + WiSARD · sentetik sis · eğitimde hiç kullanılmadı
+```
 
-- Eğitim ve doğrulama verisi (`yeni_dataset`) SARD ve HERIDAL karolarından üretildi. Sis sentetik olarak eklendi (bu sürümde karanlık koşulu yok).
-- Test kümesi ayrıdır: 50 gerçek İHA görüntüsü, eğitimde hiç kullanılmadı, sis sentetiktir.
-- Eğitim ve doğrulama sahne bazında ayrıldı; böylece aynı sahne iki tarafta da görünmez.
-- Veri setleri repoda yoktur; kaynakları ve lisansları aşağıda.
-
----
-
-Tek sınıf (`human`), YOLO biçimi, 640×640 karolar. Veri seti ve karolar repoda **yoktur** (`.gitignore`). Manifest: [manifest.csv](manifest.csv).
+Tek sınıf (`human`), YOLO biçimi. Karo bilgileri: [`manifest.csv`](manifest.csv) · Örnek: [`ornek_sis.jpg`](ornek_sis.jpg)
 
 ---
 
-## Özet
+## Eğitim ve doğrulama verisi (`yeni_dataset`)
 
 | Bölme | Karo | SARD | HERIDAL | İnsansız karo | Kutu |
 |---|---|---|---|---|---|
 | train | 2.750 | 1.500 | 1.250 | 275 | 4.280 |
 | val | 550 | 300 | 250 | 55 | 673 |
 
-## Koşullar
+**Koşullar:** Her karo tek bir koşulda kullanılır.
 
-Her karo tek bir koşulda kullanılır. Örnekler: [conditions.jpg](conditions.jpg).
+| Koşul | Anlamı | Train | Val |
+|---|---|---|---|
+| `temiz` | Sis eklenmemiş | 1.210 | 242 |
+| `sis_ham` | Sentetik sis, iyileştirilmemiş | 770 | 154 |
+| `sis_iyi` | Sentetik sis + Fast DCP | 770 | 154 |
 
-| Koşul | Açıklama | Train | Val |
-|---
+Sis karolamadan sonra uygulanır (Koschmieder): `I = J·t + A·(1−t)`, `t = 0,3–0,8`, `A = 0,8–1,0`. Her karonun `t` ve `A` değeri `manifest.csv` içindedir.
 
-## Temiz veri seti (E5, eski deney)
+### Karolama ve bölme
 
-E5 için yalnızca temiz karolardan oluşan ayrı bir küme hazırlandı: `temiz_dataset` (repo dışında, masaüstünde `sgi_datasets/` altında). Karma veri setindeki temiz karolar (SARD ve HERIDAL) ile WiSARD'dan eklenen temiz karolardan oluşur.
+| | Kural |
+|---|---|
+| Karolama | HERIDAL 4000×3000'den 3000×2250'ye küçültülür; SARD 1920×1080. Karolar 640×640 |
+| İnsanlı karo | Bir kişiyi tam içerir; diğer kutuların en az %60'ı içeride ya da tamamen dışarıdadır |
+| İnsansız karo | Hiçbir kutuyla kesişmez (16 piksel pay); yalnızca etiketli görüntülerden |
+| SARD bölmesi | Kareler ardışık videodur: doğrulama, 892–1336 numaralı ardışık blok |
+| HERIDAL bölmesi | Doğrulama, eğitimde hiç kullanılmayan konum kodları: BLA, BRS, CAP, RAK, SB |
+| Sızıntı denetimi | Eğitim ve doğrulama arasında içerik benzerliği (en yüksek: SARD 0,824, HERIDAL 0,561; sınır 0,95) |
 
-| Bölme | Toplam | SARD + HERIDAL (temiz) | WiSARD | İnsanlı | İnsansız |
-|---|---|---|---|---|---|
-| train | 2.000 | 1.210 | 790 | 1.812 | 188 |
-| val | 400 | 242 | 158 | 363 | 37 |
+> [!NOTE]
+> **Adlandırma:** `<kaynak>_<bölme>_<koşul>_<tür>_<sıra>`, örnek `heridal_val_sis-iyi_insanli_0042`. Orijinal dosya adı, karo konumu ve sis parametreleri `manifest.csv` içindedir.
 
-- **WiSARD:** Yalnızca VIS (görünür) görüntüler kullanıldı. Sekans adına göre gruplanıp bölündü; doğrulama sekansları eğitimde görülmedi (`200528_Everson_Mavic_Mini_VIS_0028`, `210417_MtErie_Enterprise_VIS_0003`, `200717_Mission_FLIR_VIS`). Eğitimde karo aralığı 4 kare, doğrulamada 2 kare.
-- **Temizlik:** Yalnızca iyileştirme sınıflandırıcısının "net" dediği karolar alındı; sis ya da karanlık karolar dışlandı.
-- **Etiketler:** WiSARD etiketleri göz kontrolüyle incelendi. Birkaç kutunun insandan biraz büyük çizildiği görüldü ve kabul edildi. Bir karo (`0679`) insansız kabul edildi.
-- **Lisans:** WiSARD kullanımı lisans teyidi bekliyor; E5 yalnızca araştırma amaçlıdır.
-- Test kümesi (aşağıda) bu veri setinden ayrıdır ve eğitimde kullanılmaz.
-
----
-
-## Karolama
-
-- HERIDAL görüntüleri 4000×3000'den 3000×2250'ye küçültülür. SARD 1920×1080 olarak kullanılır.
-- İnsanlı karo bir kişiyi tam içerir; diğer kutuların en az %60'ı içeride ya da tamamen dışarıdadır.
-- İnsansız karo hiçbir kutuyla kesişmez (16 piksel pay) ve yalnızca etiketli görüntülerden alınır.
-
-## Bölme (sızıntı önleme)
-
-- **SARD:** Kareler ardışık videodur. Doğrulama, 892–1336 numaralı ardışık kare bloğudur.
-- **HERIDAL:** Doğrulama, eğitimde hiç kullanılmayan konum kodlarından oluşur: BLA, BRS, CAP, RAK, SB.
-- Üretim betiği, eğitim ve doğrulama kaynakları arasında içerik benzerliğini denetler (en yüksek: SARD 0,824, HERIDAL 0,561; sınır 0,95).
-
-## Öneriden sapmalar
-
-1. HERIDAL'da 561 eğitim görüntüsünün etiketi boş; en az birinde insan olduğu görüldü. Tümü dışlandı.
-2. HERIDAL'ın 101 test görüntüsü dışlandı; 65'i eğitim görüntülerinin birebir kopyası.
-3. HERIDAL'da 985 görüntü kullanıldı (train 820, val 165); 515 görüntüden iki ayrık karo alındı.
-4. SARD'ın hazır bölmesi yerine ardışık kare bloğu kullanıldı: 1.973 kare (öneride 1.981). Altı sınıfın tamamı `human` yapıldı.
-
-## Adlandırma
-
-`<kaynak>_<bölme>_<koşul>_<tür>_<sıra>`, örnek: `heridal_val_sis-iyi_insanli_0042`. `tür`: `insanli` veya `insansiz`. Orijinal dosya adı, karo konumu ve bozulma parametreleri `manifest.csv` içindedir.
-
-## Sınırlılıklar
-
-- SARD ardışık video olduğundan aynı bölmede çok benzer karolar vardır.
-- Etiketler gözle ve örneklemeyle kontrol edildi; tamamı tek tek incelenmedi.
-- Bazı kişiler ağır örtülüdür.
-- **Lisanslar:** HERIDAL ve SARD kendi lisanslarına tabidir. WiSARD ve Cyprus verileri eğitimde kullanılmadan önce lisans teyidi gerektirir.
+**Sınırlılıklar:** SARD ardışık video olduğundan aynı bölmede çok benzer karolar vardır. Etiketler örneklemeyle kontrol edildi, tek tek incelenmedi. Bazı kişiler ağır örtülüdür. HERIDAL'da etiketsiz 561 eğitim görüntüsü ve eğitim görüntülerinin birebir kopyası olan 65 test görüntüsü dışlandı.
 
 ---
 
 ## Test kümesi (`test-seti`)
 
-Modelleri karşılaştırmak için kullanılan bağımsız küme. Görüntüler **gerçek** İHA görüntüleridir; yalnızca sis sentetik eklenmiştir. Eğitimde, doğrulamada ya da kalibrasyonda kullanılmadı. Boyutu (157 MB) nedeniyle repoda yoktur; klasör yapısı ve biçim aşağıda.
+Modelleri karşılaştırmak için kullanılan bağımsız küme. Görüntüler **gerçek** İHA görüntüleridir, yalnızca **sis sentetik** eklenmiştir. Eğitimde ve doğrulamada kullanılmadı. Boyutu (157 MB) nedeniyle repoda yoktur.
 
 ```
 test-seti/
-  goruntuler/   50 JPEG (hafif-N, orta-N, yogun-N, temiz-N, insansiz-N)
-  etiketler/    50 YOLO etiketi (sınıf cx cy w h, 0-1 normalize; insansızlarda boş dosya)
+  goruntuler/   50 JPEG   (temiz-N, hafif-N, orta-N, yogun-N, insansiz-N)
+  etiketler/    50 YOLO etiketi   (sınıf cx cy w h, 0–1 normalize; insansız görüntüde boş dosya)
   siniflar.txt  human
 ```
 
@@ -94,11 +62,22 @@ test-seti/
 | Görüntü / insan | 50 görüntü, 196 insan (40 insanlı, 10 insansız) |
 | Kaynak | 36 HERIDAL (CC BY 3.0), 14 WiSARD (MIT) |
 | Sis düzeyi (insanlı) | 10 temiz, 11 hafif, 11 orta, 8 yoğun; insansızlarda karışık düzeyler |
-| Çözünürlük | Karışık (örn. 4000×3000 ×25, 2688×1512 ×7, 3840×2160 ×5) |
+| Çözünürlük | Karışık (4000×3000 ×25, 2688×1512 ×7, 3840×2160 ×5, …) |
 | Kutu yüksekliği | Medyan 54 px; yalnızca 2 kutu 32 px'in altında |
 
-**Sınırlar:** Sis sentetiktir (Koschmieder), gerçek sis başarımını ölçmez. Ağaç altında ya da eğik açıyla çekilmiş WiSARD uçuşları alınmadı; küme bu yönüyle kolaylaştırılmıştır. Yalnızca 50 görüntü olduğundan güven aralıkları geniştir ([RESULTS.md](../../results/README.md)). WiSARD karelerinde seçilebilen yüzler bulanıklaştırıldı.
+> [!WARNING]
+> **Sınırlar:** Sis sentetiktir; gerçek sis başarımını ölçmez. Ağaç altında ya da eğik açıyla çekilmiş WiSARD uçuşları alınmadı, küme bu yönüyle kolaylaştırılmıştır. 50 görüntü az olduğundan güven aralıkları geniştir.
 
-**Değişiklikler ve atıflar:** HERIDAL: sentetik sis, insansız kareler 2688×1512 kırpıldı. WiSARD: sentetik sis, yüz bulanıklaştırma, insan kutuları yeniden etiketlendi.
-- D. Božić-Štulić, Ž. Marušić, S. Gotovac, "Deep Learning Approach in Aerial Imagery for Supporting Land Search and Rescue Missions", IJCV, 2019 (HERIDAL, CC BY 3.0).
-- D. Broyles, C. Hayner, K. Leung, "WiSARD: A Labeled Visual and Thermal Image Dataset for Wilderness Search and Rescue", IROS, 2022 (MIT lisansı, telif: 2022 Daniel Broyles, Christopher Hayner, Karen Leung).
+**Değişiklikler:** HERIDAL: sentetik sis, insansız kareler 2688×1512 kırpıldı. WiSARD: sentetik sis, seçilebilen yüzler bulanıklaştırıldı, insan kutuları yeniden etiketlendi.
+
+---
+
+## Kaynaklar ve lisanslar
+
+| Veri | Lisans | Atıf |
+|---|---|---|
+| **HERIDAL** | CC BY 3.0 | D. Božić-Štulić, Ž. Marušić, S. Gotovac, *Deep Learning Approach in Aerial Imagery for Supporting Land Search and Rescue Missions*, IJCV, 2019 |
+| **SARD** | Kendi lisansı | Eğitim ve doğrulama karolarında kullanıldı |
+| **WiSARD** | MIT (© 2022 Daniel Broyles, Christopher Hayner, Karen Leung) | D. Broyles, C. Hayner, K. Leung, *WiSARD: A Labeled Visual and Thermal Image Dataset for Wilderness Search and Rescue*, IROS, 2022 |
+
+Veri setlerinin lisansları projeden bağımsızdır; kullanmadan önce kaynağındaki koşullara bakın.

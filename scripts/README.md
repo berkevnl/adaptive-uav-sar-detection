@@ -1,547 +1,144 @@
-# Betikler ve süreç modülleri
+# Betikler
 
-> **Bu sayfa:** Repodaki tüm betiklerin ve süreç modüllerinin (uçtan uca hat, iyileştirme, bozulma analizi, hata analizi, değerlendirme girdisi bulgusu) tek yerde anlatımı. Model karşılaştırma sonuçları ve nihai model seçimi: [RESULTS.md](../results/README.md).
-
-> **Sayıların kapsamı:** Aşağıdaki iyileştirme, hata analizi sayıları, yeni veri setiyle karşılaştırma yapılmadan önceki **E0 modeli (yolo26n, eski karma veri seti)** ile ölçülmüştür. Yöntemin davranışını gösterirler; nihai model için sayılar [RESULTS.md](../results/README.md) içindedir. Eski E0/E5 model karşılaştırması: [`archive/docs/COMPARISON_E0_E5.md`](../archive/docs/COMPARISON_E0_E5.md).
-
-## İçindekiler
-
-1. [Betik haritası](#betik-haritası)
-2. [Uçtan uca hat](#uçtan-uca-hat)
-3. [İyileştirme modülleri](#iyileştirme-modülleri)
-4. [Bozulma analizi ve iyileştirme seçimi](#bozulma-analizi-ve-iyileştirme-seçimi)
-5. [Hata analizi](#hata-analizi)
-6. [Değerlendirme girdisi boyutu](#değerlendirme-girdisi-boyutu-672-bulgusu)
-
----
-
-## Betik haritası
-
-Ana süreç betikleri dört klasörde toplanır. Uçtan uca hat `pipeline.py` bunların üstündedir. Deney ve yardımcı betikler [`archive/scripts/`](../archive/scripts) altındadır.
-
-Betikler proje kökünden çalıştırılır: `python scripts/<klasör>/<betik>.py`. Klasörler arası içe aktarma `scripts/` kökünden yapılır (`from imgproc.enhance import fast_dcp`); her betik bu kökü kendisi ekler, `PYTHONPATH` gerekmez.
-
----
-
-### Yapı
+> Projenin tüm betikleri ve çalışma hattı. Betikler proje kökünden çalıştırılır: `python scripts/<klasör>/<betik>.py`. Her betik `scripts/` kökünü kendisi ekler, `PYTHONPATH` gerekmez.
 
 ```
 scripts/
-  data/          Veri seti üretimi
-  imgproc/       Klasik görüntü işleme: bozulma, analiz, iyileştirme, seçim
-  training/      Model eğitimi
-  evaluation/    Doğrulama, hata analizi, dilimleme çıkarımı, eşik araması
-  pipeline.py    Uçtan uca hat: analiz, seçim, iyileştirme, tespit
+  data/          Veri seti üretimi (ve veri seti belgesi)
+  imgproc/       Görüntü işleme: sentetik sis, sis ölçümü, sis giderme
+  training/      Model eğitimi (Ultralytics ve YOLOX)
+  evaluation/    Model karşılaştırma, doğrulama, dilimleme çıkarımı, eşik araması
+  pipeline.py    Uçtan uca hat: ölçüm, (isteğe bağlı) iyileştirme, tespit
+  hud.py         Çıktı görüntüsüne etiket (HUD) ve kutu çizimi
 ```
 
-**Bağımlılık yönü:** `imgproc` hiçbir klasöre bağlı değildir. `data` yalnızca `imgproc`'u kullanır. `evaluation` ve `training`, `data` ile `imgproc`'u kullanabilir. `pipeline.py` en üsttedir ve `imgproc` ile YOLO'yu birleştirir.
+> [!NOTE]
+> **Bağımlılık yönü:** `imgproc` hiçbir klasöre bağlı değildir. `data` yalnızca `imgproc`'u kullanır. `evaluation` ve `training`, `data` ile `imgproc`'u kullanabilir. `pipeline.py` en üsttedir.
 
 ---
 
-### data/
+## Betikler
+
+### `data/`
 
 | Betik | Görev |
 |---|---|
-| `prepare_dataset.py` | HERIDAL ve SARD kaynaklarından 640×640 karo veri seti üretir; manifest, etiket ve önizleme çıktıları verir |
+| `prepare_dataset.py` | HERIDAL ve SARD'dan 640×640 karo veri seti üretir; manifest, etiket ve önizleme verir. Ayrıntı: [`data/README.md`](data/README.md) |
 
-### imgproc/
-
-| Betik | Görev |
-|---|---|
-| `degrade.py` | Sentetik sis (Koschmieder) ve düşük ışık (gama + gürültü) bozulması |
-| `enhance.py` | Fast DCP (sis) ve LAB-CLAHE (düşük ışık) iyileştirmesi |
-| `analyze.py` | Kareyi 160×120'ye küçültüp dört ölçüt çıkarır: `mean`, `std`, `dark` (karanlık kanal haritasının p5'i), `low` (parlaklığın p5'i). ~1 ms. Karar vermez, yalnızca ölçer |
-| `select_enhancement.py` | Kural tabanlı seçim (`EnhancementSelector`): Fast DCP, LAB-CLAHE ya da işlem yok. Histerezis (5 ardışık kare) ve Sobel kenar enerjisi denetimi (düşerse ham kare). Eşikler dosyanın başında |
-
-### training/
+### `imgproc/`
 
 | Betik | Görev |
 |---|---|
-| `train_experiment.py` | Bir deneyi eğitir, doğrulama alt kümelerinde ölçer ve model klasörünü (sonuç CSV'si ve README) üretir |
-| `yolox_exp.py` | TI `edgeai-yolox` çatalı için YOLOX-s-lite deney tanımı (aynı veri, aynı bölme, 100 epoch, tohum 42). Veri ve çıktı yolu `YOLOX_VERI` ve `YOLOX_CIKTI` ortam değişkenleriyle verilir. Ultralytics ile farkları dosyanın başındaki açıklamada |
+| `degrade.py` | Sentetik sis üretimi (Koschmieder: `I = J·t + A·(1−t)`) |
+| `analyze.py` | Kareyi 160×120'ye küçültüp sis ölçütlerini çıkarır (~1 ms). Karar vermez, yalnızca ölçer |
+| `select_enhancement.py` | Sisli mi, net mi? İki eşikli kural, histerezis ve kenar denetimi |
+| `enhance.py` | Fast DCP ile sis giderme |
 
-### evaluation/
+### `training/`
 
 | Betik | Görev |
 |---|---|
+| `train_experiment.py` | Bir Ultralytics modelini eğitir, doğrulama alt kümelerinde ölçer, model klasörünü (CSV + README) üretir |
+| `yolox_exp.py` | YOLOX-s-lite deney tanımı (aynı veri ve bölme). Veri ve çıktı yolu `YOLOX_VERI`, `YOLOX_CIKTI` ortam değişkenleriyle verilir |
+
+### `evaluation/`
+
+| Betik | Görev |
+|---|---|
+| `compare_models.py` | **Dört modeli tek ortak değerlendiriciyle karşılaştırır.** Alt komutlar: `run`, `latency`, `report`, `select` |
+| `side_by_side.py` | Ham ve iyileştirilmiş girdi üzerindeki çıkarımı tek görüntüde yan yana çizer |
 | `evaluate.py` | Eğitilmiş modelleri doğrulama alt kümelerinde ölçer |
-| `ap50_predict_path.py` | Karo düzeyi AP50'yi `predict` yolundan hesaplar; girdi boyutu `--pad` ile belirlenir. `.pt` ve ONNX'i aynı girdide karşılaştırmak için kullanıldı ([672 bulgusu](#değerlendirme-girdisi-boyutu-672-bulgusu)) |
-| `analyze_errors.py` | Kaçan insanlar, yanlış alarmlar, koşul etkisi ve girdi boyutu analizi. `train_experiment.py` tarafından kullanılır |
-| `hud.py` | Çıktı görüntülerine HUD çizer: sol üstte görüntü türü (HAM / İYİLEŞTİRİLMİŞ + yöntem), sağ üstte insan sayısı; tespit kutuları. `pipeline.draw` ve `side_by_side.py` kullanır |
-| `side_by_side.py` | Test görüntülerinde **ham** (sol, standart çalışma biçimi) ve **iyileştirilmiş** (sağ, varsayılan adaptif) girdi üzerindeki çıkarımı tek JPEG'de yan yana çizer; `--labels` ile gerçek kutuları yeşil gösterir. İyileştirme karo başına uygulandığı için sağ panelde karo birleşim izleri görülebilir |
-| `compare_models.py` | Dört modeli **tek ortak değerlendiriciyle** karşılaştırır (Ultralytics ve YOLOX aynı dilimleme, aynı AP kodu). Alt komutlar: `run` (bir model, bir küme → JSON), `report` (tablolar, eeşli bootstrap güven aralıkları), `select` (doğrulama + test bileşik skoru ve seçim kuralı). Sonuçlar: [RESULTS.md](../results/README.md) |
-| `tiling.py` | Dilimleme çıkarımı. Alt komutlar: `compare` (tek geçiş ve dilimleme), `sweep` (conf × NMS IoU), `variants` (adım, TTA, 800 px), `map` (tam kare mAP50; `--holdout`) |
-| `tune_thresholds.py` | Doğrulama setinde ızgara aramayla bozulma eşiklerini seçer (`scripts/evaluation/thresholds.json`); tür doğruluğunu ve karışıklık matrisini raporlar. `select_enhancement.py` ve testler bu kuralı kullanır |
+| `analyze_errors.py` | Kaçan insanlar, yanlış alarmlar, girdi boyutu analizi |
+| `tiling.py` | Dilimleme çıkarımı ve eşik taramaları (`compare`, `sweep`, `variants`, `map`) |
+| `tune_thresholds.py` | Sis eşiğini doğrulama setinde ızgara aramayla seçer (`thresholds.json`) |
+| `ap50_predict_path.py` | Karo AP50'yi `predict` yolundan hesaplar; girdi boyutu `--pad` ile ayarlanır |
 
-### pipeline.py
+---
 
-Tek giriş noktası: kare → `analyze` → `select_enhancement` → seçilen iyileştirme (her karoya ayrı) → YOLO26 → NMS. Çıktı: tespit kutuları, seçilen yöntem ve aşama başına süre.
+## Çalışma hattı
 
-- **Modlar:** `tiled` (tam kare, ana yöntem) ve `single` (tek 640 giriş, gecikme ölçümü)
-- **`--enhance`:** `none` (varsayılan, ana sistem), `adaptive`, `dcp`, `clahe`
-- Ayrıntı: [Uçtan uca hat](#uçtan-uca-hat)
-
-**Örnekler:**
-
-```bash
-python run.py <kaynak>                                                     # tek komut (önerilen)
-python scripts/pipeline.py --weights <best.pt> --source <kaynak> --save-dir out/
-python scripts/data/prepare_dataset.py --help
-python scripts/evaluation/tiling.py map --model <best.pt> --out map_results.csv --holdout
-python scripts/training/train_experiment.py --data <dataset> --work <work_dir> --out results/training/<model> --model yolo26n --title "..." --change "..."
+```
+Görüntü → Sis ölçümü → (isteğe bağlı) sis giderme → Parçalara bölme → Tespit → Birleştirme → Çıktı
 ```
 
-Colab'da `scripts/` klasörünün tamamı (alt klasörleriyle) `/content/iha/scripts` altına yüklenmelidir.
-
----
-
-### Testler
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-- `tests/test_degradation.py`: analiz ölçütleri, kural, histerezis, kenar denetimi ve bozulma üreteci
-- `tests/test_pipeline.py`: karo yerleşimi
-
-Veri setine ve model ağırlığına gerek yoktur. Bozulma analizinin ayrıntıları: [Bozulma analizi](#bozulma-analizi-ve-iyileştirme-seçimi).
-
----
-
-### Ortam değişkenleri
-
-| Değişken | Kullanıldığı yer | Anlamı |
-|---|---|---|
-| `PROJECT_ROOT` | `tiling.py`; `tune_thresholds.py` için `--data` varsayılanı (`$PROJECT_ROOT/dataset`) | Proje kökü: `dataset/`, `sardd.v1-aaa.yolo26/` gibi klasörlerin bulunduğu yer |
-| `HERIDAL_ROOT` | `tiling.py` | Doğrulama için HERIDAL kopyası (VOC) |
-| `HERIDAL_FULL_ROOT` | `tiling.py` | Tam HERIDAL (32 kareli holdout için) |
-
----
-
-### Sonuç ve veri sütunları
-
-| Sütun | Anlamı |
+| Adım | Ne olur |
 |---|---|
-| `dosya`, `bolme`, `kaynak`, `orijinal`, `grup`, `x`, `y`, `kosul`, `kutu` | Manifest: karo adı, bölme (`train`/`val`), kaynak, orijinal görüntü, grup, karo konumu, koşul, kutu sayısı |
-| `temiz`, `sis_iyi`, `karanlik_iyi`, `sis_ham`, `karanlik_ham` | Koşullar: ham, sis + Fast DCP, karanlık + LAB-CLAHE, iyileştirilmemiş sis, iyileştirilmemiş karanlık |
-| `her`, `sard` | Kaynak: `her` = HERIDAL, `sard` = SARD |
-| `insanli`, `insansiz` | Dosya adında: insanlı ya da insansız karo |
-| `altkume`, `goruntu`, `cikarim_ms` | Sonuç CSV'leri: alt küme, görüntü sayısı, çıkarım süresi (ms) |
-| `tur`, `seviye`, `egitim_araliginda`, `dogru_oran` | `scripts/evaluation/robustness.csv`: bozulma türü (`net`, `sis`, `karanlik`), şiddet (`t=…` ya da `gama=…`), eğitim aralığında olup olmadığı, doğru sınıflanan oran |
-| `kare`, `x1`, `y1`, `x2`, `y2`, `skor` | `pipeline.py --csv` çıktısı: kare adı, kutu (xyxy, kare koordinatı), güven skoru |
-
----
-
-### Arşiv
-
-Ana süreç dışındaki betikler `archive/scripts/` altındadır. Ana akışa bağlı değildirler; yollarını `scripts/` kökünden bulurlar.
-
-| Betik | Görev |
-|---|---|
-| `archive/scripts/evaluation/benchmark.py` | Fast DCP ve LAB-CLAHE süre/kalite ölçümü (`enhance.py` parametreleri bu ölçümle seçildi) |
-| `archive/scripts/evaluation/robustness_sweep.py` | Eşikleri sabit bozulma şiddetlerinde dener |
-| `archive/scripts/evaluation/ablation.py` | İyileştirme yöntemlerinin ablasyonu (korumalı mod, füzyon dahil) |
-| `archive/scripts/evaluation/run_test_set.py` | Etiketli test kümesini dört yöntemle çalıştırır ve önyüklemeli farkları hesaplar |
-| `archive/scripts/data/extra_data.py` | E4 için WiSARD, Cyprus, Manipal verisi (ortam değişkenleri: `WISARD_ROOT`, `CYPRUS_ROOT`, `MANIPAL_ROOT`) |
-| `archive/scripts/data/build_clean_dataset.py`, `add_wisard_clean.py` | E5 için temiz veri seti |
-
-Bu betikler deney tekrarı içindir; bağımlılık ve yollar eski düzenden kalabilir.
-
----
-
-## Uçtan uca hat
-### Kısaca
-
-- Her kare önce analiz edilir; isteğe bağlı olarak iyileştirilir, sonra karolara bölünerek modele verilir.
-- Ana mod `none`'dır: iyileştirme yok, yalnızca E0 modeli ve dilimleme.
-- Sonuçlar karolardan birleştirilir ve tekrarlayan kutular NMS ile temizlenir.
-
----
-
-Kod: [`scripts/pipeline.py`](pipeline.py) · Giriş noktası: [`run.py`](../run.py)
-
-```
-Kare → Bozulma analizi → İyileştirme seçimi → İyileştirme → İnsan tespiti
-```
-
-Bölüm ayrıntıları: [Bozulma analizi](#bozulma-analizi-ve-iyileştirme-seçimi) (analiz ve seçim) · [İyileştirme](#iyileştirme-modülleri) (iyileştirme) · [RESULTS.md](../results/README.md) (dilimleme ve model).
-
----
-
-### Kullanım
-
-**Tek komut (önerilen):**
+| **Sis ölçümü** | Kare için bir kez, 160×120 çözünürlükte. Karanlık kanal ölçütü (`dark`) eşiği geçerse "sisli" |
+| **Sis giderme** | Yalnızca `--enhance adaptive` ya da `dcp` ile. Her 640×640 parçaya ayrı uygulanır. **Varsayılan: kapalı** |
+| **Parçalara bölme** | 640×640, adım 512 (%20 bindirme). Küçük insanlar kaybolmaz, sınırdaki kişi kaçmaz |
+| **Tespit** | Parçalar 16'lık gruplarla modele verilir, kutular kare koordinatına taşınır |
+| **Birleştirme** | Parçalar arası NMS (IoU 0,3), güven eşiği 0,25 |
 
 ```bash
-python run.py <kaynak>                 # görüntü, klasör ya da video
+python run.py <kaynak>                         # önerilen: görüntü, klasör ya da video
+python scripts/pipeline.py --weights <w.pt> --source <kaynak> [--enhance none|adaptive|dcp] [--save-dir out/] [--csv det.csv]
 ```
-
-**Ayrıntılı komut:**
-
-```bash
-python scripts/pipeline.py --weights <best.pt> --source <görüntü | klasör | video> \
-    [--mode tiled|single] [--enhance none|adaptive|dcp|clahe] [--hysteresis N] \
-    [--conf 0.25] [--device 0] [--half] [--save-dir out/] [--csv detections.csv]
-```
-
-**Kod içinde:**
 
 ```python
 from pipeline import Pipeline
-pipe = Pipeline("best.pt", mode="tiled")       # varsayılan enhance="none"
-boxes, scores, info = pipe.process(frame)      # frame: BGR uint8
+pipe = Pipeline("weights/yolo26n_final.pt", mode="tiled")     # enhance="none" varsayılan
+boxes, scores, info = pipe.process(frame)                     # frame: BGR uint8
 ```
 
-`info` alanları: sınıf kararı (`class`, `raw_class`), uygulanan yöntemler (`methods`: yöntem → karo sayısı), analiz ölçütleri ve aşama süreleri (`analysis_ms`, `enhance_ms`, `detect_ms`, `nms_ms`, `total_ms`).
+`info`: sınıf kararı, uygulanan yöntem (yöntem → parça sayısı), aşama süreleri (`analysis_ms`, `enhance_ms`, `detect_ms`, `nms_ms`, `total_ms`).
 
-Ağırlık olarak `.pt` dosyası verilir.
-
----
-
-### Nasıl çalışır
-
-| Adım | `tiled` (tam kare, ana mod) | `single` (gecikme ölçümü) |
-|---|---|---|
-| 1. Analiz ve karar | Kare için bir kez (160×120, ~1 ms) | Aynı |
-| 2. İyileştirme | **Her 640×640 karoya ayrı** | Karenin tamamına (640×640 olmalı) |
-| 3. Tespit | Karolar 16'lık gruplarla YOLO'ya; kutular kare koordinatına taşınır | Tek giriş |
-| 4. Birleştirme | Karolar arası NMS (IoU 0,3) | Aynı |
-
-Karo adımı 512 (%20 bindirme), güven eşiği 0,25, NMS IoU 0,3. Bu ayarlar `tiling.py` ile aynıdır.
-
-**Neden karo başına iyileştirme?** Model, bozulma ve iyileştirmenin 640×640 karo başına uygulandığı veriyle eğitildi; çıkarım da aynı şekilde yapılır. DCP'nin atmosfer ışığı kestirimi de karo başına yapılır. Ayrıca DCP süresi karo boyutuyla sınırlı kalır; 4000×3000 bir kareye tek seferde uygulamak hem yavaş hem de eğitimden farklı olurdu.
-
-**Histerezis:** Seçici yöntem değişimi için ardışık kare sayar. Video için varsayılan 5 kare. Görüntü girdilerinde varsayılan 1'dir, çünkü klasördeki görüntüler birbirinin devamı değildir.
+> [!TIP]
+> **Neden her parçaya ayrı sis giderme?** Model, sisin ve gidermenin 640×640 parça başına uygulandığı veriyle eğitildi. Atmosfer ışığı kestirimi de parça başına yapılır. Bu yüzden parça sınırlarında renk farkı görülebilir (`side_by_side.py` çıktısında).
 
 ---
 
-### İyileştirme modları
+## Sis ölçümü ve giderme
 
-| Mod | Anlamı | Durum |
-|---|---|---|
-| `none` | Ham (iyileştirme yok) | **Ana sistem** (varsayılan) |
-| `adaptive` | Kural tabanlı seçim: sis için DCP, karanlık için CLAHE | Opsiyonel. Sentetik ablasyonda ham modelin altında kaldı |
-| `dcp` | Her karede Fast DCP | Ablasyon |
-| `clahe` | Her karede LAB-CLAHE | Ablasyon |
-
-Sabit modlarda (`dcp`, `clahe`) analiz yapılmaz ve kenar denetimi kapalıdır. Korumalı mod ve füzyon bu listede yoktur; yalnızca ablasyon betiğinde deneysel olarak bulunur ([`archive/scripts/evaluation/ablation.py`](../archive/scripts/evaluation/ablation.py)). Ayrıntı: [İyileştirme](#iyileştirme-modülleri).
-
-"Ham + veri artırma" varyantı farklı bir model gerektirir (ayrı eğitim) ve `--weights` ile verilir.
-
----
-
-### Doğrulama (yerel)
-
-- **Karma kare seti:** 4 gerçek SARD karesi ve bunların sentetik sisli (t = 0,5) ve karanlık (γ = 3) sürümleri (12 kare, 1920×1080, 8 karo). Adaptif mod 12 karenin 12'sinde sınıfı doğru seçti. Dört mod da hatasız çalıştı. Tespit sayıları ground truth olmadan başarım göstermez; karşılaştırma etiketli kümelerde yapıldı.
-- **Video girişi** (6 net, 9 sisli, 5 net kare; histerezis 5): sınıf 10. karede (5. ardışık sisli kare) sise, 19. karede (5. ardışık net kare) nete döndü.
-- **Tek karo modu, yerel GPU (RTX 5060):** analiz ~1 ms, tespit ~11 ms, toplam medyan ~12 ms (iyileştirme olmayan karelerde), iyileştirmeli karelerde ~22 ms.
-- **Birim testleri:** `tests/test_pipeline.py` (karo yerleşimi). Model gerektiren kısımlar yukarıdaki elle denemelerle sınandı.
-
----
-
-### Sınırlılıklar
-
-- İlk kare yavaştır (model ve CUDA ısınması, ~4 s). Süre özeti ilk 5 kareyi atlar.
-- Karo mAP50 değerleri ölçüm yoluna bağlıdır (Ultralytics `val` 672 girdili, ortak değerlendirici 640 düz girdili): [672 bulgusu](#değerlendirme-girdisi-boyutu-672-bulgusu).
-- `--half`, kullanılan Ultralytics sürümünde (8.4.212) kullanımdan kalkma uyarısı verir; yalnızca istenirse eklenir.
-- Karo başına iyileştirme, bindirmeli bölgelerde aynı pikseli iki kez işler (küçük bir ek maliyet).
-- Bozulma analizinin sınırlılıkları geçerlidir (sentetik ayar, bölgeye bağlı hatalı alarm): [Bozulma analizi](#bozulma-analizi-ve-iyileştirme-seçimi).
-
----
-
-## İyileştirme modülleri
-### Kısaca
-
-- **Fast DCP** sisi giderir, **LAB-CLAHE** karanlığı aydınlatır. Görüntüyü temizlerler.
-- Ama insanı daha belirgin yapmazlar (kişi kontrastı değişmez).
-- E0 ile yapılan ablasyonda ham model en iyi sonucu verdi. İyileştirme varsayılan değildir.
-
----
-
-Kod: [`scripts/imgproc/enhance.py`](imgproc/enhance.py)
-
-**Özet:** Fast DCP ve LAB-CLAHE görüntüyü temizler ama insanı daha belirgin yapmaz. Ablasyonda ana modeli (E0) geçemedi. Ana sistem ham çıkarımdır; iyileştirme opsiyoneldir.
-
----
-
-### Yöntemler
-
-| Yöntem | Hedef | Adımlar | Parametreler |
-|---|---|---|---|
-| **Fast DCP** | Sis | Karanlık kanal önseli. Karanlık kanal, atmosfer ışığı ve iletim haritası 1/4 ölçekte kestirilir, yönlendirilmiş filtreyle tam çözünürlüğe taşınır | `patch=15, omega=0.85, t0=0.1, radius=60, eps=1e-3, sub=4` |
-| **LAB-CLAHE** | Düşük ışık | 3×3 medyan filtre, ardından LAB uzayının L kanalında CLAHE | `median=3, clip=3.0, grid=4` |
-
-> Eğitim verisinin yarısı bu parametrelerle üretildi. Parametreler değişirse veri yeniden üretilmeli ve modeller yeniden eğitilmelidir.
-
----
-
-### Kalite
-
-120 eğitim karosu üzerinde, temiz orijinale göre (yarısı SARD, yarısı HERIDAL):
-
-| Girdi | PSNR (dB) | SSIM | Kişi kontrastı |
-|---|---|---|---|
-| Temiz (referans) | — | 1,000 | 0,395 |
-| Sisli | 13,23 | 0,752 | 0,384 |
-| Sisli + Fast DCP | **22,53** | **0,939** | 0,384 |
-| Karanlık | 11,20 | 0,459 | 0,393 |
-| Karanlık + LAB-CLAHE | 14,83 | 0,560 | 0,395 |
-
-Parametreler görüntü ölçütleriyle seçildi. Kişi/arka plan kontrastında anlamlı artış yok: iyileştirme görüntüyü temizler, insanı daha belirgin yapmaz.
-
-### Süre
-
-Hedef: 640×640 karede ≤ 10 ms.
-
-| Ortam | İş parçacığı | Fast DCP medyan (p95) | LAB-CLAHE medyan (p95) |
-|---|---|---|---|
-| Yerel CPU (Intel) | 32 | 8,32 ms (11,83) | 2,58 ms (3,69) |
-| Yerel CPU | 1 | 7,62 ms (8,66) | 4,66 ms (5,04) |
-| Colab CPU, 1. oturum | 2 | 17,5 ms | 11,8 ms |
-| Colab CPU, 2. oturum | 2 | 8,8 ms | 10,3 ms |
-
-Hedef yerel bilgisayarda medyanda sağlanıyor; Colab CPU'sunda güvenilir biçimde sağlanmıyor.
-
----
-
-### Tespite katkı: ablasyon
-
-**Ölçüm:** SARD doğrulama (300 kare) ve HERIDAL holdout (32 kare). Her kare üç koşulda: temiz, sentetik sis, sentetik karanlık. Metrik: mAP50 (tüm nokta AP). Tüm yöntemlerde aynı kareler kullanıldı.
-
-#### E0 (ana model)
-
-| Yöntem | Temiz | Sis | Karanlık |
-|---|---|---|---|
-| **Ham (iyileştirme yok)** | **0,678** | **0,674** | **0,493** |
-| Her karede Fast DCP | 0,650 | 0,650 | 0,472 |
-| Her karede LAB-CLAHE | 0,618 | 0,628 | 0,476 |
-| Adaptif (kural tabanlı seçim) | 0,677 | 0,651 | 0,472 |
-| Korumalı (ham ile iyileştirilmişten yüksek skor) | 0,679 | 0,663 | 0,479 |
-| Füzyon (ham ve iyileştirilmiş birleştirme) | 0,678 | 0,675 | 0,496 |
-
-#### E5 (temiz veriyle eğitilmiş)
-
-| Yöntem | Temiz | Sis | Karanlık |
-|---|---|---|---|
-| Ham | 0,607 | 0,530 | 0,352 |
-| Her karede Fast DCP | 0,542 | 0,560 | 0,313 |
-| Her karede LAB-CLAHE | 0,527 | 0,510 | 0,313 |
-| Adaptif | 0,606 | **0,560** | 0,314 |
-| Adaptif + karanlıkta gürültü azaltma | 0,605 | 0,560 | 0,331 |
-| Adaptif, güçlü sis eşiği | 0,608 | 0,564 | 0,314 |
-
-#### Okuma
-
-- **E0'da iyileştirme ham modeli geçmedi.** Adaptif sisli karelerde 0,651 (ham 0,674), karanlıkta 0,472 (ham 0,493). Her karede DCP ve CLAHE temiz karelerde de zarar verdi.
-- **Korumalı mod** ham modelin altında kaldı (sis 0,663, karanlık 0,479). Toplam skor ölçütü daha fazla kutuyu tercih ettiği için yanlış alarmı artırdı (sis: 2,34'ten 2,68'e).
-- **Füzyon** teknik kabul kriterini geçti (sis +0,001, karanlık +0,003). Fark gürültü düzeyinde. Sisli yanlış alarm 2,34'ten 2,16'ya düştü; mAP'te belirgin kazanç yok.
-- **E5'te adaptif** sisli karelerde +0,03 kazandırdı (0,530 → 0,560); kazancın çoğu SARD'da. E5 genel olarak E0'ın altında olduğu için ana model olamaz.
-
-**Kabul kuralı:** İyileştirme, ham modeli genel mAP50'de en az 0,03 geçmedikçe varsayılan yapılmaz. Bu kriter hiçbir yöntemde sağlanmadı.
-
-**Not:** Tek ölçüm, tek seed. Farklar 0,01–0,03 mertebesinde; tekrarlanabilirlikleri ayrıca doğrulanmadı.
-
----
-
-### Üretilmiş test kümesi (pilot)
-
-20 görüntü (10 sisli, 10 karanlık, 1920×1080). Yapay zekâ aracıyla üretilip elle etiketlendi. **Gerçek bir kayıt değildir**; gerçek sis ve gece verisinin yerini tutmaz. E0 ile dört yöntem aynı görüntüler üzerinde karşılaştırıldı ([RESULTS.md](../results/README.md)).
-
-Sonuç yönü ablasyonla tutarlı: sisli karelerde füzyon ham modelin üzerinde görünüyor (+0,035; tek karşılaştırmada güven aralığı sıfırı dışarıda bırakıyor). Karanlıkta ham model en iyi ya da eşit.
-
----
-
-### Sınırlılıklar
-
-- Parametreler görüntü kalitesi ölçütleriyle (PSNR, SSIM) sabitlendi; **tespit başarımına göre optimize edilmedi** ve komşu değerlerle sistematik bir karşılaştırma yapılmadı. Optimum olduğu iddia edilmez.
-- İyileştirme görüntüyü temizler ama kişiyi daha belirgin yapmaz (kişi kontrastı sabit). Karanlıkta LAB-CLAHE zayıf kalır (PSNR +3,6 dB, SSIM 0,56).
-- Ablasyon sentetik bozulmayla yapıldı. Fast DCP, sentetik sisin ters modeline dayanır; bu nedenle sentetik sisteki sonuçlar gerçek sisteki sonuçlardan daha iyi görünebilir. Gerçek sis verisi bu riski ölçmenin tek yoludur.
-- Pilot kümede gerçek dağılım doğrulanmadı.
-- Parametreler değişirse veri yeniden üretilip model yeniden eğitilmelidir; bu nedenle şimdilik sabit tutulmuştur.
-- Hangi karenin hangi yöntemle işleneceği ayrı bir modülde belirlenir: [Bozulma analizi](#bozulma-analizi-ve-iyileştirme-seçimi).
-
----
-
-## Bozulma analizi ve iyileştirme seçimi
-### Kısaca
-
-- Kare 160×120'ye küçültülür, dört ölçüt hesaplanır (~1 ms).
-- İki eşik kullanılır: sis için `dark ≥ 0,21`, karanlık için `low ≤ 0,06`. Diğer durumlar net sayılır.
-- Doğruluk %93,4. Eşikler sentetik bozulmayla seçildi; gerçek veride henüz doğrulanmadı.
-
----
-
-Her kareyi hafif ölçütlerle üç sınıftan birine ayırır: **net**, **sis** veya **karanlık**. Sınıfa göre iyileştirme seçilir. Yöntem öğrenme gerektirmez; her karar dört ölçüte ve iki eşiğe dayanır.
-
-**Kod:** [`analyze.py`](imgproc/analyze.py) · [`select_enhancement.py`](imgproc/select_enhancement.py) · [`tune_thresholds.py`](evaluation/tune_thresholds.py) · [`robustness_sweep.py`](../archive/scripts/evaluation/robustness_sweep.py) · **Testler:** [`tests/test_degradation.py`](../tests/test_degradation.py)
-
----
-
-### İşleyiş
-
-1. **Analiz:** Kare 160×120'ye küçültülür, dört ölçüt çıkarılır (~1 ms).
-2. **Kural:** Tek karelik sınıf kararı.
-3. **Histerezis:** Sınıf değişimi için yeni sınıf **5 ardışık karede** görülmelidir.
-4. **İyileştirme:** Sis → Fast DCP, karanlık → LAB-CLAHE, net → işlem yok.
-5. **Kenar denetimi:** İyileştirilmiş karenin Sobel kenar enerjisi hamdan düşükse ham kare kullanılır.
-
-### Ölçütler
-
-| Ölçüt | Hesap | Kullanım |
-|---|---|---|
-| `mean` | Gri ortalama | Tanılama (kuralda yok) |
-| `std` | Gri standart sapma (RMS kontrast) | Tanılama (kuralda yok) |
-| `dark` | Karanlık kanal haritasının (min(B,G,R), 5×5 aşındırma) **alt %5 dilimi** | Sis: gerçek sis her yere taban seviyesi ekler, harita hiçbir yerde koyulaşmaz |
-| `low` | Gri parlaklığın **alt %5 dilimi** | Karanlık: gama karartması gölgeleri siyaha ezer |
-
-### Kural
-
-```
-dark >= 0,21   →  sis
-low  <= 0,06   →  karanlık
-diğer          →  net
-```
-
-Sis önce kontrol edilir. Sis ve karanlığın aynı karede olduğu karma bozulma kapsam dışıdır.
-
-### Eşik seçimi
-
-Doğrulama setindeki 242 temiz kareden üç sürüm üretildi: net (olduğu gibi), sentetik sis ve sentetik karanlık (toplam 726 örnek). Veri setindeki `*_iyi` karolar iyileştirilmiş olarak kayıtlı olduğu için analiz amacıyla yeniden üretildi. İki eşik ızgara aramayla seçildi; kaynak görüntülerin yarısında arandı, diğer yarısında test edildi.
+**Ölçüm (`analyze.py`, `select_enhancement.py`):**
 
 | | Değer |
 |---|---|
-| Eşikler | `t_haze` = 0,21 · `t_black` = 0,06 |
-| Dengeli doğruluk (tüm veri) | **%93,4** (hedef ≥ %90) |
-| Görülmemiş yarıda | %92,2 |
+| Ölçüt `dark` | Karanlık kanal haritasının alt %5 dilimi. Sis her yere taban seviyesi eklediği için yükselir |
+| Kural | `dark ≥ 0,21` → sisli, değilse net |
+| Histerezis | Video için 5 ardışık kare, görüntü için 1 |
+| Kenar denetimi | Giderme kenar enerjisini artırmazsa ham kare kullanılır |
+| Doğruluk | %93,4 (sentetik sisle seçilen eşikler; gerçek sis verisinde doğrulanmadı) |
 
-| Gerçek \ Tahmin | net | sis | karanlık |
-|---|---|---|---|
-| net | 210 | 15 | 17 |
-| sis | 0 | 242 | 0 |
-| karanlık | 16 | 0 | 226 |
+**Sis düzeyi (yalnızca HUD'da gösterilir, kararı etkilemez):** `dark` ile sentetik sis kalınlığı `t` arasındaki korelasyon −0,94. `dark < 0,40` hafif, `< 0,53` orta, üstü yoğun. Eşikler doğrulama setindeki `t` aralıklarından alındı; test kümesindeki gruplarla örtüştü.
 
-Sis hiç kaçmıyor, sis ile karanlık karışmıyor. Hatalar net ile bozulmuş kareler arasında.
+**Giderme (`enhance.py`):** Fast DCP, `patch=15, omega=0,85, t0=0,1`. Parametreler görüntü kalitesine (PSNR/SSIM) göre seçildi, tespit başarımına göre optimize edilmedi.
 
-#### Ölçütlerin seçimi
+> [!WARNING]
+> **Sis gidermenin tespite katkısı kanıtlanmadı.** Önceki deneyde (eski veri seti, E0 modeli) hiçbir giderme yöntemi ham modeli geçemedi; bu yüzden varsayılan kapalıdır. Bu ablasyon nihai model ve yeni veriyle yeniden yapılmadı. Ayrıntılı eski sayılar: [`archive/docs/SURECLER_E0_AYRINTI.md`](../archive/docs/SURECLER_E0_AYRINTI.md).
 
-| Deneme | Sonuç |
-|---|---|
-| `dark` ortalaması + `mean` + `std` | %80,7. `std` işe yaramadı; ana hata karanlığın net sanılmasıydı |
-| Karanlık için en koyu %1 (p1) | net↔karanlık %94,8, ama küçük siyah nesnelere duyarlı |
-| p1 yerine **p5** | Daha sağlam; genel %89,7 (sis↔net hatası öne çıktı) |
-| Sis için ek `std`, `low` ya da `mean` koşulu | Fark yok (%89,8–89,9) |
-| Sis için karanlık kanal ortalaması yerine **haritanın p5'i** | sis↔net %91,7 → %96,9 |
+---
 
-### Dayanıklılık (sabit şiddet)
-
-Eşikler rastgele şiddetli bozulmayla seçildi. Burada sabit şiddetlerle denendi ([`robustness.csv`](evaluation/robustness.csv)). Doğru sınıflanan oran:
-
-| Sis (t, A = 0,9) | 0,9* | 0,8 | 0,7 | 0,6 | 0,5 | 0,4 | 0,3 | 0,2* |
-|---|---|---|---|---|---|---|---|---|
-| Doğru | 0,18 | 0,82 | 1,00 | 1,00 | 1,00 | 1,00 | 1,00 | 1,00 |
-
-| Karanlık (gama) | 1,2* | 1,5* | 2,0 | 2,5 | 3,0 | 3,5 | 4,0 | 5,0* |
-|---|---|---|---|---|---|---|---|---|
-| Doğru | 0,29 | 0,61 | 0,76 | 0,86 | 0,94 | 0,97 | 0,98 | 1,00 |
-
-(\*) Eğitim aralığının dışında (t = 0,3–0,8, gama 2–4). Net karelerde doğru sınıflama %86,8.
-
-Orta ve güçlü bozulmada dayanıklı. Çok hafif bozulmalar kaçıyor; bu karelerde bozulma zaten az.
-
-### Kenar enerjisi denetimi
-
-İyileştirilmiş / ham kenar enerjisi oranı (242 kare):
-
-| Durum | p5 | Medyan | p95 | Oran < 1 |
-|---|---|---|---|---|
-| Sis + DCP | 1,34 | 1,91 | 3,27 | 0 |
-| Karanlık + CLAHE | 1,22 | 1,77 | 2,81 | 0 |
-| Net + DCP (yanlış alarm) | 0,97 | 1,09 | 1,43 | 28 |
-| Net + CLAHE (yanlış alarm) | 1,48 | 1,98 | 2,83 | 0 |
-
-Gerçek sis ve karanlıkta denetim hiç tetiklenmez. Yanlış DCP'nin yaklaşık %12'sini yakalar; yanlış CLAHE'yi yakalamaz (CLAHE gürültüyü de büyütüp kenar enerjisini artırır). Eşik 1,0.
-
-### Sınırlılıklar
-
-- **Sentetik ayar:** Eşikler kendi ürettiğimiz sentetik sis (Koschmieder, sabit t ve A) ve karartma (gama + gürültü) ile seçildi. Gerçek sis ve gece görüntüleri farklı davranabilir; gerçek veride doğrulanmadı. Hem gerçek bozulma hem insan etiketi içeren açık bir İHA seti bulunamadı.
-- **İyimser doğruluk:** Test, aynı bozulma üretecinin görülmemiş kaynak görüntülerine uygulandı.
-- **Bölgeye bağlı hata:** Net karelerdeki hatalar belirli HERIDAL bölgelerinde toplanıyor.
-  - SARD: 132/132 net doğru.
-  - HERIDAL BLA: 8/9 kare sis sanılıyor. Karolar soluk, gri tonlu, kısmen doğal pus içeriyor olabilir (etiket gürültüsü).
-  - HERIDAL SB: 7/31 kare sis sanılıyor.
-  - HERIDAL BRS: 17/35 kare karanlık sanılıyor (güneşli sahnede koyu çam ve derin gölge). Bu **gerçek bir hata**; `mean` ve `p95` ile ayrılamıyor, ayıran her kesim gerçek karanlığın %40–55'ini de kaçırıyor. Etkisi H5'te ölçülecek.
-- **Tek veri seti:** Eşikler HERIDAL ve SARD sahnelerine göre ayarlı. Başka kamera ve bölge için yeniden ayarlanmalı.
-- **Geniş siyah nesneler** ve çok koyu net sahneler karanlık sanılabilir; parlak, düşük doygunluklu sahneler sis sanılabilir.
-
-### Yeniden üretme
+## Model karşılaştırması
 
 ```bash
-python scripts/evaluation/tune_thresholds.py --data <dataset> --out scripts/evaluation/thresholds.json
-python archive/scripts/evaluation/robustness_sweep.py --data <dataset> --thresholds scripts/evaluation/thresholds.json --out scripts/evaluation/robustness.csv
-python -m unittest discover -s tests -v
+# Her model ve her küme için bir kez (YOLOX, edgeai-yolox ortamıyla çalıştırılır)
+python scripts/evaluation/compare_models.py run     --name yolo26n --kind ultra --weights <best.pt> --set val  --data <yeni_dataset> --out results/comparison
+python scripts/evaluation/compare_models.py run     --name yolo26n --kind ultra --weights <best.pt> --set test --data <test-seti>    --out results/comparison
+python scripts/evaluation/compare_models.py latency --name yolo26n --kind ultra --weights <best.pt> --data <test-seti> --out results/comparison --device 0
+
+python scripts/evaluation/compare_models.py report --dir results/comparison --out results/comparison/rapor.md
+python scripts/evaluation/compare_models.py select --dir results/comparison --out results/comparison/secim.md
 ```
 
-Eşikler değişirse `select_enhancement.py` içindeki `THRESHOLDS` elle güncellenmelidir. Kural bu dosyada ve `tune_thresholds.py` içinde aynıdır; bir test ikisinin aynı sonucu verdiğini denetler.
-
----
-
-## Hata analizi
-### Kısaca
-
-- Küçük insanlar (0–24 px) en çok kaçırılan grup.
-- Karanlık ve iyileştirilmemiş görüntülerde recall düşük.
-- Ana sorun genelleme: eğitimde mAP50 ~0,97, doğrulamada ~0,77.
-
----
-
-Doğrulama kümesinde (673 insan) conf 0,25 ve IoU 0,5 ile yapılan ölçüm. Ayrıntılı tablolar analiz çıktılarında; burada özet var.
-
----
-
-### Kaçan insanlar
-
-| Model | Toplam recall | Recall (conf 0,05) | İnsansız karoda alarm |
-|---|---|---|---|
-| yolo26s | 0,695 | 0,808 | 11 / 55 |
-| **yolo26n** | 0,672 | 0,785 | 7 / 55 |
-
-**Boyut:** En çok kaçan grup küçük insanlar (0–24 px, HERIDAL). yolo26n'de bu grupta recall 0,545; conf 0,05'te 0,818. SARD'da 24–32 px aralığı da zayıf (0,250).
-
-**Koşul:** En düşük recall karanlık ve iyileştirilmemiş görüntülerde. yolo26n için:
-- SARD karanlık-ham: 0,576; karanlık-iyileştirilmiş: 0,588
-- HERIDAL karanlık-ham: 0,476
-
-**Kaynak:** SARD'ın 892–1129 kare bloğu (0,643) ve 1264–1336 bloğu (0,346) zayıf. HERIDAL'da BRS grubu (0,400) zayıf.
-
-### Yanlış alarmlar (yolo26n)
-
-En sık yanlış alarm arka plan öğelerinden geliyor: SARD'da 64, HERIDAL'da 59 arka plan. İki kaynakta da kayık ya da kutu benzeri nesneler 35–37 adet.
-
-### Genelleme
-
-Eğitim ve doğrulama arasında belirgin fark var. Temiz karolarda eğitim mAP50 yaklaşık 0,97, doğrulama 0,77–0,78. **Ana sorun genellemedir.**
-
-### Girdi boyutu (eğitim yapmadan)
-
-640 px girdi, 800 ve 960 px'e göre genel olarak daha iyi ya da eşit. 800 px ikinci geçiş ek kazanç sağlamadı ve yanlış alarmı artırdığı için alınmadı.
-
----
-
-## Değerlendirme girdisi boyutu (672 bulgusu)
-
-Ultralytics `val` ile bizim ortak değerlendiricimizin (640×640 düz girdi) sayıları neden farklı çıkıyor? Yerel RTX 5060'ta, E0 ağırlığı ve 550 doğrulama karosuyla ölçüldü (kendi AP50 hesabımız: [`scripts/evaluation/ap50_predict_path.py`](evaluation/ap50_predict_path.py)):
-
-| Ölçüm (genel, 550 doğrulama karosu) | mAP50 |
+| Alt komut | Çıktı |
 |---|---|
-| `.pt` `val` varsayılan (`rect=True`) | 0,7421 |
-| `.pt` `val`, `rect=False` (batch 1 ve 16) | 0,7062 / 0,7061 |
-| `.pt` `predict` yolu, 640×640 düz girdi | 0,7062 |
-| ONNX `predict` yolu, 640×640 düz girdi | 0,7062 |
-| `.pt` `predict` yolu, tek kenarına 16 px gri dolgu ekli 672×672 girdi | **0,7421** |
+| `run` | `val_<model>.json`, `test_<model>.json`: kare başına skorlar ve eşleşme bayrakları |
+| `latency` | `latency_<model>.json`: tek 640×640 karede medyan ve p95 süre |
+| `report` | Doğrulama ve test tabloları, alt kümeler, bootstrap güven aralıkları |
+| `select` | Bileşik skor, eşli bootstrap, eşitlik bozucu sıra, seçilen model |
 
-**Neden:** Ultralytics `val` varsayılan olarak dikdörtgen girdi (`rect=True`) kullanır ve girdi boyutunu `ceil(640/32 + 0,5) × 32 = 672`'ye yuvarlar; 640×640 karo, etrafı gri (114) dolguyla 672×672 olarak modele verilir. Aynı model 640 düz girdide 0,706, 672 dolgulu girdide 0,742 veriyor.
+Sonuçlar ve yorum: [`results/README.md`](../results/README.md).
 
-Sonuçlar:
-- **Karo mAP50 değerleri hangi yolla ölçüldüğünü belirtmelidir.** Eğitim sırasında raporlanan değerler (`results/training/*/metrics.csv`, `val`) 672 girdilidir. Ortak değerlendirici (`compare_models.py`) 640 düz girdi kullanır; sistemin gerçekte yaptığı çıkarım budur. İki sayı kümesi birbirine karıştırılmamalıdır.
-- Bir model içinde ya da aynı yolla ölçülen modeller arasındaki karşılaştırmalar geçerlidir.
-- **Olası iyileştirme:** karoları 16 px gri dolguyla 672'ye taşımak eğitim gerektirmeden karo mAP50'sini artırıyor. Tam kare dilimli hatta aynı kazancın gelip gelmediği ve nedeni bilinmiyor (olası bir açıklama: eğitimde mozaik artırma gri dolgulu kenarlar üretiyor; test edilmedi).
+---
+
+## Yardımcı bilgiler
+
+| Ortam değişkeni | Kullanıldığı yer | Anlamı |
+|---|---|---|
+| `PROJECT_ROOT` | `tiling.py`, `tune_thresholds.py` | Veri klasörlerinin bulunduğu kök |
+| `HERIDAL_ROOT`, `HERIDAL_FULL_ROOT` | `tiling.py` | HERIDAL kopyaları |
+| `YOLOX_VERI`, `YOLOX_CIKTI` | `yolox_exp.py` | YOLOX veri ve çıktı klasörü |
+
+**Testler:** `python -m unittest discover -s tests` (19 test: bozulma, seçim kuralı, sis düzeyi, parça yerleşimi).
+
+**Arşiv:** Ana süreç dışı betikler [`archive/scripts/`](../archive/scripts/) altındadır (ablasyon, süre ölçümü, eski veri hazırlığı). Eski düzene göre yazıldıkları için çalışmaları garanti değildir. Kodda kalan LAB-CLAHE (karanlık iyileştirmesi) eski deneylerden kalmadır; proje yalnızca sisi ele alır.

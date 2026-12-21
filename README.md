@@ -1,139 +1,81 @@
-# Zorlu Görüş Koşullarında İHA Görüntülerinde Kazazede Tespiti
+# Sisli İHA Görüntülerinde Kazazede Tespiti
 
-*Adaptive Enhancement and Deep Learning-Based Casualty Detection in UAV Imagery Under Challenging Visibility Conditions*
+![Model](https://img.shields.io/badge/model-YOLO26n-2e8b57) ![Test recall](https://img.shields.io/badge/test%20recall-0.76-2f6db5) ![Test mAP50](https://img.shields.io/badge/test%20mAP50-0.70-2f6db5) ![Python](https://img.shields.io/badge/python-3.9%2B-1f3a5f)
 
 Samsun Üniversitesi · Yazılım Mühendisliği · YZM209 Sayısal Görüntü İşleme (2026–2027 Güz)
 
-> **Bu sayfa:** Projenin ne yaptığını, nasıl çalıştırılacağını ve ne kadar güvenilir olduğunu özetler. Ayrıntılar için aşağıdaki [dokümanlar](#dokümanlar) tablosuna bakın. Terimler için [`docs/SOZLUK.md`](docs/SOZLUK.md).
+> Sis ve pus altında çekilmiş İHA görüntülerinde küçük insanları (kazazede) bulan bir sistem. Dört model aynı veriyle eğitilip karşılaştırıldı; **YOLO26n** seçildi.
+
+- **Model:** YOLO26n, tek sınıf (`human`). Görüntü 640×640 parçalara bölünerek taranır.
+- **Standart çalışma:** Ham görüntü üzerinde tespit. Sis giderme isteğe bağlıdır ve varsayılan olarak kapalıdır.
+- **Kapsam:** Yalnızca görünür bant (RGB) ve sis. Termal görüntü ve hareket bulanıklığı kapsam dışıdır.
 
 ---
 
-## Kısaca
+## Çalışma mantığı
 
-Sis, pus ve düşük ışık altında çekilmiş İHA görüntülerinde küçük insanları (kazazede) bulan bir sistem.
-
-- **Model:** YOLO26n, tek sınıf (`human`). Görüntü 640×640 karolara bölünerek işlenir.
-- **Ana sistem:** E0 modeli, iyileştirme yapılmadan (ham) çalışır. Ağırlık repoda hazırdır (`weights/e0_best.pt`).
-- **Opsiyonel:** Koşula göre iyileştirme (sis için Fast DCP, düşük ışık için LAB-CLAHE). Ölçümlerde ana sistemi geçemediği için varsayılan değildir.
-- **Kapsam:** Yalnızca görünür bant (RGB). Termal görüntüleme ve hareket bulanıklığı kapsam dışındadır.
-
-![Koşullar](scripts/data/conditions.jpg)
+![Çalışma şeması](docs/img/sema.png)
 
 ---
 
-## Ana sonuç
+## Örnek çıktılar
 
-Nihai yapılandırma: **E0 (yolo26n) · 640×640 karolar · adım 512 · NMS IoU 0,3 · güven eşiği 0,25**
+Gerçek İHA görüntüleri, **sentetik sis** (hafif, orta, yoğun). Her sis düzeyinden doğal sırayla ilk insanlı test görüntüsü alındı (elle seçilmedi).
 
-| Doğrulama kümesi (tam kare, dilimleme) | Kare | mAP50 | Recall | Precision | Kare başına yanlış alarm |
+| Temiz | Hafif sis |
+|---|---|
+| ![Temiz](docs/img/ornekler/temiz.jpg) | ![Hafif](docs/img/ornekler/hafif.jpg) |
+| etikete göre 5 insan, model 6 tespit | etikete göre 2 insan, model 4 tespit |
+
+| Orta sis | Yoğun sis |
+|---|---|
+| ![Orta](docs/img/ornekler/orta.jpg) | ![Yoğun](docs/img/ornekler/yogun.jpg) |
+| etikete göre 18 insan, model 19 tespit | etikete göre 3 insan, model 6 tespit |
+
+> [!NOTE]
+> Modelin fazla kutu çizdiği görüntüler de var (örneğin yanlış alarm ve iç içe kutular). Sayılar aşağıdaki test sonuçlarıyla uyumlu: yüksek recall, orta precision.
+
+---
+
+## Sonuç
+
+Dört model, aynı veriyle ve aynı değerlendiriciyle ölçüldü.
+
+| Model | Doğrulama mAP50 | Doğrulama recall | Test mAP50 | Test recall | Bileşik skor |
 |---|---|---|---|---|---|
-| HERIDAL | 165 | 0,657 | 0,786 | 0,464 | 1,72 |
-| SARD | 300 | 0,675 | 0,753 | 0,504 | 2,13 |
-| **Toplam** | **465** | **0,671** | **0,762** | **0,493** | **1,98** |
+| **YOLO26n (seçilen)** | 0,753 | **0,759** | **0,698** | 0,760 | **0,730** |
+| YOLOv8n | **0,779** | 0,741 | 0,668 | 0,694 | 0,715 |
+| YOLOX-s-lite | 0,756 | **0,759** | 0,682 | 0,735 | 0,712 |
+| YOLOv11n | 0,755 | 0,747 | 0,628 | **0,776** | 0,705 |
 
-- Dilimleme olmadan recall 0,31; dilimlemeyle 0,76.
-- Karo düzeyi eğitim metriği (mAP50): 0,743. Tam kare sonucuyla **karşılaştırılamaz**.
-- Ayarlar doğrulama kümesinde seçildiği için sonuçlar hafif iyimserdir.
-
----
-
-## Deneysel bulgular
-
-| Ölçüm | Sonuç | Karar |
-|---|---|---|
-| İyileştirme ablasyonu (sentetik sis ve karanlık) | E0'da iyileştirme ham modeli geçmedi. E5'te adaptif sisli karelerde +0,03 | Ana sistem: ham E0 |
-| Temiz veriyle eğitim (E5) | Genel mAP50 0,579; E0'ın gerisinde | Araştırma modeli |
-| Üretilmiş test kümesi (20 görüntü, 10 sisli + 10 karanlık) | Füzyon sisli karelerde +0,034 (tek karşılaştırmada); karanlıkta ham ile eşit | Doğrulanmadı, deneysel |
-
-Ayrıntılar: [scripts/README.md](scripts/README.md#iyileştirme-modülleri) · [eski karşılaştırma](archive/docs/COMPARISON_E0_E5.md)
-
-> **Önemli:** Üretilmiş test kümesi yapay zekâ aracıyla üretilip elle etiketlendi. Gerçek sis ve gece verisi değildir; gerçek dünya performansı hakkında kanıt sağlamaz. Gerçek drone çekimleriyle doğrulama bir sonraki adımdır.
+- **Doğrulama:** 550 karo (eğitimle aynı dağılım). **Test:** 50 gerçek İHA görüntüsü, eğitimde hiç kullanılmadı, hafif / orta / yoğun sentetik sis.
+- **Fark istatistiksel olarak anlamlı değil.** YOLO26n, doğrulama ile test arasında en tutarlı model olduğu için seçildi. Ayrıntı, güven aralıkları ve seçim kuralı: [`results/README.md`](results/README.md).
 
 ---
 
 ## Hızlı başlangıç
 
-### 1. Kurulum
-
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt        # Python 3.9+, GPU için PyTorch'u CUDA sürümüyle kurun
+python run.py ornek.jpg                # tek görüntü  (klasör ve video da olur)
 ```
 
-- Python 3.9 veya üstü.
-- GPU için PyTorch'u CUDA sürümüyle kurun ([pytorch.org](https://pytorch.org)). CUDA yoksa çıkarım CPU'da çalışır ve yavaştır.
-- Ultralytics 8.4.212 ile test edildi.
+Ağırlık (`weights/yolo26n_final.pt`) repoda hazırdır. Çıktılar `out/<tarih_saat>/` altına yazılır: kutulu ve etiketli görüntü, `detections.csv`, `ozet.txt`.
 
-### 2. Çalıştırın
-
-E0 ağırlığı repoda hazırdır (`weights/e0_best.pt`). Ek bir işlem gerekmez.
-
-```bash
-python run.py ornek.jpg       # tek görüntü
-python run.py kareler/        # görüntü klasörü
-python run.py ucus.mp4        # video
-```
-
-### 3. Çıktıları inceleyin
-
-Her çalıştırma `out/<tarih_saat>/` klasörüne yazar:
-
-| Dosya | İçerik |
-|---|---|
-| `<kare>.jpg` | Tespit kutuları çizilmiş görüntü |
-| `detections.csv` | Kare adı, kutu koordinatları (x1, y1, x2, y2) ve güven skoru |
-| `ozet.txt` | Kare başına koşul, uygulanan iyileştirme, tespit sayısı ve süre; toplam özet |
-
-Ekrandaki özet satırı örneği:
-
-```
-test9_sisli_jpeg.rf.d9f97f7dcf8f89d18a0a3fdcc1f8de88.jpg sınıf=net      yöntem={'yok': 8}    tespit=  4   27.5 ms
-```
-
-- `sınıf`: `net`, `sis` veya `karanlik`
-- `yöntem`: her karoya uygulanan iyileştirme (`yok` = ham)
-
-### Seçenekler
-
-| Seçenek | Varsayılan | Açıklama |
+| Seçenek | Varsayılan | Anlamı |
 |---|---|---|
-| `--weights <yol>` | `weights/e0_best.pt` | Farklı bir YOLO ağırlığı |
-| `--out <klasör>` | `out/` | Çıktı klasörü |
-| `--enhance` | `none` | `none`: ham (ana sistem). `adaptive`: koşula göre iyileştirme (opsiyonel). `dcp`, `clahe`: deneyler |
-| `--conf <değer>` | `0.25` | Güven eşiği. Düşürmek kaçan insanları azaltır, yanlış alarmı artırır |
+| `--weights <yol>` | `weights/yolo26n_final.pt` | Başka bir ağırlık |
+| `--enhance` | `none` | `none`: ham görüntü. `adaptive`: sisliyse sis giderme (isteğe bağlı) |
+| `--conf <değer>` | `0.25` | Güven eşiği. Düşürmek kaçan insanı azaltır, yanlış alarmı artırır |
 | `--device <cihaz>` | otomatik | `0` (GPU) ya da `cpu` |
 
-Tümü için: `python run.py --help`
+**Ham ve iyileştirilmiş çıkarımı yan yana görmek için:**
 
-### Sorun giderme
-
-| Hata | Çözüm |
-|---|---|
-| `Ağırlık dosyası bulunamadı` | `weights/e0_best.pt` dosyasının yerinde olduğunu kontrol edin, ya da `--weights` ile yol verin |
-| `Eksik paket(ler)` | `pip install -r requirements.txt` |
-| `Kaynak bulunamadı` | Yolu kontrol edin; boşluk içeren yolları tırnak içine alın |
-| Video açılmıyor | Videoyu MP4 (H.264) olarak dönüştürüp yeniden deneyin |
-| Çok yavaş | GPU kullanılmıyor olabilir. İlk kareler ısınma nedeniyle yavaştır |
-
-### Sonuçları yorumlarken
-
-- Tespit sayısı doğruluk değildir. Kritik kararlar için insan kontrolü gerekir.
-- Model dikey (kuşbakışı) görüntülere ve bu veri setinin koşullarına göre eğitildi. Farklı yükseklik, kamera ya da bölgede performans düşebilir.
-
----
-
-## Nasıl çalışır
-
-```
-Kare → Analiz (160×120, ~1 ms) → Koşul kararı → İyileştirme (her karoya ayrı) → YOLO26n → NMS → Tespitler
+```bash
+python scripts/evaluation/side_by_side.py --source <görüntü klasörü> --labels <etiket klasörü>
 ```
 
-1. **Analiz:** Kare küçültülür, dört ölçüt çıkarılır.
-2. **Karar:** Sis, karanlık ya da net. Videoda 5 ardışık kare beklenir.
-3. **İyileştirme:** Yalnızca `adaptive` modunda seçilir; ana modda uygulanmaz.
-4. **Dilimleme:** 640×640 karolar, adım 512 (%20 bindirme).
-5. **Birleştirme:** Karo kutuları kare koordinatına taşınır, NMS (IoU 0,3) uygulanır.
-
-Ayrıntı: [scripts/README.md](scripts/README.md#uçtan-uca-hat)
+**Testler:** `python -m unittest discover -s tests`
 
 ---
 
@@ -141,78 +83,36 @@ Ayrıntı: [scripts/README.md](scripts/README.md#uçtan-uca-hat)
 
 ```
 run.py              Tek komutla çalıştırma
-weights/            Ana model ağırlığı (e0_best.pt)
-scripts/            Ana süreç betikleri (ayrıntı: scripts/README.md)
-results/            Model karşılaştırma ham çıktıları, eğitim çıktıları
-docs/               Dokümanlar
+weights/            Nihai model ağırlığı
+scripts/            Tüm betikler (hat, eğitim, değerlendirme, görüntü işleme, veri)
+results/            Model karşılaştırması: tablolar, ham çıktılar, eğitim kayıtları
+docs/               Özgünlük, sözlük, şema
 tests/              Birim testleri
-archive/            Ana süreç dışı deneyler ve yardımcı betikler
+archive/            Önceki deneyler (eski veri seti)
 ```
-
----
-
-## Geliştirici kullanımı
-
-```bash
-# Eğitim
-python scripts/training/train_experiment.py --data <dataset> --work <work_dir> --out results/training/<model> --model yolo26n --title "..." --change "..."
-
-# Dilimleme ile tam kare mAP
-PROJECT_ROOT=<proje> python scripts/evaluation/tiling.py map --model <model.pt> --out map_results.csv --holdout
-
-# Birim testleri
-python -m unittest discover -s tests -v
-```
-
-Betikler yol bilgisini ortam değişkenlerinden okur: `PROJECT_ROOT`, `HERIDAL_ROOT`, `HERIDAL_FULL_ROOT`. Ayrıntı: [scripts/README.md](scripts/README.md)
-
----
-
-## Veri
-
-Veri setleri ve karolar repoda **yoktur**. Kaynaklar, bölmeler ve lisans durumları: [DATASET.md](scripts/data/README.md)
-
-HERIDAL ve SARD kendi lisanslarına tabidir. WiSARD ve Cyprus verileri eğitimde kullanılmadan önce lisans teyidi gerektirir.
-
----
-
-## Hedef durumu
-
-| Hedef | Durum |
-|---|---|
-| H1 · Veri seti ve sentetik bozulma | Tamamlandı |
-| H2 · İyileştirme modülleri ve bozulma analizi | Tamamlandı. Tür doğruluğu %93,4; eşikler gerçek veride doğrulanmadı |
-| H3 · Model eğitimi ve ablasyon | yolo26n seçildi (Colab). E0–E5 ve iyileştirme ablasyonu tamamlandı |
-| H4 · Uçtan uca hat | Tamamlandı. Hat çalışıyor (`run.py`); karo mAP50 değerleri ölçüm yoluna bağlıdır, ayrıntı: [SCRIPTS.md](scripts/README.md#değerlendirme-girdisi-boyutu-672-bulgusu) |
-| H5 · Kendi test seti | Kısmen. Üretilmiş 20 görüntülük pilot tamamlandı; gerçek drone verisi bekleniyor |
-| H6 · Raporlama ve açık kaynak | Sürüyor |
-
----
-
-## Sınırlamalar
-
-- Veri küçük: tek sınıf, sahne çeşitliliği az, yüksekten çekilmiş insan az.
-- Gerçek sis ve gece İHA verisi yok. Üretilmiş pilot küme gerçek dünya performansını göstermez.
-- İyileştirmenin tespite katkısı ablasyonda kanıtlanamadı; ana sistem ham modeldir.
-- Bozulma eşikleri sentetik sis ve karanlıkla ayarlandı. Net karelerde hatalar bölgeye bağlı (HERIDAL BRS: gölgeli güneşli sahneler karanlık sanılıyor). Karma bozulma (sis + karanlık) kapsam dışıdır.
-- Karo düzeyi mAP50 değerleri Ultralytics `val`'ın 672×672 dolgulu girdisiyle ölçülür; sistemin kullandığı 640×640 düz girdide sayılar farklıdır ([SCRIPTS.md](scripts/README.md#değerlendirme-girdisi-boyutu-672-bulgusu)).
-- Karo düzeyi ve tam kare ölçümleri birbiriyle karşılaştırılamaz.
-
----
-
-## Lisans
-
-Henüz belirlenmedi. Veri setlerinin lisansları ayrıdır.
 
 ---
 
 ## Dokümanlar
 
-| Doküman | Ne anlatır |
+| Doküman | İçerik |
 |---|---|
-| [SOZLUK.md](docs/SOZLUK.md) | Kullanılan terimler (mAP50, recall, karo, NMS, ablasyon…) |
-| [SCRIPTS.md](scripts/README.md) | Tüm betikler; uçtan uca hat, iyileştirme, bozulma analizi, hata analizi, 672 girdi bulgusu |
-| [RESULTS.md](results/README.md) | Dört modelin karşılaştırması ve nihai model seçimi (hazırlanıyor) |
-| [DATASET.md](scripts/data/README.md) | Veri setleri, bölmeler, temiz veri seti |
-| [results/README.md](results/README.md) | Ham sonuç klasörleri |
-| [scripts/README.md](scripts/README.md) | Betikler ve ortam değişkenleri |
+| [results/README.md](results/README.md) | Dört modelin doğrulama ve test sonuçları, nihai model seçimi |
+| [scripts/README.md](scripts/README.md) | Betikler ve çalışma hattı |
+| [scripts/data/README.md](scripts/data/README.md) | Eğitim veri seti ve test kümesi |
+| [docs/ORIGINALITY.md](docs/ORIGINALITY.md) | Projeye özgü katkılar |
+| [docs/SOZLUK.md](docs/SOZLUK.md) | Terimler (mAP50, recall, NMS…) |
+| [weights/README.md](weights/README.md) | Nihai model |
+
+---
+
+## Sınırlılıklar
+
+- Sis **sentetiktir** (Koschmieder modeli); gerçek sisteki başarımı ölçmez. Test kümesi 50 görüntüden oluşur, güven aralıkları geniştir.
+- Dört model istatistiksel olarak ayırt edilemiyor; seçim bir eşitlik bozucu kuralla yapıldı (kural sonuçlar görüldükten sonra belirlendi).
+- Veri küçük ve tek sınıf; model dikey (kuşbakışı) görüntülere göre eğitildi. Farklı yükseklik, kamera ya da bölgede performans düşebilir.
+- Tespit sayısı doğruluk değildir; kritik kararlar için insan kontrolü gerekir.
+
+## Veri ve lisans
+
+Veri setleri repoda yoktur. HERIDAL (CC BY 3.0) ve SARD kendi lisanslarına, WiSARD MIT lisansına tabidir. Kaynaklar ve atıflar: [`scripts/data/README.md`](scripts/data/README.md). Proje lisansı henüz belirlenmedi.

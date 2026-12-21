@@ -51,3 +51,12 @@ E5_temiz/      Yalnızca temiz veriyle eğitim: metrics.csv, egitim/, README.md
 E0_mosaic/ E1a_flipud/ E2a_cls/ E4_light/   Ayar ve ek veri denemeleri
 ablation*/ tiling/ colab_reference/        İyileştirme ablasyonları, dilimleme karşılaştırmaları, Colab günlükleri
 ```
+
+---
+
+## E5 veri seti (temiz veri)
+
+E5 için yalnızca temiz karolardan oluşan ayrı bir küme hazırlandı: `temiz_dataset` (repo dışında, masaüstünde `sgi_datasets/` altında). Karma veri setindeki temiz karolar (SARD ve HERIDAL) ile WiSARD'dan eklenen temiz karolardan oluşur.
+
+| Bölme | Toplam | SARD + HERIDAL (temiz) | WiSARD | İnsanlı | İnsansız |
+|
