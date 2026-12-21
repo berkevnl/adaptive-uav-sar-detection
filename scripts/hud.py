@@ -2,7 +2,7 @@
 
 HUD sol üstte, tek satırlık küçük bir etikettir:
     ● Sisli · Orta  │  İnsan: 3  │  İyileştirme: yok
-  görüntü türü (temiz / sisli: hafif, orta, yoğun / karanlık) · bulunan insan sayısı · iyileştirme var/yok
+  görüntü türü (temiz / sisli: hafif, orta, yoğun) · bulunan insan sayısı · iyileştirme var/yok
 
 Görüntü türü ve sis düzeyi, ORİJİNAL karenin hızlı analizinden (imgproc.analyze) çıkarılır; sağ panelde
 iyileştirilmiş kare gösterilse bile tür orijinale aittir.
@@ -15,12 +15,12 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from imgproc.analyze import analyze, fog_level
-from imgproc.select_enhancement import DARK, HAZE, classify_frame
+from imgproc.select_enhancement import HAZE, classify_frame
 
 BOX_COLOR = (0, 255, 255)      # BGR: sarı, tespit kutusu
 GT_COLOR = (0, 200, 0)         # BGR: yeşil, gerçek etiket
 DOT = {"temiz": (80, 200, 120), "hafif": (255, 220, 80), "orta": (255, 150, 40),
-       "yoğun": (235, 60, 60), "karanlık": (110, 150, 255)}   # RGB: tür noktası
+       "yoğun": (235, 60, 60)}   # RGB: tür noktası
 
 _FONT_FILES = ("segoeuib.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf",
                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
@@ -38,14 +38,11 @@ def _font(size):
 
 
 def condition(frame):
-    """Orijinal karenin türü: ('Temiz', 'temiz') | ('Sisli · Orta', 'orta') | ('Karanlık', 'karanlık')."""
+    """Orijinal karenin türü: ('Temiz', 'temiz') | ('Sisli · Orta', 'orta'). Proje yalnızca sisi ele alır."""
     feats = analyze(frame)
-    cls = classify_frame(feats)
-    if cls == HAZE:
+    if classify_frame(feats) == HAZE:
         lvl = fog_level(feats["dark"])
         return "Sisli · " + lvl.capitalize(), lvl
-    if cls == DARK:
-        return "Karanlık", "karanlık"
     return "Temiz", "temiz"
 
 

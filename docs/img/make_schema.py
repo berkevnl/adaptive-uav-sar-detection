@@ -71,7 +71,7 @@ def main():
         y0 = int(min(max(cy - ch_ / 2, 0), max(H - ch_, 0)))
         frame = frame[y0:y0 + ch_, x0:x0 + cw_]
         boxes, scores, info = pipe.process(frame)
-    cond_text, _ = condition(frame)
+    cond_text, cond_key = condition(frame)
 
     # ---- adım görüntüleri
     s1 = small(frame)
@@ -81,98 +81,84 @@ def main():
     s4 = small(s4)
     s5 = small(annotate(frame, boxes, info, hud_scale=2.3))
 
-    from matplotlib.patches import Polygon
-    fig, ax = plt.subplots(figsize=(20, 13.6), dpi=110)
-    ax.set_xlim(0, 20); ax.set_ylim(0, 13.6); ax.axis("off")
-    ax.text(10, 13.15, "Çalışma mantığı: İHA görüntüsünden kazazede tespiti", ha="center",
-            fontsize=26, fontweight="bold", color=NAVY)
+    from hud import draw_hud
+    fig, ax = plt.subplots(figsize=(20, 13), dpi=110)
+    ax.set_xlim(0, 20); ax.set_ylim(0, 13); ax.axis("off")
+    ax.text(10, 12.55, "Çalışma mantığı", ha="center", fontsize=28, fontweight="bold", color=NAVY)
+    ax.text(10, 12.0, "sisli İHA görüntülerinde kazazede tespiti", ha="center", fontsize=16, color=GRAY)
 
-    CW, CH = 6.0, 5.7
-    row_y = (7.0, 0.7)                       # üst ve alt satırın kart tabanı
+    CW, CH = 6.0, 5.35
+    row_y = (6.1, 0.35)
     col_x = (0.3, 7.0, 13.7)
+    LIGHT = "#d7dde6"
 
-    def card(x, y, n, title, color):
+    def card(x, y, n, title, color=NAVY):
         ax.add_patch(FancyBboxPatch((x, y), CW, CH, boxstyle="round,pad=0.02,rounding_size=0.2",
-                                    fc="white", ec=color, lw=3))
-        ax.add_patch(plt.Circle((x + 0.55, y + CH - 0.55), 0.36, color=color))
-        ax.text(x + 0.55, y + CH - 0.57, n, ha="center", va="center", color="white", fontsize=20, fontweight="bold")
-        ax.text(x + 1.1, y + CH - 0.55, title, ha="left", va="center", fontsize=19, fontweight="bold", color=color)
-
-    def caption(x, y, text):
-        ax.text(x + CW / 2, y + 0.55, text, ha="center", va="center", fontsize=14.5, color=GRAY, linespacing=1.4)
+                                    fc="white", ec=LIGHT, lw=2.2))
+        ax.add_patch(plt.Circle((x + 0.55, y + CH - 0.5), 0.33, color=color))
+        ax.text(x + 0.55, y + CH - 0.52, n, ha="center", va="center", color="white", fontsize=18, fontweight="bold")
+        ax.text(x + 1.05, y + CH - 0.5, title, ha="left", va="center", fontsize=19, fontweight="bold", color=color)
 
     def thumb(img, x, y):
-        """Küçük resim: kartın başlık ile açıklama arasındaki boşluğa sığar, ortalanır."""
         asp = img.shape[0] / img.shape[1]
-        w = min(CW - 0.6, 3.55 / asp)
+        w = min(CW - 0.5, 3.9 / asp)
         h = w * asp
-        x0 = x + (CW - w) / 2
-        y0_ = y + 1.1 + (3.55 - h) / 2
+        x0, y0_ = x + (CW - w) / 2, y + 0.3 + (3.95 - h) / 2
         ax.imshow(rgb(img), extent=(x0, x0 + w, y0_, y0_ + h), aspect="auto", zorder=3)
-        ax.add_patch(Rectangle((x0, y0_), w, h, fill=False, ec="#9ca3af", lw=1.2, zorder=4))
+        ax.add_patch(Rectangle((x0, y0_), w, h, fill=False, ec="#b6bdc9", lw=1.2, zorder=4))
 
-    def arrow(p1, p2, color=NAVY):
-        ax.add_patch(FancyArrowPatch(p1, p2, arrowstyle="-|>", mutation_scale=34, lw=4, color=color))
+    def arrow(p1, p2):
+        ax.add_patch(FancyArrowPatch(p1, p2, arrowstyle="-|>", mutation_scale=30, lw=3.2, color="#9aa5b8"))
 
-    # --- adım 1, 2, 3 (üst satır), 4, 5 (alt satır)
-    pos = [(col_x[0], row_y[0]), (col_x[1], row_y[0]), (col_x[2], row_y[0]), (col_x[0], row_y[1]), (col_x[1], row_y[1])]
-    card(*pos[0], "1", "İHA görüntüsü", NAVY);          thumb(s1, *pos[0]); caption(*pos[0], "fotoğraf ya da video karesi")
-    card(*pos[1], "2", "Durum ölçülür", BLUE)
-    card(*pos[2], "3", "Parçalara bölünür", BLUE);      thumb(s3, *pos[2]); caption(*pos[2], "küçük insanlar kaybolmasın diye\ngörüntü küçük parçalara ayrılır")
-    card(*pos[3], "4", "Model insan arar", GREEN);      thumb(s4, *pos[3]); caption(*pos[3], "her parçada ayrı ayrı aranır")
-    card(*pos[4], "5", "Sonuç", ORANGE);                thumb(s5, *pos[4]); caption(*pos[4], "parçalar birleşir, aynı kişi iki kez sayılmaz;\nkutular ve bilgi etiketi çizilir")
+    pos = [(col_x[0], row_y[0]), (col_x[1], row_y[0]), (col_x[2], row_y[0]), (col_x[0], row_y[1]), (col_x[1], row_y[1]), (col_x[2], row_y[1])]
+    card(*pos[0], "1", "Görüntü");          thumb(s1, *pos[0])
+    card(*pos[1], "2", "Sis ölçümü")
+    card(*pos[2], "3", "Parçalara bölme");  thumb(s3, *pos[2])
+    card(*pos[3], "4", "İnsan tespiti", GREEN); thumb(s4, *pos[3])
+    card(*pos[4], "5", "Sonuç", ORANGE);    thumb(s5, *pos[4])
 
-    # --- adım 2 içeriği: durum çipleri, sis düzeyi, isteğe bağlı sis giderme
+    # --- adım 2: temiz / sisli + sis düzeyi (yalnızca görsel öğeler)
     x, y = pos[1]
-    chips = [("Temiz", "#3aa86a"), ("Sisli", "#e0a020"), ("Karanlık", "#5a78e0")]
-    active = 0 if cond_text.startswith("Temiz") else (1 if cond_text.startswith("Sisli") else 2)
-    for i, (txt, col) in enumerate(chips):
-        on = i == active
-        cxx = x + 0.35 + i * 1.8
-        ax.add_patch(FancyBboxPatch((cxx, y + 3.35), 1.65, 0.75, boxstyle="round,pad=0.01,rounding_size=0.15",
-                                    fc=col if on else "#f3f4f6", ec=col, lw=2.5))
-        ax.text(cxx + 0.825, y + 3.725, txt, ha="center", va="center", fontsize=15, fontweight="bold",
-                color="white" if on else GRAY)
-    ax.text(x + CW / 2, y + 2.8, "→ " + cond_text, ha="center", va="center", fontsize=22, fontweight="bold", color=NAVY)
-    if cond_text.startswith("Sisli"):
-        lvl = cond_text.split("· ")[1].lower()
-        ax.text(x + 0.35, y + 2.25, "sis yoğunluğu:", ha="left", va="center", fontsize=13, color=GRAY)
-        for i, name in enumerate(("Hafif", "Orta", "Yoğun")):
-            on = name.lower() == lvl.replace("yoğun", "yoğun")
-            ax.add_patch(Rectangle((x + 2.35 + i * 1.15, y + 2.08), 1.1, 0.36, fc="#e0a020" if on else "#f3f4f6", ec="#e0a020", lw=1.5))
-            ax.text(x + 2.35 + i * 1.15 + 0.55, y + 2.26, name, ha="center", va="center", fontsize=11.5,
-                    color="white" if on else GRAY, fontweight="bold")
-    ax.add_patch(FancyBboxPatch((x + 0.35, y + 0.95), CW - 0.7, 0.95, boxstyle="round,pad=0.01,rounding_size=0.15",
-                                fc="white", ec=ORANGE, lw=2.5, ls="--"))
-    ax.text(x + CW / 2, y + 1.62, "İsteğe bağlı: sis giderme", ha="center", va="center", fontsize=14.5, fontweight="bold", color=ORANGE)
-    ax.text(x + CW / 2, y + 1.2, "varsayılan: KAPALI (ham görüntü kullanılır)", ha="center", va="center", fontsize=12.5, color=ORANGE)
-    caption(x, y, "net mi, sisli mi, karanlık mı?\n(yaklaşık 1 milisaniye)")
+    foggy = cond_text.startswith("Sisli")
+    for i, (txt, on) in enumerate((("Temiz", not foggy), ("Sisli", foggy))):
+        cxx = x + 0.5 + i * 2.75
+        ax.add_patch(FancyBboxPatch((cxx, y + 3.2), 2.5, 0.95, boxstyle="round,pad=0.01,rounding_size=0.2",
+                                    fc="#e0a020" if (on and foggy) else ("#3aa86a" if on else "#f3f4f6"), ec="#d7dde6", lw=2))
+        ax.text(cxx + 1.25, y + 3.675, txt, ha="center", va="center", fontsize=19, fontweight="bold",
+                color="white" if on else "#9aa5b8")
+    lvl = cond_text.split("· ")[1].lower() if foggy else None
+    bar_x, bar_w = x + 0.5, (CW - 1.0) / 3
+    cols = {"hafif": "#f2d36b", "orta": "#f0a030", "yoğun": "#e05a4a"}
+    for i, name in enumerate(("Hafif", "Orta", "Yoğun")):
+        on = foggy and name.lower() == lvl
+        ax.add_patch(Rectangle((bar_x + i * bar_w, y + 2.05), bar_w - 0.06, 0.55,
+                               fc=cols[name.lower()] if on else "#eef0f4", ec="none"))
+        ax.text(bar_x + i * bar_w + (bar_w - 0.06) / 2, y + 2.325, name, ha="center", va="center", fontsize=14,
+                fontweight="bold", color="white" if on else "#b0b8c6")
+    ax.text(x + CW / 2, y + 1.2, cond_text if foggy else "Temiz", ha="center", va="center", fontsize=25, fontweight="bold", color=NAVY)
+    ax.text(x + CW / 2, y + 0.55, "iyileştirme: kapalı", ha="center", va="center", fontsize=13, color="#9aa5b8")
+
+    # --- adım 6: çıktı etiketi (gerçek HUD, büyütülmüş)
+    x, y = pos[5]
+    ax.add_patch(FancyBboxPatch((x, y), CW, CH, boxstyle="round,pad=0.02,rounding_size=0.2", fc="white", ec=LIGHT, lw=2.2))
+    ax.text(x + 0.45, y + CH - 0.5, "Çıktı etiketi", ha="left", va="center", fontsize=19, fontweight="bold", color=NAVY)
+    hud_img = np.full((110, 760, 3), 70, np.uint8)
+    draw_hud(hud_img, cond_text, cond_key, len(boxes), False, scale=5.2)
+    ax.imshow(rgb(hud_img), extent=(x + 0.3, x + CW - 0.3, y + 3.0, y + 3.0 + (CW - 0.6) * 110 / 760), aspect="auto", zorder=3)
+    ax.add_patch(Rectangle((x + 0.3, y + 3.0), CW - 0.6, (CW - 0.6) * 110 / 760, fill=False, ec="#b6bdc9", lw=1.2, zorder=4))
+    ax.add_patch(Rectangle((x + 0.8, y + 1.5), 0.5, 0.5, fill=False, ec="#f6d400", lw=3))
+    ax.text(x + 1.55, y + 1.75, "tespit edilen insan", ha="left", va="center", fontsize=14, color=GRAY)
 
     # --- oklar
     arrow((pos[0][0] + CW + 0.05, row_y[0] + CH / 2), (pos[1][0] - 0.05, row_y[0] + CH / 2))
     arrow((pos[1][0] + CW + 0.05, row_y[0] + CH / 2), (pos[2][0] - 0.05, row_y[0] + CH / 2))
     arrow((pos[3][0] + CW + 0.05, row_y[1] + CH / 2), (pos[4][0] - 0.05, row_y[1] + CH / 2))
-    # 3 -> 4: üst satırın sonundan alt satırın başına dirsekli ok
-    xs3, ys = pos[2][0] + CW / 2, row_y[0] - 0.05
-    ax.plot([xs3, xs3], [ys, 6.75], color=NAVY, lw=4, solid_capstyle="round")
-    ax.plot([xs3, pos[3][0] + CW / 2], [6.75, 6.75], color=NAVY, lw=4, solid_capstyle="round")
-    arrow((pos[3][0] + CW / 2, 6.75), (pos[3][0] + CW / 2, row_y[1] + CH + 0.05))
-
-    # --- sağ alt: not kartı
-    nx, ny = col_x[2], row_y[1]
-    ax.add_patch(FancyBboxPatch((nx, ny), CW, CH, boxstyle="round,pad=0.02,rounding_size=0.2", fc="#f9fafb", ec="#9ca3af", lw=2.5))
-    ax.text(nx + 0.4, ny + CH - 0.55, "Çıktıyı nasıl okurum?", ha="left", va="center", fontsize=19, fontweight="bold", color=NAVY)
-    notes = [
-        ("Sarı kutu", "model bir insan buldu"),
-        ("Sol üst etiket", "görüntü türü (temiz / sisli: hafif, orta, yoğun),\nbulunan insan sayısı, iyileştirme var mı"),
-        ("Parçalar", "%20 üst üste biner; iki parçanın sınırındaki\nkişi kaçmaz"),
-        ("Model", (a.model or "nihai model") + ": aynı veriyle eğitilen 4 adaydan seçildi"),
-    ]
-    yy = ny + CH - 1.45
-    for head, body in notes:
-        ax.text(nx + 0.4, yy, head, ha="left", va="top", fontsize=14.5, fontweight="bold", color=BLUE)
-        ax.text(nx + 0.4, yy - 0.42, body, ha="left", va="top", fontsize=12.5, color=GRAY, linespacing=1.35)
-        yy -= 1.2 if "\n" in body else 0.95
+    xs3, ys = pos[2][0] + CW / 2, row_y[0] - 0.03
+    mid = row_y[1] + CH + (row_y[0] - row_y[1] - CH) / 2
+    ax.plot([xs3, xs3], [ys, mid], color="#9aa5b8", lw=3.2, solid_capstyle="round")
+    ax.plot([xs3, pos[3][0] + CW / 2], [mid, mid], color="#9aa5b8", lw=3.2, solid_capstyle="round")
+    arrow((pos[3][0] + CW / 2, mid), (pos[3][0] + CW / 2, row_y[1] + CH + 0.03))
+    ax.text(10, 0.05, a.model, ha="center", fontsize=12, color="#b0b8c6")
     fig.savefig(a.out, bbox_inches="tight", facecolor="white")
     print("Yazıldı:", a.out, "| tür:", cond_text, "| tespit:", len(boxes))
 
