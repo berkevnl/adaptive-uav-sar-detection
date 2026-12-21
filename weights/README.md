@@ -4,7 +4,7 @@
 
 | Dosya | Model | Ne için |
 |---|---|---|
-| `yolo26n_final.pt` | YOLO26n, `yeni_dataset` ile eğitildi (en iyi epoch: 56) | Standart çalışma. `run.py` bunu varsayılan olarak kullanır |
+| `yolo26n_final.pt` | YOLO26n, `yeni_dataset` ile eğitildi en iyi epoch 56 | Standart çalışma. `run.py` bunu varsayılan olarak kullanır |
 
 Seçim gerekçesi ve dört modelin karşılaştırması: [`results/README.md`](../results/README.md). Eğitim ayarları: [`results/training/yolo26n/egitim/args.yaml`](../results/training/yolo26n/egitim/args.yaml).
 

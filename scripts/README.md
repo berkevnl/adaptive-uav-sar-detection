@@ -4,12 +4,12 @@
 
 ```
 scripts/
-  data/          Veri seti üretimi (ve veri seti belgesi)
+  data/          Veri seti üretimi
   imgproc/       Görüntü işleme: sentetik sis, sis ölçümü, sis giderme
-  training/      Model eğitimi (Ultralytics ve YOLOX)
+  training/      Model eğitimi, Ultralytics ve YOLOX
   evaluation/    Model karşılaştırma, doğrulama, dilimleme çıkarımı, eşik araması
-  pipeline.py    Uçtan uca hat: ölçüm, (isteğe bağlı) iyileştirme, tespit
-  hud.py         Çıktı görüntüsüne etiket (HUD) ve kutu çizimi
+  pipeline.py    Uçtan uca hat: ölçüm, isteğe bağlı iyileştirme, tespit
+  hud.py         Çıktı görüntüsüne etiket ve kutu çizimi
 ```
 
 > [!NOTE]
@@ -29,8 +29,8 @@ scripts/
 
 | Betik | Görev |
 |---|---|
-| `degrade.py` | Sentetik sis üretimi (Koschmieder: `I = J·t + A·(1−t)`) |
-| `analyze.py` | Kareyi 160×120'ye küçültüp sis ölçütlerini çıkarır (~1 ms). Karar vermez, yalnızca ölçer |
+| `degrade.py` | Sentetik sis üretimi: `I = J·t + A·(1−t)` |
+| `analyze.py` | Kareyi 160×120'ye küçültüp sis ölçütlerini çıkarır, yaklaşık 1 ms. Karar vermez, yalnızca ölçer |
 | `select_enhancement.py` | Sisli mi, net mi? İki eşikli kural, histerezis ve kenar denetimi |
 | `enhance.py` | Fast DCP ile sis giderme |
 
@@ -38,8 +38,8 @@ scripts/
 
 | Betik | Görev |
 |---|---|
-| `train_experiment.py` | Bir Ultralytics modelini eğitir, doğrulama alt kümelerinde ölçer, model klasörünü (CSV + README) üretir |
-| `yolox_exp.py` | YOLOX-s-lite deney tanımı (aynı veri ve bölme). Veri ve çıktı yolu `YOLOX_VERI`, `YOLOX_CIKTI` ortam değişkenleriyle verilir |
+| `train_experiment.py` | Bir Ultralytics modelini eğitir, doğrulama alt kümelerinde ölçer, model klasörünü üretir |
+| `yolox_exp.py` | YOLOX-s-lite deney tanımı, aynı veri ve bölme. Veri ve çıktı yolu `YOLOX_VERI`, `YOLOX_CIKTI` ortam değişkenleriyle verilir |
 
 ### `evaluation/`
 
@@ -49,8 +49,8 @@ scripts/
 | `side_by_side.py` | Ham ve iyileştirilmiş girdi üzerindeki çıkarımı tek görüntüde yan yana çizer |
 | `evaluate.py` | Eğitilmiş modelleri doğrulama alt kümelerinde ölçer |
 | `analyze_errors.py` | Kaçan insanlar, yanlış alarmlar, girdi boyutu analizi |
-| `tiling.py` | Dilimleme çıkarımı ve eşik taramaları (`compare`, `sweep`, `variants`, `map`) |
-| `tune_thresholds.py` | Sis eşiğini doğrulama setinde ızgara aramayla seçer (`thresholds.json`) |
+| `tiling.py` | Dilimleme çıkarımı ve eşik taramaları |
+| `tune_thresholds.py` | Sis eşiğini doğrulama setinde ızgara aramayla seçer |
 | `ap50_predict_path.py` | Karo AP50'yi `predict` yolundan hesaplar; girdi boyutu `--pad` ile ayarlanır |
 
 ---
@@ -58,16 +58,16 @@ scripts/
 ## Çalışma hattı
 
 ```
-Görüntü → Sis ölçümü → (isteğe bağlı) sis giderme → Parçalara bölme → Tespit → Birleştirme → Çıktı
+Görüntü → Sis ölçümü → isteğe bağlı sis giderme → Parçalara bölme → Tespit → Birleştirme → Çıktı
 ```
 
 | Adım | Ne olur |
 |---|---|
-| **Sis ölçümü** | Kare için bir kez, 160×120 çözünürlükte. Karanlık kanal ölçütü (`dark`) eşiği geçerse "sisli" |
+| **Sis ölçümü** | Kare için bir kez, 160×120 çözünürlükte. `dark` ölçütü eşiği geçerse "sisli" |
 | **Sis giderme** | Yalnızca `--enhance adaptive` ya da `dcp` ile. Her 640×640 parçaya ayrı uygulanır. **Varsayılan: kapalı** |
-| **Parçalara bölme** | 640×640, adım 512 (%20 bindirme). Küçük insanlar kaybolmaz, sınırdaki kişi kaçmaz |
+| **Parçalara bölme** | 640×640, adım 512, %20 bindirme. Küçük insanlar kaybolmaz, sınırdaki kişi kaçmaz |
 | **Tespit** | Parçalar 16'lık gruplarla modele verilir, kutular kare koordinatına taşınır |
-| **Birleştirme** | Parçalar arası NMS (IoU 0,3), güven eşiği 0,25 |
+| **Birleştirme** | Parçalar arası NMS, IoU 0,3. Güven eşiği 0,25 |
 
 ```bash
 python run.py <kaynak>                         # önerilen: görüntü, klasör ya da video
@@ -80,16 +80,16 @@ pipe = Pipeline("weights/yolo26n_final.pt", mode="tiled")     # enhance="none" v
 boxes, scores, info = pipe.process(frame)                     # frame: BGR uint8
 ```
 
-`info`: sınıf kararı, uygulanan yöntem (yöntem → parça sayısı), aşama süreleri (`analysis_ms`, `enhance_ms`, `detect_ms`, `nms_ms`, `total_ms`).
+`info`: sınıf kararı, uygulanan yöntem ve parça sayısı, aşama süreleri.
 
 > [!TIP]
-> **Neden her parçaya ayrı sis giderme?** Model, sisin ve gidermenin 640×640 parça başına uygulandığı veriyle eğitildi. Atmosfer ışığı kestirimi de parça başına yapılır. Bu yüzden parça sınırlarında renk farkı görülebilir (`side_by_side.py` çıktısında).
+> **Neden her parçaya ayrı sis giderme?** Model, sisin ve gidermenin 640×640 parça başına uygulandığı veriyle eğitildi. Atmosfer ışığı kestirimi de parça başına yapılır. Bu yüzden parça sınırlarında renk farkı görülebilir.
 
 ---
 
 ## Sis ölçümü ve giderme
 
-**Ölçüm (`analyze.py`, `select_enhancement.py`):**
+**Ölçüm:**
 
 | | Değer |
 |---|---|
@@ -97,21 +97,21 @@ boxes, scores, info = pipe.process(frame)                     # frame: BGR uint8
 | Kural | `dark ≥ 0,21` → sisli, değilse net |
 | Histerezis | Video için 5 ardışık kare, görüntü için 1 |
 | Kenar denetimi | Giderme kenar enerjisini artırmazsa ham kare kullanılır |
-| Doğruluk | %93,4 (sentetik sisle seçilen eşikler; gerçek sis verisinde doğrulanmadı) |
+| Doğruluk | %93,4. Eşikler sentetik sisle seçildi, gerçek sis verisinde doğrulanmadı |
 
 **Sis düzeyi (yalnızca HUD'da gösterilir, kararı etkilemez):** `dark` ile sentetik sis kalınlığı `t` arasındaki korelasyon −0,94. `dark < 0,40` hafif, `< 0,53` orta, üstü yoğun. Eşikler doğrulama setindeki `t` aralıklarından alındı; test kümesindeki gruplarla örtüştü.
 
-**Giderme (`enhance.py`):** Fast DCP, `patch=15, omega=0,85, t0=0,1`. Parametreler görüntü kalitesine (PSNR/SSIM) göre seçildi, tespit başarımına göre optimize edilmedi.
+**Giderme:** Fast DCP, `patch=15, omega=0,85, t0=0,1`. Parametreler görüntü kalitesine göre seçildi, tespit başarımına göre optimize edilmedi.
 
 > [!WARNING]
-> **Sis gidermenin tespite katkısı kanıtlanmadı.** Önceki deneyde (eski veri seti, E0 modeli) hiçbir giderme yöntemi ham modeli geçemedi; bu yüzden varsayılan kapalıdır. Bu ablasyon nihai model ve yeni veriyle yeniden yapılmadı. Ayrıntılı eski sayılar: [`archive/docs/SURECLER_E0_AYRINTI.md`](../archive/docs/SURECLER_E0_AYRINTI.md).
+> **Sis gidermenin tespite katkısı kanıtlanmadı.** Önceki deneyde, eski veri setinde ve E0 modeliyle, hiçbir giderme yöntemi ham modeli geçemedi; bu yüzden varsayılan kapalıdır. Bu ablasyon nihai model ve yeni veriyle yeniden yapılmadı. Ayrıntılı eski sayılar: [`archive/docs/SURECLER_E0_AYRINTI.md`](../archive/docs/SURECLER_E0_AYRINTI.md).
 
 ---
 
 ## Model karşılaştırması
 
 ```bash
-# Her model ve her küme için bir kez (YOLOX, edgeai-yolox ortamıyla çalıştırılır)
+# Her model ve her küme için bir kez. YOLOX, edgeai-yolox ortamıyla çalışır
 python scripts/evaluation/compare_models.py run     --name yolo26n --kind ultra --weights <best.pt> --set val  --data <yeni_dataset> --out results/comparison
 python scripts/evaluation/compare_models.py run     --name yolo26n --kind ultra --weights <best.pt> --set test --data <test-seti>    --out results/comparison
 python scripts/evaluation/compare_models.py latency --name yolo26n --kind ultra --weights <best.pt> --data <test-seti> --out results/comparison --device 0
@@ -139,6 +139,6 @@ Sonuçlar ve yorum: [`results/README.md`](../results/README.md).
 | `HERIDAL_ROOT`, `HERIDAL_FULL_ROOT` | `tiling.py` | HERIDAL kopyaları |
 | `YOLOX_VERI`, `YOLOX_CIKTI` | `yolox_exp.py` | YOLOX veri ve çıktı klasörü |
 
-**Testler:** `python -m unittest discover -s tests` (19 test: bozulma, seçim kuralı, sis düzeyi, parça yerleşimi).
+**Testler:** `python -m unittest discover -s tests` 19 test: bozulma, seçim kuralı, sis düzeyi, parça yerleşimi.
 
-**Arşiv:** Ana süreç dışı betikler [`archive/scripts/`](../archive/scripts/) altındadır (ablasyon, süre ölçümü, eski veri hazırlığı). Eski düzene göre yazıldıkları için çalışmaları garanti değildir. Kodda kalan LAB-CLAHE (karanlık iyileştirmesi) eski deneylerden kalmadır; proje yalnızca sisi ele alır.
+**Arşiv:** Ana süreç dışı betikler [`archive/scripts/`](../archive/scripts/) altındadır: ablasyon, süre ölçümü, eski veri hazırlığı. Eski düzene göre yazıldıkları için çalışmaları garanti değildir. Kodda kalan LAB-CLAHE (karanlık iyileştirmesi) eski deneylerden kalmadır; proje yalnızca sisi ele alır.

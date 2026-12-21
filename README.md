@@ -4,11 +4,11 @@
 
 Samsun Üniversitesi · Yazılım Mühendisliği · YZM209 Sayısal Görüntü İşleme (2026–2027 Güz)
 
-> Sis ve pus altında çekilmiş İHA görüntülerinde küçük insanları (kazazede) bulan bir sistem. Dört model aynı veriyle eğitilip karşılaştırıldı; **YOLO26n** seçildi.
+> Sis ve pus altında çekilmiş İHA görüntülerinde küçük insanları, yani kazazedeleri bulan bir sistem. Dört model aynı veriyle eğitilip karşılaştırıldı; **YOLO26n** seçildi.
 
 - **Model:** YOLO26n, tek sınıf (`human`). Görüntü 640×640 parçalara bölünerek taranır.
 - **Standart çalışma:** Ham görüntü üzerinde tespit. Sis giderme isteğe bağlıdır ve varsayılan olarak kapalıdır.
-- **Kapsam:** Yalnızca görünür bant (RGB) ve sis. Termal görüntü ve hareket bulanıklığı kapsam dışıdır.
+- **Kapsam:** Yalnızca görünür bant ve sis. Termal görüntü ve hareket bulanıklığı kapsam dışıdır.
 
 ---
 
@@ -20,7 +20,7 @@ Samsun Üniversitesi · Yazılım Mühendisliği · YZM209 Sayısal Görüntü �
 
 ## Örnek çıktılar
 
-Gerçek İHA görüntüleri, **sentetik sis** (hafif, orta, yoğun). Her sis düzeyinden doğal sırayla ilk insanlı test görüntüsü alındı (elle seçilmedi).
+Gerçek İHA görüntüleri, **sentetik sis**: hafif, orta, yoğun. Her sis düzeyinden doğal sırayla ilk insanlı test görüntüsü alındı, elle seçilmedi.
 
 | Temiz | Hafif sis |
 |---|---|
@@ -33,7 +33,7 @@ Gerçek İHA görüntüleri, **sentetik sis** (hafif, orta, yoğun). Her sis dü
 | Gerçek insan sayısı: 18<br>Modelin tespit ettiği: 19 | Gerçek insan sayısı: 3<br>Modelin tespit ettiği: 6 |
 
 > [!NOTE]
-> Modelin fazla kutu çizdiği görüntüler de var (örneğin yanlış alarm ve iç içe kutular). Sayılar aşağıdaki test sonuçlarıyla uyumlu: yüksek recall, orta precision.
+> Modelin fazla kutu çizdiği görüntüler de var. Sayılar aşağıdaki test sonuçlarıyla uyumlu: yüksek recall, orta precision.
 
 ---
 
@@ -48,7 +48,7 @@ Dört model, aynı veriyle ve aynı değerlendiriciyle ölçüldü.
 | YOLOX-s-lite | 0,756 | **0,759** | 0,682 | 0,735 | 0,712 |
 | YOLOv11n | 0,755 | 0,747 | 0,628 | **0,776** | 0,705 |
 
-- **Doğrulama:** 550 karo (eğitimle aynı dağılım). **Test:** 50 gerçek İHA görüntüsü, eğitimde hiç kullanılmadı, hafif / orta / yoğun sentetik sis.
+- **Doğrulama:** 550 karo, eğitimle aynı dağılım. **Test:** 50 gerçek İHA görüntüsü, eğitimde hiç kullanılmadı, hafif / orta / yoğun sentetik sis.
 - **Fark istatistiksel olarak anlamlı değil.** YOLO26n, doğrulama ile test arasında en tutarlı model olduğu için seçildi. Ayrıntı, güven aralıkları ve seçim kuralı: [`results/README.md`](results/README.md).
 
 ---
@@ -57,17 +57,17 @@ Dört model, aynı veriyle ve aynı değerlendiriciyle ölçüldü.
 
 ```bash
 pip install -r requirements.txt        # Python 3.9+, GPU için PyTorch'u CUDA sürümüyle kurun
-python run.py ornek.jpg                # tek görüntü  (klasör ve video da olur)
+python run.py ornek.jpg                # görüntü, klasör ya da video
 ```
 
-Ağırlık (`weights/yolo26n_final.pt`) repoda hazırdır. Çıktılar `out/<tarih_saat>/` altına yazılır: kutulu ve etiketli görüntü, `detections.csv`, `ozet.txt`.
+Ağırlık `weights/yolo26n_final.pt` repoda hazırdır. Çıktılar `out/<tarih_saat>/` altına yazılır: kutulu ve etiketli görüntü, `detections.csv`, `ozet.txt`.
 
 | Seçenek | Varsayılan | Anlamı |
 |---|---|---|
 | `--weights <yol>` | `weights/yolo26n_final.pt` | Başka bir ağırlık |
-| `--enhance` | `none` | `none`: ham görüntü. `adaptive`: sisliyse sis giderme (isteğe bağlı) |
+| `--enhance` | `none` | `none`: ham görüntü. `adaptive`: sisliyse sis giderme |
 | `--conf <değer>` | `0.25` | Güven eşiği. Düşürmek kaçan insanı azaltır, yanlış alarmı artırır |
-| `--device <cihaz>` | otomatik | `0` (GPU) ya da `cpu` |
+| `--device <cihaz>` | otomatik | `0` GPU, ya da `cpu` |
 
 **Ham ve iyileştirilmiş çıkarımı yan yana görmek için:**
 
@@ -84,11 +84,11 @@ python scripts/evaluation/side_by_side.py --source <görüntü klasörü> --labe
 ```
 run.py              Tek komutla çalıştırma
 weights/            Nihai model ağırlığı
-scripts/            Tüm betikler (hat, eğitim, değerlendirme, görüntü işleme, veri)
+scripts/            Tüm betikler
 results/            Model karşılaştırması: tablolar, ham çıktılar, eğitim kayıtları
 docs/               Özgünlük, sözlük, şema
 tests/              Birim testleri
-archive/            Önceki deneyler (eski veri seti)
+archive/            Önceki deneyler
 ```
 
 ---
@@ -108,9 +108,9 @@ archive/            Önceki deneyler (eski veri seti)
 
 ## Sınırlılıklar
 
-- Sis **sentetiktir** (Koschmieder modeli); gerçek sisteki başarımı ölçmez. Test kümesi 50 görüntüden oluşur, güven aralıkları geniştir.
-- Dört model istatistiksel olarak ayırt edilemiyor; seçim bir eşitlik bozucu kuralla yapıldı (kural sonuçlar görüldükten sonra belirlendi).
-- Veri küçük ve tek sınıf; model dikey (kuşbakışı) görüntülere göre eğitildi. Farklı yükseklik, kamera ya da bölgede performans düşebilir.
+- Sis **sentetiktir** (Koschmieder); gerçek sisteki başarımı ölçmez. Test kümesi 50 görüntüden oluşur, güven aralıkları geniştir.
+- Dört model istatistiksel olarak ayırt edilemiyor. Seçim bir eşitlik bozucu kuralla yapıldı ve kural sonuçlar görüldükten sonra belirlendi.
+- Veri küçük ve tek sınıf. Model dikey, kuşbakışı görüntülere göre eğitildi. Farklı yükseklik, kamera ya da bölgede performans düşebilir.
 - Tespit sayısı doğruluk değildir; kritik kararlar için insan kontrolü gerekir.
 
 ## Veri ve lisans

@@ -1,6 +1,6 @@
 # Veri
 
-> Eğitim ve doğrulama için `yeni_dataset`, model karşılaştırması için ayrı bir **test kümesi**. Veri setleri repoda yoktur (`.gitignore`); kaynaklar, bölme kuralları ve lisanslar aşağıda.
+> Eğitim ve doğrulama için `yeni_dataset`, model karşılaştırması için ayrı bir **test kümesi**. Veri setleri repoda yoktur; kaynaklar, bölme kuralları ve lisanslar aşağıda.
 
 ```
 yeni_dataset    2750 eğitim + 550 doğrulama karosu · SARD + HERIDAL · temiz + sentetik sis
@@ -11,7 +11,7 @@ Tek sınıf (`human`), YOLO biçimi. Karo bilgileri: [`manifest.csv`](manifest.c
 
 ---
 
-## Eğitim ve doğrulama verisi (`yeni_dataset`)
+## Eğitim ve doğrulama verisi
 
 | Bölme | Karo | SARD | HERIDAL | İnsansız karo | Kutu |
 |---|---|---|---|---|---|
@@ -26,7 +26,7 @@ Tek sınıf (`human`), YOLO biçimi. Karo bilgileri: [`manifest.csv`](manifest.c
 | `sis_ham` | Sentetik sis, iyileştirilmemiş | 770 | 154 |
 | `sis_iyi` | Sentetik sis + Fast DCP | 770 | 154 |
 
-Sis karolamadan sonra uygulanır (Koschmieder): `I = J·t + A·(1−t)`, `t = 0,3–0,8`, `A = 0,8–1,0`. Her karonun `t` ve `A` değeri `manifest.csv` içindedir.
+Sis karolamadan sonra uygulanır: `I = J·t + A·(1−t)`, `t = 0,3–0,8`, `A = 0,8–1,0`. Her karonun `t` ve `A` değeri `manifest.csv` içindedir.
 
 ### Karolama ve bölme
 
@@ -34,10 +34,10 @@ Sis karolamadan sonra uygulanır (Koschmieder): `I = J·t + A·(1−t)`, `t = 0,
 |---|---|
 | Karolama | HERIDAL 4000×3000'den 3000×2250'ye küçültülür; SARD 1920×1080. Karolar 640×640 |
 | İnsanlı karo | Bir kişiyi tam içerir; diğer kutuların en az %60'ı içeride ya da tamamen dışarıdadır |
-| İnsansız karo | Hiçbir kutuyla kesişmez (16 piksel pay); yalnızca etiketli görüntülerden |
+| İnsansız karo | Hiçbir kutuyla kesişmez 16 piksel payla; yalnızca etiketli görüntülerden |
 | SARD bölmesi | Kareler ardışık videodur: doğrulama, 892–1336 numaralı ardışık blok |
 | HERIDAL bölmesi | Doğrulama, eğitimde hiç kullanılmayan konum kodları: BLA, BRS, CAP, RAK, SB |
-| Sızıntı denetimi | Eğitim ve doğrulama arasında içerik benzerliği (en yüksek: SARD 0,824, HERIDAL 0,561; sınır 0,95) |
+| Sızıntı denetimi | Eğitim ve doğrulama arasında içerik benzerliği, en yüksek SARD 0,824 ve HERIDAL 0,561; sınır 0,95 |
 
 > [!NOTE]
 > **Adlandırma:** `<kaynak>_<bölme>_<koşul>_<tür>_<sıra>`, örnek `heridal_val_sis-iyi_insanli_0042`. Orijinal dosya adı, karo konumu ve sis parametreleri `manifest.csv` içindedir.
@@ -46,23 +46,23 @@ Sis karolamadan sonra uygulanır (Koschmieder): `I = J·t + A·(1−t)`, `t = 0,
 
 ---
 
-## Test kümesi (`test-seti`)
+## Test kümesi
 
-Modelleri karşılaştırmak için kullanılan bağımsız küme. Görüntüler **gerçek** İHA görüntüleridir, yalnızca **sis sentetik** eklenmiştir. Eğitimde ve doğrulamada kullanılmadı. Boyutu (157 MB) nedeniyle repoda yoktur.
+Modelleri karşılaştırmak için kullanılan bağımsız küme. Görüntüler **gerçek** İHA görüntüleridir, yalnızca **sis sentetik** eklenmiştir. Eğitimde ve doğrulamada kullanılmadı. 157 MB olduğu için repoda yoktur.
 
 ```
 test-seti/
-  goruntuler/   50 JPEG   (temiz-N, hafif-N, orta-N, yogun-N, insansiz-N)
-  etiketler/    50 YOLO etiketi   (sınıf cx cy w h, 0–1 normalize; insansız görüntüde boş dosya)
+  goruntuler/   50 JPEG: temiz, hafif, orta, yogun, insansiz
+  etiketler/    50 YOLO etiketi, insansız görüntüde boş dosya
   siniflar.txt  human
 ```
 
 | Özellik | Değer |
 |---|---|
-| Görüntü / insan | 50 görüntü, 196 insan (40 insanlı, 10 insansız) |
-| Kaynak | 36 HERIDAL (CC BY 3.0), 14 WiSARD (MIT) |
-| Sis düzeyi (insanlı) | 10 temiz, 11 hafif, 11 orta, 8 yoğun; insansızlarda karışık düzeyler |
-| Çözünürlük | Karışık (4000×3000 ×25, 2688×1512 ×7, 3840×2160 ×5, …) |
+| Görüntü / insan | 196 insan, 40 insanlı ve 10 insansız görüntü |
+| Kaynak | 36 HERIDAL, 14 WiSARD |
+| Sis düzeyi, insanlı | 10 temiz, 11 hafif, 11 orta, 8 yoğun; insansızlarda karışık düzeyler |
+| Çözünürlük | Karışık, çoğu 4000×3000 |
 | Kutu yüksekliği | Medyan 54 px; yalnızca 2 kutu 32 px'in altında |
 
 > [!WARNING]
@@ -78,6 +78,6 @@ test-seti/
 |---|---|---|
 | **HERIDAL** | CC BY 3.0 | D. Božić-Štulić, Ž. Marušić, S. Gotovac, *Deep Learning Approach in Aerial Imagery for Supporting Land Search and Rescue Missions*, IJCV, 2019 |
 | **SARD** | Kendi lisansı | Eğitim ve doğrulama karolarında kullanıldı |
-| **WiSARD** | MIT (© 2022 Daniel Broyles, Christopher Hayner, Karen Leung) | D. Broyles, C. Hayner, K. Leung, *WiSARD: A Labeled Visual and Thermal Image Dataset for Wilderness Search and Rescue*, IROS, 2022 |
+| **WiSARD** | MIT, © 2022 Daniel Broyles, Christopher Hayner, Karen Leung | D. Broyles, C. Hayner, K. Leung, *WiSARD: A Labeled Visual and Thermal Image Dataset for Wilderness Search and Rescue*, IROS, 2022 |
 
 Veri setlerinin lisansları projeden bağımsızdır; kullanmadan önce kaynağındaki koşullara bakın.
