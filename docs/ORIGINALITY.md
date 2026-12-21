@@ -24,6 +24,7 @@
 | 10 | Çalışma noktası analizi | Sis gidermeden vazgeçip güven eşiğini doğrulamada taradık: eşik 0,40'ta yanlış alarm yaklaşık %30 azalıyor, F1 artıyor, recall düşüyor. İki mod olarak belgelendi | [`results/README.md`](../results/README.md#sis-giderme-ve-güven-eşiği) |
 | 11 | Ölçek uyarlama denemesi | Büyük görünen insanlar için kareyi küçültüp ikinci geçiş eklemek. Doğrulamada mAP50 düştü, testte fark anlamsız; eklenmedi | [`results/README.md`](../results/README.md#küçültülmüş-ek-geçiş) |
 | 12 | Veriye dayalı mimari deneme | Hata analizi küçük insanlarda düşük recall gösterdi; bunun üzerine P2 başlığı eklendi. Küçük insanlarda recall artmadı, gecikme arttı; kabul edilmedi | [`results/comparison/mimari_p2.md`](../results/comparison/mimari_p2.md) |
+| 13 | Kayıp fonksiyonu denemesi | Küçük kutular için NWD kaybı eklendi. Küçük insanlarda recall düştü, doğrulama mAP50'si düştü; kabul edilmedi | [`results/comparison/mimari_nwd.md`](../results/comparison/mimari_nwd.md) |
 
 ---
 
@@ -31,10 +32,11 @@
 
 | Fikir | Gerekçe |
 |---|---|
-| Mimari değişiklik | SPD-Conv, NWD kaybı. P2 başlığı denendi ve kabul edilmedi. Küçük insanlar için: 16–32 px recall'u 0,60, 64 px üstü 0,83. Testte 32 px altı insan olmadığı için kazanç yalnızca doğrulamada ölçülebilir. Nihai modele ancak doğrulamada anlamlı ve testte zarar vermeden kazanç gösterirse alınır |
+| SPD-Conv | Adımlı konvolüsyonu bilgi kaybetmeyen dönüşümle değiştirir. P2 ve NWD küçük insanlarda kazandırmadığı için gerekçesi zayıfladı |
+| Sis koşullu ağ | Ölçülen sis düzeyini ağa özellik olarak verir. Ham model sisten az etkilendiği için beklenen kazanç düşük |
 
 > [!WARNING]
-> Denenmedi; kazanç garantisi yoktur. Sis giderme hem sabit hem uyarlanan haliyle ham modeli geçemedi, bu yüzden mimari değişikliğin de kazandıracağı varsayılmamalıdır.
+> Denenmedi; kazanç garantisi yoktur. Sis giderme, ölçek geçişi, P2 başlığı ve NWD kaybı ham modeli geçemedi. Bu yüzden kalan fikirlerin de kazandıracağı varsayılmamalıdır.
 
 ---
 

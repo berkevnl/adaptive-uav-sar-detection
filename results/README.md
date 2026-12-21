@@ -202,7 +202,17 @@ Hata analizi küçük insanlarda düşük recall gösterdiği için YOLO26n'e 16
 | Test mAP50 | 0,698 | 0,683 |
 | Gecikme, ms/karo | 1,58 | 2,28 |
 
-P2 küçük insanlarda kazandırmadı, gecikmeyi yaklaşık %45 artırdı. Kabul edilmedi, nihai model değişmedi. Ayrıntı: [`comparison/mimari_p2.md`](comparison/mimari_p2.md). Tek tohum olduğu için küçük farklar gürültü olabilir; ancak recall'daki yön de olumsuz olduğundan ek tohum denenmedi.
+P2 küçük insanlarda kazandırmadı, gecikmeyi yaklaşık %45 artırdı. Kabul edilmedi, nihai model değişmedi. Ayrıntı: [`comparison/mimari_p2.md`](comparison/mimari_p2.md).
+
+İkinci deneme NWD kutu kaybı: mimari aynı, kutu kaybına Gauss mesafesi terimi eklendi.
+
+| Ölçüt | YOLO26n | YOLO26n + NWD |
+|---|---|---|
+| Doğrulama mAP50 | 0,753 | 0,731 |
+| Doğrulama 16–32 px recall | 0,60 | 0,52 |
+| Test mAP50 | 0,698 | 0,720 |
+
+Küçük insanlarda recall düştü, doğrulama mAP50'si düştü. Testteki artışın güven aralığı sıfırı kapsıyor. Kabul edilmedi. Ayrıntı: [`comparison/mimari_nwd.md`](comparison/mimari_nwd.md). Tek tohum olduğu için küçük farklar gürültü olabilir; ancak recall'daki yön de olumsuz olduğundan ek tohum denenmedi.
 
 ---
 
