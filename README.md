@@ -25,12 +25,12 @@ Gerçek İHA görüntüleri, **sentetik sis** (hafif, orta, yoğun). Her sis dü
 | Temiz | Hafif sis |
 |---|---|
 | ![Temiz](docs/img/ornekler/temiz.jpg) | ![Hafif](docs/img/ornekler/hafif.jpg) |
-| **Gerçek insan sayısı:** 5<br>**Modelin tespit ettiği:** 6 | **Gerçek insan sayısı:** 2<br>**Modelin tespit ettiği:** 4 |
+| Gerçek insan sayısı: 5<br>Modelin tespit ettiği: 6 | Gerçek insan sayısı: 2<br>Modelin tespit ettiği: 4 |
 
 | Orta sis | Yoğun sis |
 |---|---|
 | ![Orta](docs/img/ornekler/orta.jpg) | ![Yoğun](docs/img/ornekler/yogun.jpg) |
-| **Gerçek insan sayısı:** 18<br>**Modelin tespit ettiği:** 19 | **Gerçek insan sayısı:** 3<br>**Modelin tespit ettiği:** 6 |
+| Gerçek insan sayısı: 18<br>Modelin tespit ettiği: 19 | Gerçek insan sayısı: 3<br>Modelin tespit ettiği: 6 |
 
 > [!NOTE]
 > Modelin fazla kutu çizdiği görüntüler de var (örneğin yanlış alarm ve iç içe kutular). Sayılar aşağıdaki test sonuçlarıyla uyumlu: yüksek recall, orta precision.
