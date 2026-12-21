@@ -34,6 +34,7 @@ import torch
 from torchvision.ops import nms as torch_nms
 from ultralytics import YOLO
 
+from hud import annotate
 from imgproc.select_enhancement import (DARK, HAZE, NET, EnhancementSelector,
                                         apply_method)
 
@@ -173,12 +174,8 @@ def read_frames(source):
 
 
 def draw(frame, boxes, scores, info):
-    out = frame.copy()
-    for (x1, y1, x2, y2), s in zip(boxes, scores):
-        cv2.rectangle(out, (int(x1), int(y1)), (int(x2), int(y2)), (0, 255, 255), 2)
-    label = "%s | %s | %d tespit" % (info["class"], ",".join(info["methods"]) or "-", len(boxes))
-    cv2.putText(out, label, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 255), 3)
-    return out
+    """Kutuları ve HUD'u (tür + insan sayısı) çizilmiş kare. Ayrıntı: hud.py"""
+    return annotate(frame, boxes, info)
 
 
 def summarize(timings, warmup=5):

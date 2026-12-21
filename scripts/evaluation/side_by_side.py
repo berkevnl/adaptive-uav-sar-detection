@@ -7,6 +7,7 @@ Kullanım (proje kökünden):
 Her görüntü için tek bir JPEG üretilir:
   sol panel  = HAM görüntü + modelin tespitleri (projenin standart çalışma biçimi)
   sağ panel  = İYİLEŞTİRİLMİŞ görüntü + modelin tespitleri (varsayılan: adaptif seçim; net karede sağ panel solla aynıdır)
+  HUD        = sol üstte görüntü türü, sağ üstte bulunan insan sayısı
   yeşil kutu = gerçek etiket (--labels verilirse), sarı kutu = tespit
 
 Çıkarım her iki panelde de aynı ağırlık ve aynı dilimleme ayarıyla yapılır (pipeline.Pipeline);
@@ -22,6 +23,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from hud import annotate  # noqa: E402
 from pipeline import CONF, TILE, Pipeline, read_frames, tile_starts  # noqa: E402
 
 PANEL_W = 1280  # çıktıda her panelin genişliği (büyük kareler küçültülür)
@@ -53,19 +55,11 @@ def read_labels(label_dir, name, shape):
     return boxes
 
 
-def panel(img, boxes, scores, gt, title):
-    """Kutuları çizip paneli PANEL_W genişliğine küçültür; başlığı üste yazar."""
+def panel(img, boxes, info, gt, left_text=None, kind=None):
+    """Kutuları ve HUD'u çizip paneli PANEL_W genişliğine küçültür."""
+    out = annotate(img, boxes, info, gt, left_text, kind)
     scale = PANEL_W / img.shape[1]
-    th = max(2, int(round(2 / scale)))   # küçültmeden sonra ~2 px kalınlık
-    out = img.copy()
-    for x1, y1, x2, y2 in gt:
-        cv2.rectangle(out, (int(x1), int(y1)), (int(x2), int(y2)), (0, 200, 0), th)
-    for x1, y1, x2, y2 in boxes:
-        cv2.rectangle(out, (int(x1), int(y1)), (int(x2), int(y2)), (0, 255, 255), th)
-    out = cv2.resize(out, (PANEL_W, int(img.shape[0] * scale)), interpolation=cv2.INTER_AREA)
-    bar = np.full((44, PANEL_W, 3), 30, np.uint8)
-    cv2.putText(bar, title, (10, 31), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2, cv2.LINE_AA)
-    return np.vstack([bar, out])
+    return cv2.resize(out, (PANEL_W, int(img.shape[0] * scale)), interpolation=cv2.INTER_AREA)
 
 
 def main():
@@ -91,9 +85,8 @@ def main():
         b1, s1, info = enh.process(frame)
         shown = enhanced_frame(enh, frame, info["class"])
         gt = read_labels(args.labels, name, frame.shape) if args.labels else []
-        methods = ",".join(info["methods"]) or "-"
-        left = panel(frame, b0, s0, gt, "HAM | %d tespit" % len(b0))
-        right = panel(shown, b1, s1, gt, "IYILESTIRILMIS (%s, sinif=%s) | %d tespit" % (methods, info["class"], len(b1)))
+        left = panel(frame, b0, {}, gt, "HAM GÖRÜNTÜ", "ham")
+        right = panel(shown, b1, info, gt)   # sağ panel: seçilen yönteme göre (net karede ham ile aynı)
         h = max(left.shape[0], right.shape[0])
         pad = lambda p: np.vstack([p, np.zeros((h - p.shape[0], PANEL_W, 3), np.uint8)])
         path = os.path.join(args.out, os.path.splitext(name)[0] + "_yan_yana.jpg")
