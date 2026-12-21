@@ -23,7 +23,8 @@ scripts/
 
 | Betik | Görev |
 |---|---|
-| `prepare_dataset.py` | HERIDAL ve SARD'dan 640×640 karo veri seti üretir; manifest, etiket ve önizleme verir. Ayrıntı: [`data/README.md`](data/README.md) |
+| `prepare_dataset.py` | HERIDAL ve SARD'dan 640×640 karo veri seti üretir: temiz, sis ham, sis giderilmiş. Manifest, etiket ve önizleme verir. Ayrıntı: [`data/README.md`](data/README.md) |
+| `make_sample_sheet.py` | Veri setinden temiz ve üç sis düzeyi için örnek tabaka üretir, `ornek_sis.jpg`. Model tespitleri ve HUD ile çizer |
 
 ### `imgproc/`
 
@@ -31,7 +32,7 @@ scripts/
 |---|---|
 | `degrade.py` | Sentetik sis üretimi: `I = J·t + A·(1−t)` |
 | `analyze.py` | Kareyi 160×120'ye küçültüp sis ölçütlerini çıkarır, yaklaşık 1 ms. Karar vermez, yalnızca ölçer |
-| `select_enhancement.py` | Sisli mi, net mi? İki eşikli kural, histerezis ve kenar denetimi |
+| `select_enhancement.py` | Sisli mi, net mi? Tek eşikli kural, histerezis ve kenar denetimi |
 | `enhance.py` | Fast DCP ile sis giderme |
 
 ### `training/`
@@ -47,10 +48,7 @@ scripts/
 |---|---|
 | `compare_models.py` | Dört modeli tek ortak değerlendiriciyle karşılaştırır. Alt komutlar: `run`, `latency`, `report`, `select` |
 | `side_by_side.py` | Ham ve iyileştirilmiş girdi üzerindeki çıkarımı tek görüntüde yan yana çizer |
-| `evaluate.py` | Eğitilmiş modelleri doğrulama alt kümelerinde ölçer |
-| `analyze_errors.py` | Kaçan insanlar, yanlış alarmlar, girdi boyutu analizi |
-| `tiling.py` | Dilimleme çıkarımı ve eşik taramaları |
-| `tune_thresholds.py` | Sis eşiğini doğrulama setinde ızgara aramayla seçer |
+| `tune_thresholds.py` | Sis eşiğini doğrulama setinde ızgara aramayla seçer, `thresholds.json` |
 | `ap50_predict_path.py` | Karo AP50'yi `predict` yolundan hesaplar; girdi boyutu `--pad` ile ayarlanır |
 
 ---
@@ -97,7 +95,7 @@ boxes, scores, info = pipe.process(frame)                     # frame: BGR uint8
 | Kural | `dark ≥ 0,21` → sisli, değilse net |
 | Histerezis | Video için 5 ardışık kare, görüntü için 1 |
 | Kenar denetimi | Giderme kenar enerjisini artırmazsa ham kare kullanılır |
-| Doğruluk | %93,4. Eşikler sentetik sisle seçildi, gerçek sis verisinde doğrulanmadı |
+| Doğruluk | %96,7, temiz ve sentetik sisli doğrulama karoları. Eşik sentetik sisle seçildi, gerçek sis verisinde doğrulanmadı |
 
 Sis düzeyi (yalnızca HUD'da gösterilir, kararı etkilemez): `dark` ile sentetik sis kalınlığı `t` arasındaki korelasyon −0,94. `dark < 0,40` hafif, `< 0,53` orta, üstü yoğun. Eşikler doğrulama setindeki `t` aralıklarından alındı; test kümesindeki gruplarla örtüştü.
 
@@ -135,10 +133,8 @@ Sonuçlar ve yorum: [`results/README.md`](../results/README.md).
 
 | Ortam değişkeni | Kullanıldığı yer | Anlamı |
 |---|---|---|
-| `PROJECT_ROOT` | `tiling.py`, `tune_thresholds.py` | Veri klasörlerinin bulunduğu kök |
-| `HERIDAL_ROOT`, `HERIDAL_FULL_ROOT` | `tiling.py` | HERIDAL kopyaları |
 | `YOLOX_VERI`, `YOLOX_CIKTI` | `yolox_exp.py` | YOLOX veri ve çıktı klasörü |
 
-Testler: `python -m unittest discover -s tests` 19 test: bozulma, seçim kuralı, sis düzeyi, parça yerleşimi.
+Testler: `python -m unittest discover -s tests` 18 test: sis analizi, seçim kuralı, sis düzeyi, parça yerleşimi.
 
-Arşiv: Ana süreç dışı betikler [`archive/scripts/`](../archive/scripts/) altındadır: ablasyon, süre ölçümü, eski veri hazırlığı. Eski düzene göre yazıldıkları için çalışmaları garanti değildir. Kodda kalan LAB-CLAHE (karanlık iyileştirmesi) eski deneylerden kalmadır; proje yalnızca sisi ele alır.
+Arşiv: Ana süreç dışı betikler [`archive/scripts/`](../archive/scripts/) altındadır: ablasyon, süre ölçümü, eski veri hazırlığı. Eski düzene göre yazıldıkları için çalışmaları garanti değildir.

@@ -1,25 +1,22 @@
-"""Trains one experiment, evaluates it on every validation subset, and writes its model folder.
+"""Trains one Ultralytics model, evaluates it on the validation subsets, and writes its model folder.
 
 Usage:
   python train_experiment.py --data <dataset> --work <work_dir> --out <experiment/model>
-      --model yolo26n --title "E0 ..." --change "..." [--ref <results.csv>] [--set key=value]
-      [--heridal <voc> --sard <sard>]   (if given, the DCP/CLAHE effect is measured on the same images)
+      --model yolo26n --title "..." --change "..." [--ref <results.csv>] [--set key=value]
 
 An interrupted run resumes when the same command is started again. The dataset is only read.
 """
 import argparse
-import collections
 import csv
 import ctypes
 import os
 import shutil
 import sys
+import zlib
+
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/ root
-
-from evaluation import analyze_errors  # noqa: E402
-from evaluation import evaluate  # noqa: E402
-from data import prepare_dataset as prep  # noqa: E402
 
 DONE_MARKER = "BITTI"
 READY_MARKER = "hazir"
@@ -29,8 +26,9 @@ BASE_ARGS = dict(
     optimizer="auto", mosaic=1.0, close_mosaic=10, fliplr=0.5, flipud=0.0, scale=0.5,
     translate=0.1, degrees=0.0, mixup=0.0, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4,
 )
-KEY_SUBSETS = ("genel", "sard_temiz", "heridal_temiz", "sard_karanlik_iyi",
-               "sard_karanlik_ham", "heridal_karanlik_iyi", "heridal_karanlik_ham")
+CONDITIONS = (None, "temiz", "sis_ham", "sis_iyi")
+SOURCES = (("sard", "sard"), ("her", "heridal"))
+KEY_SUBSETS = ("genel", "sard_temiz", "heridal_temiz", "sard_sis_ham", "heridal_sis_ham")
 
 
 def keep_awake(on):
@@ -51,14 +49,37 @@ def working_copy(data, work):
     return root, yaml
 
 
+def build_subsets(data, work):
+    """One image list and one dataset YAML per validation subset. Returns (name, yaml, count)."""
+    root = os.path.join(os.path.abspath(work), "dataset").replace("\\", "/")
+    with open(os.path.join(data, "manifest.csv"), encoding="utf-8") as f:
+        val = [r for r in csv.DictReader(f) if r["bolme"] == "val"]
+    selections = [("genel", val)]  # "genel" = overall
+    for source, name in SOURCES:
+        for cond in CONDITIONS:
+            sel = [r for r in val if r["kaynak"] == source and cond in (None, r["kosul"])]
+            if sel:
+                selections.append(("%s_%s" % (name, cond or "tumu"), sel))
+    subsets = []
+    for name, sel in selections:
+        listing = "%s/%s.txt" % (root, name)
+        with open(listing, "w", encoding="utf-8") as f:
+            f.writelines("%s/images/val/%s.jpg\n" % (root, r["dosya"]) for r in sel)
+        yaml = "%s/%s.yaml" % (root, name)
+        with open(yaml, "w", encoding="utf-8") as f:
+            f.write("path: %s\ntrain: images/val\nval: %s\nnames:\n  0: human\n" % (root, listing))
+        subsets.append((name, yaml, len(sel)))
+    return subsets
+
+
 def train_gap_sets(root):
     """Training-vs-validation gap: 200 clean training tiles per source."""
     with open(root + "/manifest.csv", encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f) if r["bolme"] == "train" and r["kosul"] == "temiz"]
     out = []
-    for source, name in evaluate.SOURCES:
+    for source, name in SOURCES:
         sub = [r for r in rows if r["kaynak"] == source]
-        idx = prep.rng_for("gap", source).choice(len(sub), 200, replace=False)
+        idx = np.random.default_rng(zlib.crc32(("gap|" + source).encode())).choice(len(sub), 200, replace=False)
         listing = "%s/egitim_%s.txt" % (root, name)
         with open(listing, "w", encoding="utf-8") as f:
             f.writelines("%s/images/train/%s.jpg\n" % (root, sub[i]["dosya"]) for i in idx)
@@ -67,44 +88,6 @@ def train_gap_sets(root):
             f.write("path: %s\ntrain: images/train\nval: %s\nnames:\n  0: human\n" % (root, listing))
         out.append(("egitim_%s_temiz" % name, yaml, 200))
     return out
-
-
-def paired_sets(args):
-    """Every validation tile in all five conditions, so the enhancement effect is measured on the same images."""
-    base = os.path.join(args.work, "paired")
-    names = [(src, cond) for src in ("sard", "her") for cond in prep.CONDITIONS]
-    if not os.path.exists(os.path.join(base, READY_MARKER)):
-        with open(os.path.join(args.data, "manifest.csv"), encoding="utf-8") as f:
-            val = [r for r in csv.DictReader(f) if r["bolme"] == "val"]
-        variants = collections.defaultdict(list)
-        for r, clean, labels in analyze_errors.clean_crops(val, args):
-            for cond in prep.CONDITIONS:
-                rng = prep.rng_for("paired", cond.split("_")[0], r["dosya"])
-                img, _ = prep.apply_condition(clean.copy(), cond, rng)
-                variants[(r["kaynak"], cond)].append((r["dosya"], img, labels))
-        for key in names:
-            analyze_errors.write_set(base, "%s_%s" % key, variants[key])
-        open(os.path.join(base, READY_MARKER), "w").close()
-    return [("esli_%s_%s" % (dict(evaluate.SOURCES)[src], cond),
-             os.path.join(base, "%s_%s" % (src, cond), "set.yaml"),
-             300 if src == "sard" else 250) for src, cond in names]
-
-
-def paired_doc(get, ref):
-    """Markdown table: effect of haze/dark degradation and of DCP/CLAHE on the same images."""
-    lines = ["", "## DCP / CLAHE etkisi (ayni val goruntuleri, mAP50)", "",
-             "| kaynak | temiz | sis ham -> DCP | DCP katkisi | karanlik ham -> CLAHE | CLAHE katkisi |",
-             "|---|---|---|---|---|---|"]
-    for name in ("sard", "heridal"):
-        def val(table, cond):
-            return float(table["esli_%s_%s" % (name, cond)]["mAP50"])
-        for label, table in ((name, get), (name + " (referans)", ref)):
-            if "esli_%s_temiz" % name not in table:
-                continue
-            a, b, c, d = (val(table, k) for k in ("sis_ham", "sis_iyi", "karanlik_ham", "karanlik_iyi"))
-            lines.append("| %s | %.3f | %.3f -> %.3f | %+.3f | %.3f -> %.3f | %+.3f |" % (
-                label, val(table, "temiz"), a, b, b - a, c, d, d - c))
-    return lines
 
 
 def read_results(path, model):
@@ -157,8 +140,6 @@ def write_doc(args, train_args, results, run, version, device):
                  for k in KEY_SUBSETS
                  if k in ref and abs(get[k]["mAP50"] - float(ref[k]["mAP50"])) >= 0.03]
         lines += found or ["- Ana alt kumelerde yok."]
-    if "esli_sard_temiz" in get:
-        lines += paired_doc(get, ref)
     readme = os.path.join(args.out, "README.md")
     heading, notes = "## Ise yarayan bulgular", "\n_Deney incelendikten sonra doldurulacak._\n"
     if os.path.exists(readme):  # findings written by hand during a re-measurement are kept
@@ -175,11 +156,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for arg in ("--data", "--work", "--out", "--model", "--title", "--change"):
         ap.add_argument(arg, required=True)
-    for arg in ("--ref", "--heridal", "--sard"):
-        ap.add_argument(arg)
+    ap.add_argument("--ref")
     ap.add_argument("--set", action="append", default=[], help="training argument: key=value")
     args = ap.parse_args()
-    for name in ("data", "work", "out", "ref", "heridal", "sard"):
+    for name in ("data", "work", "out", "ref"):
         if getattr(args, name):
             setattr(args, name, os.path.abspath(getattr(args, name)))
 
@@ -210,9 +190,7 @@ def main():
                                                exist_ok=True, **train_args)
             open(done, "w").close()
 
-        subsets = evaluate.build_subsets(args.data, args.work) + train_gap_sets(root)
-        if args.heridal and args.sard:
-            subsets += paired_sets(args)
+        subsets = build_subsets(args.data, args.work) + train_gap_sets(root)
         model = YOLO(os.path.join(run, "weights", "best.pt"))
         results = []
         for subset, subset_yaml, count in subsets:

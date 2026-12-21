@@ -129,7 +129,7 @@ Veri setine ve model ağırlığına gerek yoktur. Bozulma analizinin ayrıntıl
 | `her`, `sard` | Kaynak: `her` = HERIDAL, `sard` = SARD |
 | `insanli`, `insansiz` | Dosya adında: insanlı ya da insansız karo |
 | `altkume`, `goruntu`, `cikarim_ms` | Sonuç CSV'leri: alt küme, görüntü sayısı, çıkarım süresi (ms) |
-| `tur`, `seviye`, `egitim_araliginda`, `dogru_oran` | `scripts/evaluation/robustness.csv`: bozulma türü (`net`, `sis`, `karanlik`), şiddet (`t=…` ya da `gama=…`), eğitim aralığında olup olmadığı, doğru sınıflanan oran |
+| `tur`, `seviye`, `egitim_araliginda`, `dogru_oran` | `archive/docs/robustness.csv`: bozulma türü (`net`, `sis`, `karanlik`), şiddet (`t=…` ya da `gama=…`), eğitim aralığında olup olmadığı, doğru sınıflanan oran |
 | `kare`, `x1`, `y1`, `x2`, `y2`, `skor` | `pipeline.py --csv` çıktısı: kare adı, kutu (xyxy, kare koordinatı), güven skoru |
 
 ---
@@ -436,7 +436,7 @@ Sis hiç kaçmıyor, sis ile karanlık karışmıyor. Hatalar net ile bozulmuş 
 
 ### Dayanıklılık (sabit şiddet)
 
-Eşikler rastgele şiddetli bozulmayla seçildi. Burada sabit şiddetlerle denendi ([`robustness.csv`](../../scripts/evaluation/robustness.csv)). Doğru sınıflanan oran:
+Eşikler rastgele şiddetli bozulmayla seçildi. Burada sabit şiddetlerle denendi ([`robustness.csv`](robustness.csv)). Doğru sınıflanan oran:
 
 | Sis (t, A = 0,9) | 0,9* | 0,8 | 0,7 | 0,6 | 0,5 | 0,4 | 0,3 | 0,2* |
 |---|---|---|---|---|---|---|---|---|
@@ -479,7 +479,7 @@ Gerçek sis ve karanlıkta denetim hiç tetiklenmez. Yanlış DCP'nin yaklaşık
 
 ```bash
 python scripts/evaluation/tune_thresholds.py --data <dataset> --out scripts/evaluation/thresholds.json
-python archive/scripts/evaluation/robustness_sweep.py --data <dataset> --thresholds scripts/evaluation/thresholds.json --out scripts/evaluation/robustness.csv
+python archive/scripts/evaluation/robustness_sweep.py --data <dataset> --thresholds scripts/evaluation/thresholds.json --out archive/docs/robustness.csv
 python -m unittest discover -s tests -v
 ```
 

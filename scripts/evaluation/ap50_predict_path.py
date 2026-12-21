@@ -6,7 +6,7 @@ Bu betik girdi boyutunu kendisi belirler (--pad), böylece aynı ağırlık ile 
 (bkz. scripts/README.md, 672 bulgusu bölümü).
 
 Kullanım (proje kökünden):
-  python scripts/evaluation/ap50_predict_path.py --weights weights/e0_best.pt \\
+  python scripts/evaluation/ap50_predict_path.py --weights <ağırlık.pt> \\
       --images <dataset>/images/val --labels <dataset>/labels/val --pad 0     # 640 düz girdi
   python scripts/evaluation/ap50_predict_path.py ... --pad 16                  # 16 px dolgu, 672 girdi
   python scripts/evaluation/ap50_predict_path.py --weights model.onnx ... --device cpu

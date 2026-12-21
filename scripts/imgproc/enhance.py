@@ -1,4 +1,4 @@
-"""Classical enhancement: Fast DCP (haze) and LAB-CLAHE (low light). Input/output: BGR uint8.
+"""Classical haze removal: Fast DCP. Input/output: BGR uint8.
 
 Parameters were fixed on 2026-12-03 (measured with archive/scripts/evaluation/benchmark.py).
 If these values change, the dataset must be regenerated and the models retrained.
@@ -7,7 +7,6 @@ import cv2
 import numpy as np
 
 DCP = dict(patch=15, omega=0.85, t0=0.1, radius=60, eps=1e-3, sub=4)
-CLAHE = dict(clip=3.0, grid=4, median=3)
 
 
 def fast_dcp(img, patch=DCP["patch"], omega=DCP["omega"], t0=DCP["t0"],
@@ -47,11 +46,3 @@ def fast_dcp(img, patch=DCP["patch"], omega=DCP["omega"], t0=DCP["t0"],
     out = cv2.subtract(img.astype(np.float32), a255)
     out = cv2.multiply(out, cv2.merge((inv, inv, inv)))
     return cv2.add(out, a255, dtype=cv2.CV_8U)
-
-
-def lab_clahe(img, clip=CLAHE["clip"], grid=CLAHE["grid"], median=CLAHE["median"]):
-    """Median filter, then CLAHE on the L channel of the LAB color space."""
-    den = cv2.medianBlur(img, median)
-    l, a, b = cv2.split(cv2.cvtColor(den, cv2.COLOR_BGR2LAB))
-    l = cv2.createCLAHE(clipLimit=clip, tileGridSize=(grid, grid)).apply(l)
-    return cv2.cvtColor(cv2.merge((l, a, b)), cv2.COLOR_LAB2BGR)

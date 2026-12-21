@@ -2,7 +2,7 @@
 
 Kullanım (proje kökünden):
   python scripts/evaluation/side_by_side.py --source <görüntü klasörü> --out results/side_by_side \
-      [--weights <model>.pt] [--labels <YOLO etiket klasörü>] [--enhance adaptive|dcp|clahe] [--limit N]
+      [--weights <model>.pt] [--labels <YOLO etiket klasörü>] [--enhance adaptive|dcp] [--limit N]
 
 Her görüntü için tek bir JPEG üretilir:
   sol panel  = HAM görüntü + modelin tespitleri (projenin standart çalışma biçimi)
@@ -68,7 +68,7 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "results", "side_by_side"))
     ap.add_argument("--weights", default=os.path.join(ROOT, "weights", "yolo26n_final.pt"))
     ap.add_argument("--labels", default=None, help="YOLO etiket klasörü (verilirse gerçek kutular yeşil çizilir)")
-    ap.add_argument("--enhance", choices=("adaptive", "dcp", "clahe"), default="adaptive")
+    ap.add_argument("--enhance", choices=("adaptive", "dcp"), default="adaptive")
     ap.add_argument("--conf", type=float, default=CONF)
     ap.add_argument("--device", default=None)
     ap.add_argument("--limit", type=int, default=None)

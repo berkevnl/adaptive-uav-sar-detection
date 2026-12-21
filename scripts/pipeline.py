@@ -1,4 +1,4 @@
-"""Uçtan uca hat: kare -> bozulma analizi -> iyileştirme seçimi -> iyileştirme -> insan tespiti.
+"""Uçtan uca hat: kare -> sis analizi -> sis giderme seçimi -> sis giderme -> insan tespiti.
 
 Kullanım (proje kökünden):
   python scripts/pipeline.py --weights <best.pt> --source <görüntü | klasör | video> [seçenekler]
@@ -6,9 +6,9 @@ Kullanım (proje kökünden):
 Seçenekler:
   --mode tiled|single     tiled: 640 px karolarla dilimleme (tam kare, nihai yöntem).
                           single: tek 640 giriş (gecikme ölçümü için; kare 640x640 olmalı).
-  --enhance none|adaptive|dcp|clahe   Varsayılan: none (ham görüntü, ana sistem).
+  --enhance none|adaptive|dcp   Varsayılan: none (ham görüntü, ana sistem).
                           adaptive: kural tabanlı seçim (opsiyonel; sentetik ablasyonda ham modelin altında kaldı).
-                          dcp = hep Fast DCP, clahe = hep LAB-CLAHE (ablasyon).
+                          dcp = hep Fast DCP (ablasyon).
   --hysteresis N          Yöntem değişimi için gereken ardışık kare. Varsayılan: video için 5,
                           görüntü klasörü için 1 (klasördeki görüntüler birbirinin devamı sayılmaz).
   --save-dir DIR          Kutuları çizilmiş kareleri kaydeder.     --csv FILE  Tespitleri CSV'ye yazar.
@@ -35,16 +35,15 @@ from torchvision.ops import nms as torch_nms
 from ultralytics import YOLO
 
 from hud import annotate
-from imgproc.select_enhancement import (DARK, HAZE, NET, EnhancementSelector,
-                                        apply_method)
+from imgproc.select_enhancement import HAZE, NET, EnhancementSelector, apply_method
 
 TILE = 640     # modelin eğitildiği karo boyutu
-STRIDE = 512   # karo adımı (%20 bindirme). tiling.py ile aynı nihai ayar
+STRIDE = 512   # karo adımı (%20 bindirme). nihai ayar
 CONF = 0.25    # tespit güven eşiği (nihai ayar)
 NMS_IOU = 0.3  # karolar arası NMS eşiği (nihai ayar)
 
 # Ablasyon modlarında sınıf sabitlenir ve analiz yapılmaz.
-FORCED_CLASS = {"none": NET, "dcp": HAZE, "clahe": DARK}
+FORCED_CLASS = {"none": NET, "dcp": HAZE}
 IMAGE_EXT = (".jpg", ".jpeg", ".png", ".bmp")
 
 
@@ -192,7 +191,7 @@ def main():
     ap.add_argument("--weights", required=True)
     ap.add_argument("--source", required=True, help="görüntü, görüntü klasörü ya da video")
     ap.add_argument("--mode", choices=("tiled", "single"), default="tiled")
-    ap.add_argument("--enhance", choices=("adaptive", "none", "dcp", "clahe"), default="none")
+    ap.add_argument("--enhance", choices=("adaptive", "none", "dcp"), default="none")
     ap.add_argument("--hysteresis", type=int, default=None)
     ap.add_argument("--conf", type=float, default=CONF)
     ap.add_argument("--device", default=None)

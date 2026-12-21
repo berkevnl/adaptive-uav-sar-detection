@@ -7,7 +7,7 @@ yeni_dataset    2750 eğitim + 550 doğrulama karosu · SARD + HERIDAL · temiz 
 test-seti       50 gerçek İHA görüntüsü · HERIDAL + WiSARD · sentetik sis · eğitimde hiç kullanılmadı
 ```
 
-Tek sınıf (`human`), YOLO biçimi. Karo bilgileri: [`manifest.csv`](manifest.csv) · Örnek: [`ornek_sis.jpg`](ornek_sis.jpg)
+Tek sınıf (`human`), YOLO biçimi. Karo bilgileri: [`manifest.csv`](manifest.csv) · Örnek tabaka: [`ornek_sis.jpg`](ornek_sis.jpg)
 
 ---
 
@@ -25,6 +25,8 @@ Koşullar: Her karo tek bir koşulda kullanılır.
 | `temiz` | Sis eklenmemiş | 1.210 | 242 |
 | `sis_ham` | Sentetik sis, iyileştirilmemiş | 770 | 154 |
 | `sis_iyi` | Sentetik sis + Fast DCP | 770 | 154 |
+
+`ornek_sis.jpg`: doğrulama karoları, üstte HERIDAL altta SARD; sütunlar temiz, hafif, orta, yoğun sis. Kutular ve etiket modelin çıktısıdır, `make_sample_sheet.py` üretir.
 
 Sis karolamadan sonra uygulanır: `I = J·t + A·(1−t)`, `t = 0,3–0,8`, `A = 0,8–1,0`. Her karonun `t` ve `A` değeri `manifest.csv` içindedir.
 

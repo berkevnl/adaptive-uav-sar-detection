@@ -20,8 +20,8 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/ root
 
-from imgproc.degrade import add_haze, add_low_light  # noqa: E402
-from imgproc.enhance import fast_dcp, lab_clahe  # noqa: E402
+from imgproc.degrade import add_haze  # noqa: E402
+from imgproc.enhance import fast_dcp  # noqa: E402
 
 SEED = 42
 TILE = 640
@@ -29,13 +29,13 @@ MIN_VISIBLE = 0.6          # minimum fraction of a box that must stay inside the
 NEG_MARGIN = 16            # minimum distance (pixels) between an empty tile and any box
 HERIDAL_SCALE = 0.75       # 4000x3000 -> 3000x2250
 SARD_VAL_FRAMES = (892, 1336)  # consecutive scene blocks used for validation (parking lot, road, slope)
-# Condition codes (data labels): clean, haze + DCP, dark + CLAHE, raw haze, raw dark
-CONDITIONS = ("temiz", "sis_iyi", "karanlik_iyi", "sis_ham", "karanlik_ham")
+# Condition codes (data labels): clean, raw haze, haze + DCP
+CONDITIONS = ("temiz", "sis_ham", "sis_iyi")
 PLAN = {  # (source, split): tile count per condition, in CONDITIONS order
-    ("sard", "train"): (660, 300, 300, 120, 120),
-    ("sard", "val"): (132, 60, 60, 24, 24),
-    ("her", "train"): (550, 250, 250, 100, 100),
-    ("her", "val"): (110, 50, 50, 20, 20),
+    ("sard", "train"): (660, 420, 420),
+    ("sard", "val"): (132, 84, 84),
+    ("her", "train"): (550, 350, 350),
+    ("her", "val"): (110, 70, 70),
 }
 POSITIVE_RATIO = 0.9
 SOURCE_NAMES = {"sard": "sard", "her": "heridal"}  # name used in output file names
@@ -264,11 +264,8 @@ def plan_heridal(pool, split):
 def apply_condition(img, cond, rng):
     if cond == "temiz":
         return img, {}
-    if cond.startswith("sis"):
-        img, params = add_haze(img, rng)
-        return (fast_dcp(img) if cond == "sis_iyi" else img), params
-    img, params = add_low_light(img, rng)
-    return (lab_clahe(img) if cond == "karanlik_iyi" else img), params
+    img, params = add_haze(img, rng)
+    return (fast_dcp(img) if cond == "sis_iyi" else img), params
 
 
 def yolo_lines(item, pos):
@@ -345,7 +342,7 @@ def build(jobs, out):
 
 def write_metadata(rows, out):
     fields = ["dosya", "bolme", "kaynak", "orijinal", "grup", "x", "y", "kosul",
-              "kutu", "t", "A", "gamma", "photons", "sigma"]
+              "kutu", "t", "A"]
     with open(os.path.join(out, "manifest.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fields)
         w.writeheader()
@@ -371,10 +368,8 @@ NAMING_DOC = """# Dosya adlandirma kurali
 | kaynak | sard, heridal | Geldigi veri seti |
 | bolme | train, val | Egitim / dogrulama |
 | kosul | temiz | Ham, bozulmasiz |
-|       | sis-iyi | Sentetik sis + Fast DCP |
-|       | karanlik-iyi | Sentetik karanlik + LAB-CLAHE |
 |       | sis-ham | Sentetik sis, iyilestirilmemis |
-|       | karanlik-ham | Sentetik karanlik, iyilestirilmemis |
+|       | sis-iyi | Sentetik sis + Fast DCP |
 | tur   | insanli, insansiz | insansiz karonun etiket dosyasi bostur |
 | sira  | 0001... | Her kaynak+bolme icinde benzersiz numara |
 

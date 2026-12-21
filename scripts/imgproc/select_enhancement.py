@@ -1,10 +1,10 @@
-"""Kural tabanlı iyileştirme seçimi: her kare için Fast DCP, LAB-CLAHE ya da işlem yok.
+"""Kural tabanlı sis giderme seçimi: her kare için Fast DCP ya da işlem yok.
 
 Akış (her kare için):
-  1. analyze()    -> dört ölçüt (analyze.py)
-  2. kural        -> kare "net", "sis" ya da "karanlik" mı? (tek karelik ham karar)
+  1. analyze()    -> üç ölçüt (analyze.py)
+  2. kural        -> kare "net" mi, "sis" mi? (tek karelik ham karar)
   3. histerezis   -> sınıf, ancak 5 ardışık karede aynı kalırsa DEĞİŞİR (yöntem titremesin diye)
-  4. iyileştirme  -> sis ise Fast DCP, karanlık ise LAB-CLAHE, net ise hiçbiri
+  4. iyileştirme  -> sis ise Fast DCP, net ise hiçbiri
   5. denetim      -> iyileştirme kenar enerjisini artırmadıysa kare HAM olarak kullanılır
 
 Kullanım:
@@ -19,28 +19,23 @@ import cv2
 import numpy as np
 
 from imgproc.analyze import analyze
-from imgproc.enhance import fast_dcp, lab_clahe
+from imgproc.enhance import fast_dcp
 
-# Eşikler evaluation/tune_thresholds.py ile doğrulama setinde arandı (scripts/evaluation/thresholds.json).
-# Sentetik bozulmayla ayarlandı; değiştirirsen tune_thresholds.py'yi yeniden çalıştır.
+# Eşik evaluation/tune_thresholds.py ile doğrulama setinde arandı (scripts/evaluation/thresholds.json).
+# Sentetik sisle ayarlandı; değiştirirsen tune_thresholds.py'yi yeniden çalıştır.
 THRESHOLDS = {
     "t_haze": 0.21,   # dark >= t_haze  -> sis
-    "t_black": 0.06,  # low <= t_black  -> karanlık
 }
 HYSTERESIS_FRAMES = 5   # öneri formu: yöntem değişimi için >= 5 ardışık kare
 EDGE_MIN_RATIO = 1.0    # iyileştirilmiş / ham kenar enerjisi bunun altındaysa ham kare kullanılır
 
-NET, HAZE, DARK = "net", "sis", "karanlik"
+NET, HAZE = "net", "sis"
 
 
 def classify_frame(features, thr=THRESHOLDS):
     """Tek bir karenin ölçütlerinden sınıf kararı. tune_thresholds.classify ile aynı kuraldır
     (orada diziler için, burada tek kare için yazıldı)."""
-    if features["dark"] >= thr["t_haze"]:
-        return HAZE
-    if features["low"] <= thr["t_black"]:
-        return DARK
-    return NET
+    return HAZE if features["dark"] >= thr["t_haze"] else NET
 
 
 def edge_energy(img):
@@ -60,8 +55,6 @@ def apply_method(img, cls, edge_min_ratio=EDGE_MIN_RATIO):
     """
     if cls == HAZE:
         out, method = fast_dcp(img), "fast_dcp"
-    elif cls == DARK:
-        out, method = lab_clahe(img), "lab_clahe"
     else:
         return img, "yok", False
     if edge_energy(out) < edge_min_ratio * edge_energy(img):

@@ -2,7 +2,7 @@
 
 Why one evaluator: Ultralytics `val` and YOLOX's pycocotools evaluation compute AP slightly
 differently, so their numbers cannot be compared directly. Here every model goes through the
-same tiling, NMS, matching and AP code (reused from tiling.py).
+same tiling, NMS, matching and AP code (defined below).
 
 Two image sets:
   val   validation tiles of the dataset (550 tiles of 640x640; group = clean / haze)
@@ -29,13 +29,73 @@ import time
 
 import cv2
 import numpy as np
+import torch
+from torchvision.ops import nms as tv_nms
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from tiling import TILE, STRIDE, _starts, average_precision, match_frame, nms_keep  # noqa: E402
 
 NMS_IOU = 0.3     # final NMS across tiles (project setting)
 CONF_OP = 0.25    # operating point for recall / precision / F1 (project setting)
 CONF_MIN = 0.001  # low threshold so that AP sees the whole precision-recall curve
+
+TILE, STRIDE = 640, 512
+
+
+# ---------------------------------------------------------------- tiling, NMS, matching, AP
+def tile_starts(total, stride=STRIDE):
+    last = max(total - TILE, 0)
+    xs = list(range(0, last + 1, stride))
+    if xs[-1] != last:
+        xs.append(last)
+    return xs
+
+
+def nms_keep(b, s, iou):
+    if len(b) == 0:
+        return b, s
+    k = tv_nms(torch.tensor(b), torch.tensor(s), iou).numpy()
+    return b[k], s[k]
+
+
+def _iou(a, b):
+    if len(a) == 0 or len(b) == 0:
+        return np.zeros((len(a), len(b)), np.float32)
+    x1 = np.maximum(a[:, None, 0], b[None, :, 0]); y1 = np.maximum(a[:, None, 1], b[None, :, 1])
+    x2 = np.minimum(a[:, None, 2], b[None, :, 2]); y2 = np.minimum(a[:, None, 3], b[None, :, 3])
+    inter = np.clip(x2 - x1, 0, None) * np.clip(y2 - y1, 0, None)
+    aa = (a[:, 2] - a[:, 0]) * (a[:, 3] - a[:, 1]); bb = (b[:, 2] - b[:, 0]) * (b[:, 3] - b[:, 1])
+    return inter / (aa[:, None] + bb[None, :] - inter + 1e-9)
+
+
+def match_frame(pred, score, gt, thr=0.5):
+    """Greedy one-to-one matching by score (IoU >= thr). Returns a true-positive flag per prediction."""
+    tp = np.zeros(len(pred), np.float32)
+    if len(gt) and len(pred):
+        M = _iou(pred, gt)
+        matched = np.zeros(len(gt), bool)
+        for i in np.argsort(-score):
+            cand = np.where(~matched)[0]
+            if len(cand) == 0:
+                break
+            j = cand[np.argmax(M[i][cand])]
+            if M[i][j] >= thr:
+                matched[j] = True
+                tp[i] = 1
+    return tp
+
+
+def average_precision(scores, tp, n_gt):
+    """All-point interpolated AP (VOC 2010+)."""
+    order = np.argsort(-scores)
+    tp = tp[order]
+    tpc = np.cumsum(tp); fpc = np.cumsum(1 - tp)
+    rec = tpc / max(n_gt, 1)
+    prec = tpc / np.maximum(tpc + fpc, 1e-9)
+    mrec = np.concatenate([[0.0], rec, [1.0]]); mpre = np.concatenate([[0.0], prec, [0.0]])
+    for i in range(len(mpre) - 2, -1, -1):
+        mpre[i] = max(mpre[i], mpre[i + 1])
+    idx = np.where(mrec[1:] != mrec[:-1])[0]
+    return float(np.sum((mrec[idx + 1] - mrec[idx]) * mpre[idx + 1]))
 
 
 # ---------------------------------------------------------------- detectors
@@ -91,8 +151,8 @@ def detect_frame(detector, img, bs=16):
     """Tiles the frame (640 px, stride 512), detects on every tile, maps boxes to frame coordinates."""
     H, W = img.shape[:2]
     tiles, offs = [], []
-    for y in _starts(H):
-        for x in _starts(W):
+    for y in tile_starts(H):
+        for x in tile_starts(W):
             tiles.append(img[y:y + TILE, x:x + TILE])
             offs.append((x, y))
     boxes, scores = [], []

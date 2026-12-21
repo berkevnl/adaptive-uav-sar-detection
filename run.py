@@ -51,7 +51,7 @@ def main():
     ap.add_argument("source", help="görüntü, görüntü klasörü ya da video dosyası")
     ap.add_argument("--weights", default=DEFAULT_WEIGHTS, help="YOLO ağırlığı (.pt)")
     ap.add_argument("--out", default=DEFAULT_OUT, help="çıktıların yazılacağı klasör")
-    ap.add_argument("--enhance", choices=("none", "adaptive", "dcp", "clahe"), default="none",
+    ap.add_argument("--enhance", choices=("none", "adaptive", "dcp"), default="none",
                     help="iyileştirme. Varsayılan none (ana sistem). adaptive opsiyoneldir.")
     ap.add_argument("--conf", type=float, default=None, help="güven eşiği (varsayılan 0,25)")
     ap.add_argument("--device", default=None, help="örn. 0 (GPU) ya da cpu")

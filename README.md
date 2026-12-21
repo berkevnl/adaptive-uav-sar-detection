@@ -100,7 +100,6 @@ archive/            Önceki deneyler
 | [scripts/README.md](scripts/README.md) | Betikler ve çalışma hattı |
 | [scripts/data/README.md](scripts/data/README.md) | Eğitim veri seti ve test kümesi |
 | [docs/ORIGINALITY.md](docs/ORIGINALITY.md) | Projeye özgü katkılar |
-| [docs/SOZLUK.md](docs/SOZLUK.md) | Terimler (mAP50, recall, NMS…) |
 
 ---
 

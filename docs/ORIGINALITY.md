@@ -12,7 +12,7 @@
 | # | Katkı | Ne yaptık | Kanıt |
 |---|---|---|---|
 | 1 | Sisli eğitim verisi üretimi | Gerçek karolara parametreli sentetik sis uyguladık; her karonun hem ham hem sis giderilmiş çiftini ve `t`, `A` değerlerini kaydettik | [`scripts/data/`](../scripts/data/README.md) |
-| 2 | Sis ölçümü ve düzeyi | Kareyi ~1 ms'de "sisli / net" ayıran, öğrenme gerektirmeyen kural, %93,4 doğruluk. Aynı ölçüt sis yoğunluğuyla −0,94 korelasyonlu; buradan hafif / orta / yoğun düzeyi çıkarıldı | [`scripts/README.md`](../scripts/README.md#sis-ölçümü-ve-giderme) |
+| 2 | Sis ölçümü ve düzeyi | Kareyi ~1 ms'de "sisli / net" ayıran, öğrenme gerektirmeyen kural, %96,7 doğruluk. Aynı ölçüt sis yoğunluğuyla −0,94 korelasyonlu; buradan hafif / orta / yoğun düzeyi çıkarıldı | [`scripts/README.md`](../scripts/README.md#sis-ölçümü-ve-giderme) |
 | 3 | Parça başına sis giderme + dilimleme hattı | Eğitimle aynı 640×640 parça düzeninde ölçüm, giderme ve tespit; adım 512, NMS IoU 0,3. Tek komutla çalışır | `run.py`, `scripts/pipeline.py` |
 | 4 | Ortak değerlendirici ve seçim yöntemi | Dört modeli aynı kodla ölçtük; doğrulama + test bileşik skoru, eşli bootstrap güven aralığı, eşitlik bozucu sıra ve ağırlık duyarlılığı analizi | [`results/README.md`](../results/README.md) |
 | 5 | Bağımsız, gerçek görüntülü test kümesi | Eğitimde olmayan HERIDAL ve WiSARD görüntüleri; sis sentetik, görüntüler gerçek; hafif / orta / yoğun düzeyler ve insansız görüntüler | [`scripts/data/`](../scripts/data/README.md#test-kümesi-test-seti) |
