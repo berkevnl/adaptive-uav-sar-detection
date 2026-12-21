@@ -1,7 +1,7 @@
 task: detect
 mode: train
 model: yolo11n.pt
-data: C:/Users/berke/Desktop/adaptive-uav-sar-detection/_calisma/karsilastirma/yolo11n/dataset/egitim.yaml
+data: egitim.yaml
 epochs: 100
 time: null
 patience: 20
@@ -12,7 +12,7 @@ save_period: -1
 cache: false
 device: "0"
 workers: 4
-project: C:\Users\berke\Desktop\adaptive-uav-sar-detection\model_results\karsilastirma\yolo11n
+project: egitim
 name: egitim
 exist_ok: true
 pretrained: true
@@ -112,4 +112,4 @@ auto_augment: randaugment
 erasing: 0.4
 cfg: null
 tracker: tracktrack.yaml
-save_dir: C:\Users\berke\Desktop\adaptive-uav-sar-detection\model_results\karsilastirma\yolo11n\egitim
+save_dir: egitim

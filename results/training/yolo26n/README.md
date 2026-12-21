@@ -4,7 +4,7 @@
 Yeni veri setinde (yeni_dataset) yolo26n, E0 ile ayni nihai ayarlarla egitildi.
 
 ## Ayarlar
-- Veri: `C:\Users\berke\Desktop\yeni_dataset`
+- Veri: `yeni_dataset`
 - Donanim: NVIDIA GeForce RTX 5060 Laptop GPU, Ultralytics 8.4.212
 - batch=16, close_mosaic=10, degrees=0.0, device=0, epochs=100, fliplr=0.5, flipud=0.0, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=640, mixup=0.0, mosaic=1.0, optimizer=auto, patience=20, scale=0.5, seed=42, translate=0.1, workers=4
 
