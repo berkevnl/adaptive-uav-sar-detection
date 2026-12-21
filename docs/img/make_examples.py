@@ -17,7 +17,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
-from hud import annotate  # noqa: E402
+from imgproc.hud import annotate  # noqa: E402
 from pipeline import Pipeline, read_frames  # noqa: E402
 
 
@@ -28,7 +28,7 @@ def natural(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
-    ap.add_argument("--weights", default=os.path.join(ROOT, "weights", "yolo26n_final.pt"))
+    ap.add_argument("--weights", default=os.path.join(ROOT, "results", "training", "yolo26n", "weights", "yolo26n_final.pt"))
     ap.add_argument("--device", default=None)
     ap.add_argument("--out", default=os.path.join(ROOT, "docs", "img", "ornekler"))
     a = ap.parse_args()
