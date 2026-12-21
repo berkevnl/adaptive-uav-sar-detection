@@ -191,6 +191,19 @@ Büyük insanlarda (128 px üstü) recall doğrulamada 12/17'den 14/17'ye çıkt
 
 Tam tablo: [`comparison/olcek_gecis.md`](comparison/olcek_gecis.md). Yeniden üretme: `python scripts/evaluation/scale_pass.py --weights results/training/yolo26n/weights/yolo26n_final.pt --val <yeni_dataset> --test <test-seti> --out results/comparison/olcek_gecis.md`
 
+### Mimari deneyi: P2 başlığı
+
+Hata analizi küçük insanlarda düşük recall gösterdiği için YOLO26n'e 160×160 haritada ek bir P2 tespit başlığı eklendi. Aynı veri, aynı ayarlar, tek tohum.
+
+| Ölçüt | YOLO26n | YOLO26n-P2 |
+|---|---|---|
+| Doğrulama mAP50 | 0,753 | 0,752 |
+| Doğrulama 16–32 px recall | 0,60 | 0,55 |
+| Test mAP50 | 0,698 | 0,683 |
+| Gecikme, ms/karo | 1,58 | 2,28 |
+
+P2 küçük insanlarda kazandırmadı, gecikmeyi yaklaşık %45 artırdı. Kabul edilmedi, nihai model değişmedi. Ayrıntı: [`comparison/mimari_p2.md`](comparison/mimari_p2.md). Tek tohum olduğu için küçük farklar gürültü olabilir; ancak recall'daki yön de olumsuz olduğundan ek tohum denenmedi.
+
 ---
 
 ## 6. Eğitim çıktıları

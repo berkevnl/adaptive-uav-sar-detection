@@ -23,6 +23,7 @@
 | 9 | Yoğunluğa duyarlı sis giderme denemesi | `dark` ölçütünden Fast DCP `omega` değeri her kare için seçildi; eşleme yalnızca doğrulamada belirlendi, testte bir kez ölçüldü. Ham modeli geçemedi, kabul edilmedi | [`results/comparison/adaptive_dcp.md`](../results/comparison/adaptive_dcp.md) |
 | 10 | Çalışma noktası analizi | Sis gidermeden vazgeçip güven eşiğini doğrulamada taradık: eşik 0,40'ta yanlış alarm yaklaşık %30 azalıyor, F1 artıyor, recall düşüyor. İki mod olarak belgelendi | [`results/README.md`](../results/README.md#sis-giderme-ve-güven-eşiği) |
 | 11 | Ölçek uyarlama denemesi | Büyük görünen insanlar için kareyi küçültüp ikinci geçiş eklemek. Doğrulamada mAP50 düştü, testte fark anlamsız; eklenmedi | [`results/README.md`](../results/README.md#küçültülmüş-ek-geçiş) |
+| 12 | Veriye dayalı mimari deneme | Hata analizi küçük insanlarda düşük recall gösterdi; bunun üzerine P2 başlığı eklendi. Küçük insanlarda recall artmadı, gecikme arttı; kabul edilmedi | [`results/comparison/mimari_p2.md`](../results/comparison/mimari_p2.md) |
 
 ---
 
@@ -30,7 +31,7 @@
 
 | Fikir | Gerekçe |
 |---|---|
-| Mimari değişiklik | P2 başlığı, SPD-Conv, NWD kaybı. Küçük insanlar için: 16–32 px recall'u 0,60, 64 px üstü 0,83. Testte 32 px altı insan olmadığı için kazanç yalnızca doğrulamada ölçülebilir. Nihai modele ancak doğrulamada anlamlı ve testte zarar vermeden kazanç gösterirse alınır |
+| Mimari değişiklik | SPD-Conv, NWD kaybı. P2 başlığı denendi ve kabul edilmedi. Küçük insanlar için: 16–32 px recall'u 0,60, 64 px üstü 0,83. Testte 32 px altı insan olmadığı için kazanç yalnızca doğrulamada ölçülebilir. Nihai modele ancak doğrulamada anlamlı ve testte zarar vermeden kazanç gösterirse alınır |
 
 > [!WARNING]
 > Denenmedi; kazanç garantisi yoktur. Sis giderme hem sabit hem uyarlanan haliyle ham modeli geçemedi, bu yüzden mimari değişikliğin de kazandıracağı varsayılmamalıdır.
