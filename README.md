@@ -60,11 +60,11 @@ pip install -r requirements.txt        # Python 3.9+, GPU için PyTorch'u CUDA s
 python run.py ornek.jpg                # görüntü, klasör ya da video
 ```
 
-Ağırlık `weights/yolo26n_final.pt` repoda hazırdır. Çıktılar `out/<tarih_saat>/` altına yazılır: kutulu ve etiketli görüntü, `detections.csv`, `ozet.txt`.
+Ağırlık `results/training/yolo26n/weights/yolo26n_final.pt` repoda hazırdır. Çıktılar `out/<tarih_saat>/` altına yazılır: kutulu ve etiketli görüntü, `detections.csv`, `ozet.txt`.
 
 | Seçenek | Varsayılan | Anlamı |
 |---|---|---|
-| `--weights <yol>` | `weights/yolo26n_final.pt` | Başka bir ağırlık |
+| `--weights <yol>` | `results/training/yolo26n/weights/yolo26n_final.pt` | Başka bir ağırlık |
 | `--enhance` | `none` | `none`: ham görüntü. `adaptive`: sisliyse sis giderme |
 | `--conf <değer>` | `0.25` | Güven eşiği. Düşürmek kaçan insanı azaltır, yanlış alarmı artırır |
 | `--device <cihaz>` | otomatik | `0` GPU, ya da `cpu` |
@@ -83,9 +83,8 @@ Testler: `python -m unittest discover -s tests`
 
 ```
 run.py              Tek komutla çalıştırma
-weights/            Nihai model ağırlığı
 scripts/            Tüm betikler
-results/            Model karşılaştırması: tablolar, ham çıktılar, eğitim kayıtları
+results/            Model karşılaştırması, eğitim kayıtları ve nihai ağırlık
 docs/               Özgünlük, sözlük, şema
 tests/              Birim testleri
 archive/            Önceki deneyler
@@ -102,7 +101,6 @@ archive/            Önceki deneyler
 | [scripts/data/README.md](scripts/data/README.md) | Eğitim veri seti ve test kümesi |
 | [docs/ORIGINALITY.md](docs/ORIGINALITY.md) | Projeye özgü katkılar |
 | [docs/SOZLUK.md](docs/SOZLUK.md) | Terimler (mAP50, recall, NMS…) |
-| [weights/README.md](weights/README.md) | Nihai model |
 
 ---
 

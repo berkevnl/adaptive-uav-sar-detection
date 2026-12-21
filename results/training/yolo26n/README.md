@@ -33,3 +33,7 @@ Yeni veri setinde (yeni_dataset) yolo26n, E0 ile ayni nihai ayarlarla egitildi.
 
 ## Ise yarayan bulgular
 _Deney incelendikten sonra doldurulacak._
+
+## Nihai ağırlık
+- `weights/yolo26n_final.pt`: en iyi epoch (56). `run.py` bunu varsayılan olarak kullanır.
+- Diğer modellerin ağırlıkları repoda yoktur.

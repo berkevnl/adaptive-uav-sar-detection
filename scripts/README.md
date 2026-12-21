@@ -76,7 +76,7 @@ python scripts/pipeline.py --weights <w.pt> --source <kaynak> [--enhance none|ad
 
 ```python
 from pipeline import Pipeline
-pipe = Pipeline("weights/yolo26n_final.pt", mode="tiled")     # enhance="none" varsayılan
+pipe = Pipeline("results/training/yolo26n/weights/yolo26n_final.pt", mode="tiled")     # enhance="none" varsayılan
 boxes, scores, info = pipe.process(frame)                     # frame: BGR uint8
 ```
 

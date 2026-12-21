@@ -33,7 +33,7 @@ out/
 PROCESS.md
 
 # Nihai model ağırlığı repoda tutulur; diğer ağırlıklar yerelde kalır
-!weights/yolo26n_final.pt
+!results/training/yolo26n/weights/yolo26n_final.pt
 
 # Eğitim görsellerinde veri seti örnekleri olabilir (lisans); repoya girmez
 results/**/egitim/*_batch*.jpg

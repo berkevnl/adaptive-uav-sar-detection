@@ -5,7 +5,7 @@ parça yerleşimi (pipeline.tile_starts), ham ve birleştirilmiş tespitler (Pip
 Fotoğraflar SVG içine gömülüdür (tek dosya, GitHub'da olduğu gibi görünür); kutular, ızgara, HUD ve metinler vektördür.
 
 Kullanım (proje kökünden):
-  python docs/img/make_schema.py --weights weights/yolo26n_final.pt --image <test-seti/goruntuler/hafif-8.jpg> \
+  python docs/img/make_schema.py --weights results/training/yolo26n/weights/yolo26n_final.pt --image <test-seti/goruntuler/hafif-8.jpg> \
       [--crop 1920] [--model YOLO26n] [--device 0]
 """
 import argparse

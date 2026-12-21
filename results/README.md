@@ -158,4 +158,4 @@ comparison/    Ortak değerlendirici çıktıları: val_<model>.json, test_<mode
 training/      Model başına eğitim çıktısı: metrics.csv, README.md, egitim/
 ```
 
-Yeniden üretme: [`scripts/README.md`](../scripts/README.md) içinde `compare_models.py`. Ağırlıklar repoya girmez, yalnızca nihai model [`weights/`](../weights/README.md) altındadır. Eski deneyler, E0–E5: [`archive/`](../archive/experiments/README.md).
+Yeniden üretme: [`scripts/README.md`](../scripts/README.md) içinde `compare_models.py`. Ağırlıklar repoya girmez, yalnızca nihai model [`results/training/yolo26n/weights/`](training/yolo26n/weights/) altındadır. Eski deneyler, E0–E5: [`archive/`](../archive/experiments/README.md).

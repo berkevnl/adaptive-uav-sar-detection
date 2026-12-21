@@ -4,7 +4,7 @@ Seçim kuralı (elle seçim yok): her sis düzeyinden, doğal sırayla İLK insa
 Çıkarım standart çalışma biçimiyle yapılır (ham görüntü, dilimleme); HUD'lu çıktı 1100 px'e küçültülür.
 
 Kullanım (proje kökünden):
-  python docs/img/make_examples.py --data <test-seti> [--weights weights/yolo26n_final.pt] [--device 0]
+  python docs/img/make_examples.py --data <test-seti> [--weights results/training/yolo26n/weights/yolo26n_final.pt] [--device 0]
 """
 import argparse
 import glob

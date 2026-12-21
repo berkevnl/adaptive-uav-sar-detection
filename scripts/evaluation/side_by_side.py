@@ -2,7 +2,7 @@
 
 Kullanım (proje kökünden):
   python scripts/evaluation/side_by_side.py --source <görüntü klasörü> --out results/side_by_side \
-      [--weights weights/<model>.pt] [--labels <YOLO etiket klasörü>] [--enhance adaptive|dcp|clahe] [--limit N]
+      [--weights <model>.pt] [--labels <YOLO etiket klasörü>] [--enhance adaptive|dcp|clahe] [--limit N]
 
 Her görüntü için tek bir JPEG üretilir:
   sol panel  = HAM görüntü + modelin tespitleri (projenin standart çalışma biçimi)

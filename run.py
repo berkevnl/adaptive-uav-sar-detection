@@ -9,7 +9,7 @@ Kullanım (proje kökünden):
   detections.csv  Her tespit: kare, kutu (x1, y1, x2, y2), güven skoru
   ozet.txt        Kare başına sınıf, uygulanan yöntem, tespit sayısı ve süre; toplam özet
 
-Varsayılan ağırlık: weights/yolo26n_final.pt (ayrıntı: weights/README.md).
+Varsayılan ağırlık: results/training/yolo26n/weights/yolo26n_final.pt (ayrıntı: results/training/yolo26n/README.md).
 """
 import argparse
 import csv
@@ -19,7 +19,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = os.path.join(ROOT, "scripts")
-DEFAULT_WEIGHTS = os.path.join(ROOT, "weights", "yolo26n_final.pt")
+DEFAULT_WEIGHTS = os.path.join(ROOT, "results", "training", "yolo26n", "weights", "yolo26n_final.pt")
 DEFAULT_OUT = os.path.join(ROOT, "out")
 REQUIRED_PACKAGES = ("ultralytics", "torch", "torchvision", "cv2", "numpy")
 
@@ -42,7 +42,7 @@ def preflight(source, weights):
         problems.append("Kaynak bulunamadı: %s" % source)
     if not os.path.isfile(weights):
         problems.append("Ağırlık dosyası bulunamadı: %s\n  Nihai ağırlığı bu konuma koyun ya da --weights ile belirtin "
-                        "(ayrıntı: weights/README.md)." % weights)
+                        "(ayrıntı: results/training/yolo26n/README.md)." % weights)
     return problems
 
 
