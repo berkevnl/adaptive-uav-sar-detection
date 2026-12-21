@@ -3,7 +3,7 @@
 Neden var: Ultralytics `.pt` doğrulaması varsayılan olarak `rect=True` kullanır ve 640x640 karoyu
 672x672'ye gri (114) dolguyla taşır. Dışa aktarılan modeller (ONNX, TensorRT) sabit 640x640 girdi alır.
 Bu betik girdi boyutunu kendisi belirler (--pad), böylece aynı ağırlık ile farklı girdiler adil karşılaştırılır
-(bkz. docs/LATENCY.md).
+(bkz. docs/SCRIPTS.md (Gecikme bölümü)).
 
 Kullanım (proje kökünden):
   python scripts/evaluation/ap50_predict_path.py --weights weights/e0_best.pt \\

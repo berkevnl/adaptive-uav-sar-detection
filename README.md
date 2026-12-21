@@ -45,7 +45,7 @@ Nihai yapılandırma: **E0 (yolo26n) · 640×640 karolar · adım 512 · NMS IoU
 | Temiz veriyle eğitim (E5) | Genel mAP50 0,579; E0'ın gerisinde | Araştırma modeli |
 | Üretilmiş test kümesi (20 görüntü, 10 sisli + 10 karanlık) | Füzyon sisli karelerde +0,034 (tek karşılaştırmada); karanlıkta ham ile eşit | Doğrulanmadı, deneysel |
 
-Ayrıntılar: [ENHANCEMENT.md](docs/ENHANCEMENT.md) · [COMPARISON.md](docs/COMPARISON.md)
+Ayrıntılar: [docs/SCRIPTS.md](docs/SCRIPTS.md#iyileştirme-modülleri) · [eski karşılaştırma](archive/docs/COMPARISON_E0_E5.md)
 
 > **Önemli:** Üretilmiş test kümesi yapay zekâ aracıyla üretilip elle etiketlendi. Gerçek sis ve gece verisi değildir; gerçek dünya performansı hakkında kanıt sağlamaz. Gerçek drone çekimleriyle doğrulama bir sonraki adımdır.
 
@@ -133,7 +133,7 @@ Kare → Analiz (160×120, ~1 ms) → Koşul kararı → İyileştirme (her karo
 4. **Dilimleme:** 640×640 karolar, adım 512 (%20 bindirme).
 5. **Birleştirme:** Karo kutuları kare koordinatına taşınır, NMS (IoU 0,3) uygulanır.
 
-Ayrıntı: [PIPELINE.md](docs/PIPELINE.md) · [DEGRADATION_ANALYSIS.md](docs/DEGRADATION_ANALYSIS.md)
+Ayrıntı: [docs/SCRIPTS.md](docs/SCRIPTS.md#uçtan-uca-hat)
 
 ---
 
@@ -143,9 +143,8 @@ Ayrıntı: [PIPELINE.md](docs/PIPELINE.md) · [DEGRADATION_ANALYSIS.md](docs/DEG
 run.py              Tek komutla çalıştırma
 weights/            Ana model ağırlığı (e0_best.pt)
 scripts/            Ana süreç betikleri (ayrıntı: scripts/README.md)
-model_results/      Eğitim sonuçları: E0 (ana), E5 (araştırma)
+results/            Model karşılaştırma ham çıktıları, eğitim çıktıları, T4 gecikme
 docs/               Dokümanlar
-colab_notebooks/    Colab eğitim defteri
 tests/              Birim testleri
 archive/            Ana süreç dışı deneyler ve yardımcı betikler
 ```
@@ -156,7 +155,7 @@ archive/            Ana süreç dışı deneyler ve yardımcı betikler
 
 ```bash
 # Eğitim
-python scripts/training/train_experiment.py --data <dataset> --work <work_dir> --out model_results/<deney>/yolo26n --model yolo26n --title "..." --change "..."
+python scripts/training/train_experiment.py --data <dataset> --work <work_dir> --out results/training/<model> --model yolo26n --title "..." --change "..."
 
 # Dilimleme ile tam kare mAP
 PROJECT_ROOT=<proje> python scripts/evaluation/tiling.py map --model <model.pt> --out map_results.csv --holdout
@@ -184,7 +183,7 @@ HERIDAL ve SARD kendi lisanslarına tabidir. WiSARD ve Cyprus verileri eğitimde
 | H1 · Veri seti ve sentetik bozulma | Tamamlandı |
 | H2 · İyileştirme modülleri ve bozulma analizi | Tamamlandı. Tür doğruluğu %93,4; eşikler gerçek veride doğrulanmadı |
 | H3 · Model eğitimi ve ablasyon | yolo26n seçildi (Colab). E0–E5 ve iyileştirme ablasyonu tamamlandı |
-| H4 · Uçtan uca hat ve gecikme | Tamamlandı (kısmen). Hat tamam; T4'te gecikme hedefi karşılandı (ham 4,7 ms, iyileştirmeli en kötü yol ~19–24 ms). FP16/TensorRT doğruluk kaybı yok (aynı 640 girdide `.pt` 0,7062, TensorRT 0,7060); karo mAP50 değerleri 672 girdili `val` ile ölçüldü (640 düz girdide E0 0,706). Ayrıntı: [LATENCY.md](docs/LATENCY.md) |
+| H4 · Uçtan uca hat ve gecikme | Tamamlandı (kısmen). Hat tamam; T4'te gecikme hedefi karşılandı (ham 4,7 ms, iyileştirmeli en kötü yol ~19–24 ms). FP16/TensorRT doğruluk kaybı yok (aynı 640 girdide `.pt` 0,7062, TensorRT 0,7060); karo mAP50 değerleri 672 girdili `val` ile ölçüldü (640 düz girdide E0 0,706). Ayrıntı: [SCRIPTS.md](docs/SCRIPTS.md#gecikme-ve-tensorrt-colab-t4) |
 | H5 · Kendi test seti | Kısmen. Üretilmiş 20 görüntülük pilot tamamlandı; gerçek drone verisi bekleniyor |
 | H6 · Raporlama ve açık kaynak | Sürüyor |
 
@@ -196,7 +195,7 @@ HERIDAL ve SARD kendi lisanslarına tabidir. WiSARD ve Cyprus verileri eğitimde
 - Gerçek sis ve gece İHA verisi yok. Üretilmiş pilot küme gerçek dünya performansını göstermez.
 - İyileştirmenin tespite katkısı ablasyonda kanıtlanamadı; ana sistem ham modeldir.
 - Bozulma eşikleri sentetik sis ve karanlıkla ayarlandı. Net karelerde hatalar bölgeye bağlı (HERIDAL BRS: gölgeli güneşli sahneler karanlık sanılıyor). Karma bozulma (sis + karanlık) kapsam dışıdır.
-- Gecikme Colab T4'te ölçüldü (hedef ≤ 33 ms karşılandı) ama İHA donanımında (ör. Jetson) ölçülmedi. Karo düzeyi mAP50 değerleri Ultralytics `val`'ın 672×672 dolgulu girdisiyle ölçüldü; sistemin kullandığı 640×640 düz girdide E0'ın genel karo mAP50'si 0,706'dır ([LATENCY.md](docs/LATENCY.md)).
+- Gecikme Colab T4'te ölçüldü (hedef ≤ 33 ms karşılandı) ama İHA donanımında (ör. Jetson) ölçülmedi. Karo düzeyi mAP50 değerleri Ultralytics `val`'ın 672×672 dolgulu girdisiyle ölçüldü; sistemin kullandığı 640×640 düz girdide E0'ın genel karo mAP50'si 0,706'dır ([SCRIPTS.md](docs/SCRIPTS.md#gecikme-ve-tensorrt-colab-t4)).
 - Karo düzeyi ve tam kare ölçümleri birbiriyle karşılaştırılamaz.
 
 ---
@@ -212,13 +211,8 @@ Henüz belirlenmedi. Veri setlerinin lisansları ayrıdır.
 | Doküman | Ne anlatır |
 |---|---|
 | [SOZLUK.md](docs/SOZLUK.md) | Kullanılan terimler (mAP50, recall, karo, NMS, ablasyon…) |
-| [PIPELINE.md](docs/PIPELINE.md) | Uçtan uca hat, modlar, kullanım |
-| [DEGRADATION_ANALYSIS.md](docs/DEGRADATION_ANALYSIS.md) | Sis ve karanlığın nasıl ölçüldüğü, eşikler, dayanıklılık |
-| [ENHANCEMENT.md](docs/ENHANCEMENT.md) | Fast DCP ve LAB-CLAHE, kalite, ablasyon sonuçları |
-| [COMPARISON.md](docs/COMPARISON.md) | Model seçimi, E5, karşılaştırmalar, pilot |
+| [SCRIPTS.md](docs/SCRIPTS.md) | Tüm betikler; uçtan uca hat, iyileştirme, bozulma analizi, hata analizi, gecikme |
+| [RESULTS.md](docs/RESULTS.md) | Dört modelin karşılaştırması ve nihai model seçimi (hazırlanıyor) |
 | [DATASET.md](docs/DATASET.md) | Veri setleri, bölmeler, temiz veri seti |
-| [ERROR_ANALYSIS.md](docs/ERROR_ANALYSIS.md) | Kaçan insanlar, yanlış alarmlar, genelleme |
-| [LATENCY.md](docs/LATENCY.md) | T4 gecikmesi, TensorRT, n/s karşılaştırması, FP16 doğruluk kaybı |
-| [model_results/README.md](model_results/README.md) | Eğitim sonuçları özeti |
+| [results/README.md](results/README.md) | Ham sonuç klasörleri |
 | [scripts/README.md](scripts/README.md) | Betikler ve ortam değişkenleri |
-| [colab_notebooks/README.md](colab_notebooks/README.md) | Colab eğitim ve gecikme defterleri |

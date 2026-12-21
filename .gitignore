@@ -23,7 +23,8 @@ _calisma/
 raw_data/
 # eski ad: veri_ham/
 *.zip
-model_results/**/*.pt
+results/**/*.pt
+archive/experiments/**/*.pt
 
 # Tek komut çıktıları (run.py)
 out/
@@ -35,4 +36,5 @@ PROCESS.md
 !weights/e0_best.pt
 
 # Eğitim görsellerinde veri seti örnekleri olabilir (lisans); repoya girmez
-model_results/**/egitim/*_batch*.jpg
+results/**/egitim/*_batch*.jpg
+archive/experiments/**/egitim/*_batch*.jpg

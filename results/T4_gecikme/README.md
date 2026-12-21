@@ -1,6 +1,6 @@
 # T4 gecikme ölçümü: ham çıktılar
 
-Colab T4'te `colab_notebooks/latency_t4.ipynb` ile alınan ham çıktılar. Yorumlanmış sonuçlar: [docs/LATENCY.md](../../docs/LATENCY.md).
+Colab T4'te bir Colab defteriyle (repodan kaldırıldı) alınan ham çıktılar. Yorumlanmış sonuçlar: [docs/SCRIPTS.md](../../docs/SCRIPTS.md#gecikme-ve-tensorrt-colab-t4).
 
 | Dosya | İçerik |
 |---|---|
@@ -12,7 +12,7 @@ Colab T4'te `colab_notebooks/latency_t4.ipynb` ile alınan ham çıktılar. Yoru
 
 ## Okurken dikkat
 
-- Bu dosyalar defterin **ilk sürümüyle** alındı. `latency_summary.txt` sonundaki "Diagnosis" ve "H4 ... accuracy criterion NOT MET" satırları, TensorRT'yi varsayılan `.pt` doğrulamasıyla (`rect=True`, 672×672 dolgulu girdi) karşılaştırıyordu. Bu karşılaştırma adil değildi: aynı girdide (640×640) `.pt` 0,7062, TensorRT 0,7060'tır. Güncel yorum için `docs/LATENCY.md` kullanılmalı; defter bu hükmü düzeltecek biçimde güncellendi.
+- Bu dosyalar defterin **ilk sürümüyle** alındı. `latency_summary.txt` sonundaki "Diagnosis" ve "H4 ... accuracy criterion NOT MET" satırları, TensorRT'yi varsayılan `.pt` doğrulamasıyla (`rect=True`, 672×672 dolgulu girdi) karşılaştırıyordu. Bu karşılaştırma adil değildi: aynı girdide (640×640) `.pt` 0,7062, TensorRT 0,7060'tır. Güncel yorum için `docs/SCRIPTS.md` kullanılmalı; defter bu hükmü düzeltecek biçimde güncellendi.
 - `latency_nms_experiment.json` içinde `.pt` değerleri 672 girdiyle, ONNX değerleri 640 girdiyle ölçüldü; başlık karşılaştırması bu fark yüzünden karışmıştır.
 - Gecikme tablosundaki `.pt` satırları Colab'da gürültülüdür; karşılaştırma için TensorRT satırlarına güvenilir.
-- Dosyalar iki tam çalıştırmanın en son halidir; `docs/LATENCY.md` aralıkları iki çalıştırmanın en düşük ve en yüksek değeridir.
+- Dosyalar iki tam çalıştırmanın en son halidir; `docs/SCRIPTS.md` aralıkları iki çalıştırmanın en düşük ve en yüksek değeridir.

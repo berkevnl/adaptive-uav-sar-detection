@@ -52,7 +52,7 @@ E5 için yalnızca temiz karolardan oluşan ayrı bir küme hazırlandı: `temiz
 - **Temizlik:** Yalnızca iyileştirme sınıflandırıcısının "net" dediği karolar alındı; sis ya da karanlık karolar dışlandı.
 - **Etiketler:** WiSARD etiketleri göz kontrolüyle incelendi. Birkaç kutunun insandan biraz büyük çizildiği görüldü ve kabul edildi. Bir karo (`0679`) insansız kabul edildi.
 - **Lisans:** WiSARD kullanımı lisans teyidi bekliyor; E5 yalnızca araştırma amaçlıdır.
-- Üretilmiş test kümesi (sisli ve karanlık, 20 görüntü) bu veri setine dahil değildir ve eğitimde kullanılmaz. Ayrıntı: [COMPARISON.md](COMPARISON.md).
+- Üretilmiş test kümesi (sisli ve karanlık, 20 görüntü) bu veri setine dahil değildir ve eğitimde kullanılmaz. Ayrıntı: [RESULTS.md](RESULTS.md).
 
 ---
 

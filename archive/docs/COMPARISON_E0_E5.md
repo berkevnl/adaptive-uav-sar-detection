@@ -42,7 +42,7 @@ yolo26s yerelde eğitilmedi: daha yüksek doğruluk sağlamadı ve yaklaşık ik
 
 ## Deney özeti
 
-Ayrıntılı metrikler: [model_results/README.md](../model_results/README.md).
+Ayrıntılı metrikler: [archive/experiments/README.md](experiments/README.md).
 
 | Deney | Değişiklik | Genel mAP50 | Karar |
 |---|---|---|---|
@@ -67,7 +67,7 @@ Amaç, iyileştirme yönteminin etkisini bozulmamış veriyle eğitilmiş bir mo
 
 ## Uyarlanabilir iyileştirme: ablasyon ve pilot
 
-Tüm sayılar ve yöntemler: [ENHANCEMENT.md](ENHANCEMENT.md). Burada karar özeti:
+Tüm sayılar ve yöntemler: [ENHANCEMENT.md](../docs/SCRIPTS.md#iyileştirme-modülleri). Burada karar özeti:
 
 | Ölçüm | Yöntem | Sonuç | Karar |
 |---|---|---|---|
@@ -137,5 +137,5 @@ Conf eşiği mAP'i değiştirmez; bir dağıtım kararıdır. Ayarlar doğrulama
 
 - Gerçek sis ve gece İHA verisi yok. Hocanın drone çekimleri bu boşluğu dolduracak; bu veri gelene kadar iyileştirme kararı kesin değil.
 - Üretilmiş pilot küme (20 görüntü) gerçek dünya performansını göstermez.
-- Gecikme Colab T4'te ölçüldü ([LATENCY.md](LATENCY.md)); İHA donanımında (ör. Jetson) ölçülmedi.
+- Gecikme Colab T4'te ölçüldü ([LATENCY.md](../docs/SCRIPTS.md#gecikme-ve-tensorrt-colab-t4)); İHA donanımında (ör. Jetson) ölçülmedi.
 - E0 + dilimleme ile E4 + dilimleme karşılaştırması yapılmadı.
