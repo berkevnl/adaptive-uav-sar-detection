@@ -67,6 +67,7 @@ scripts/
 | `evaluate.py` | Eğitilmiş modelleri doğrulama alt kümelerinde ölçer |
 | `ap50_predict_path.py` | Karo düzeyi AP50'yi `predict` yolundan hesaplar; girdi boyutu `--pad` ile belirlenir. `.pt` ve ONNX'i aynı girdide karşılaştırmak için kullanıldı ([672 bulgusu](#değerlendirme-girdisi-boyutu-672-bulgusu)) |
 | `analyze_errors.py` | Kaçan insanlar, yanlış alarmlar, koşul etkisi ve girdi boyutu analizi. `train_experiment.py` tarafından kullanılır |
+| `side_by_side.py` | Test görüntülerinde **ham** (sol, standart çalışma biçimi) ve **iyileştirilmiş** (sağ, varsayılan adaptif) girdi üzerindeki çıkarımı tek JPEG'de yan yana çizer; `--labels` ile gerçek kutuları yeşil gösterir. İyileştirme karo başına uygulandığı için sağ panelde karo birleşim izleri görülebilir |
 | `compare_models.py` | Dört modeli **tek ortak değerlendiriciyle** karşılaştırır (Ultralytics ve YOLOX aynı dilimleme, aynı AP kodu). Alt komutlar: `run` (bir model, bir küme → JSON), `report` (tablolar, eeşli bootstrap güven aralıkları), `select` (doğrulama + test bileşik skoru ve seçim kuralı). Sonuçlar: [RESULTS.md](RESULTS.md) |
 | `tiling.py` | Dilimleme çıkarımı. Alt komutlar: `compare` (tek geçiş ve dilimleme), `sweep` (conf × NMS IoU), `variants` (adım, TTA, 800 px), `map` (tam kare mAP50; `--holdout`) |
 | `tune_thresholds.py` | Doğrulama setinde ızgara aramayla bozulma eşiklerini seçer (`docs/thresholds.json`); tür doğruluğunu ve karışıklık matrisini raporlar. `select_enhancement.py` ve testler bu kuralı kullanır |
