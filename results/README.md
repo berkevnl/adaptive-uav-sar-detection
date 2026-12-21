@@ -154,7 +154,7 @@ Sis gidermenin sınırları:
 | 0,40 | 0,709 | 0,688 | 0,698 | 1,26 |
 | 0,45 | 0,689 | 0,714 | 0,701 | 1,08 |
 
-Tam tablo: [`comparison/esik_yolo26n.md`](comparison/esik_yolo26n.md). Eşiği yükseltmek yanlış alarmı yaklaşık %35–40 azaltır, recall'u 0,76'dan 0,69–0,71'e indirir. Bu bir takastır, bedava kazanç değil:
+Tam tablo: [`comparison/esik_yolo26n.md`](comparison/esik_yolo26n.md). Eşiği yükseltmek yanlış alarmı eşik 0,40'ta %32, 0,45'te %42 azaltır, recall'u 0,76'dan 0,69–0,71'e indirir. Bu bir takastır, bedava kazanç değil:
 
 - Kurtarma modu, `--conf 0.25` varsayılan: kaçan insanı en aza indirir.
 - Dengeli mod, `--conf 0.40`: yanlış alarm azalır, F1 biraz yükselir.
@@ -162,6 +162,19 @@ Tam tablo: [`comparison/esik_yolo26n.md`](comparison/esik_yolo26n.md). Eşiği y
 F1 farkı küçüktür ve 50 görüntülük testte güven aralığı hesaplanmadı. Eşik aralığı doğrulama F1 tepesinden belirlendi, test tablosu sonradan aynı yönde okundu.
 
 Yeniden üretme: `python scripts/evaluation/compare_models.py threshold --dir results/comparison --name yolo26n --out results/comparison/esik_yolo26n.md`
+
+### Boyuta göre recall
+
+Model küçük insanlarda daha çok kaçırıyor. Eşik 0,25, kutunun uzun kenarı piksel:
+
+| Küme | 16–32 px | 32–64 px | 64 px üstü |
+|---|---|---|---|
+| Doğrulama | 44/73 = 0,60 | 275/369 = 0,75 | 192/230 = 0,83 |
+| Test | yok | 65/92 = 0,71 | 84/104 = 0,81 |
+
+Tam tablo: [`comparison/boyut_recall.md`](comparison/boyut_recall.md). Önemli sınırlama: testte 32 pikselden küçük insan yok, doğrulamada da toplam 673 insanın yalnızca 73'ü bu boyutta. Küçük nesnelere yönelik bir mimari değişiklik bu veriyle testte ölçülemez; kazanç yalnızca doğrulamada görülebilir. Eşik 0,40'a çıkınca 16–32 px recall'u 0,60'tan 0,48'e düşer, yani yüksek eşik en çok küçük insanları kaçırtır.
+
+Yeniden üretme: `python scripts/evaluation/size_recall.py --weights results/training/yolo26n/weights/yolo26n_final.pt --val <yeni_dataset> --test <test-seti> --out results/comparison/boyut_recall.md`
 
 ---
 

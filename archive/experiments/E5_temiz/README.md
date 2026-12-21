@@ -4,7 +4,7 @@
 Eğitim verisi yalnızca temiz karolar (SARD/HERIDAL 1210 eğitim + WiSARD 790; doğrulama 242 + 158). Bozulmalı karo yok. Ayarlar E0 ile aynı.
 
 ## Ayarlar
-- Veri: `<sgi_datasets>\temiz_dataset`
+- Veri: `temiz_dataset`, repo dışında
 - Donanim: NVIDIA GeForce RTX 5060 Laptop GPU, Ultralytics 8.4.212
 - batch=16, close_mosaic=10, degrees=0.0, device=0, epochs=100, fliplr=0.5, flipud=0.0, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=640, mixup=0.0, mosaic=1.0, optimizer=auto, patience=20, scale=0.5, seed=42, translate=0.1, workers=4
 
