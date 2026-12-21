@@ -329,30 +329,13 @@ def main():
     stat(y, "%d ham kutu" % n_raw, "aynı kişi birden çok parçada bulunur")
     y += PH + 80
 
-    # 6) Birleştirme (gerçek kesit: en çok ham kutusu olan kişi)
+    # 6) Birleştirme: yalnızca not
     sep(y - 40)
-    left(y, 6, "Birleştirme", "Çakışan kutulardan en güvenilir olan kalır.")
-    def iou(p_, q_):
-        ix = max(0, min(p_[2], q_[2]) - max(p_[0], q_[0])); iy = max(0, min(p_[3], q_[3]) - max(p_[1], q_[1]))
-        u = (p_[2] - p_[0]) * (p_[3] - p_[1]) + (q_[2] - q_[0]) * (q_[3] - q_[1]) - ix * iy
-        return ix * iy / u if u else 0
-    groups = [[r for r in raw_boxes if iou(r, f) > 0.1] for f in boxes]
-    fi = int(np.argmax([len(g_) for g_ in groups]))
-    fb = boxes[fi]
-    cw0 = max(4.5 * (fb[2] - fb[0]), 4.5 * (fb[3] - fb[1]) * FW / FH, 90)
-    ch0 = cw0 * FH / FW
-    cx0 = min(max((fb[0] + fb[2]) / 2 - cw0 / 2, 0), FW - cw0); cy0 = min(max((fb[1] + fb[3]) / 2 - ch0 / 2, 0), FH - ch0)
-    kk = TW / cw0
-    for j, (bxs, col) in enumerate(((groups[fi], ACC), ([fb], YELLOW))):
-        xx = PX + j * (TW + GAP)
-        thumb(xx, y, crop=(cx0, cy0, cw0, ch0))
-        for b in bxs:
-            s.rect(xx + (b[0] - cx0) * kk, y + (b[1] - cy0) * kk, (b[2] - b[0]) * kk, (b[3] - b[1]) * kk, stroke=col, sw=2.5 if j == 0 else 4, op=0.85 if j == 0 else None)
-    arrow_h(s, PX + TW + 10, PX + TW + GAP - 10, y + TH / 2)
-    caption(PX, y + TH + 30, "önce: %d kutu" % len(groups[fi]))
-    caption(PX + TW + GAP, y + TH + 30, "sonra: 1 kutu")
-    stat(y, "%d → %d" % (n_raw, n_fin), "ham kutu → insan", C3, TW)
-    y += TH + 90
+    left(y, 6, "Birleştirme", "Aynı kişiye ait çakışan kutulardan en güvenilir olan kalır.")
+    s.rect(PX, y, W - 60 - PX, 110, fill="#f8fafc", stroke=LINE, sw=2, rx=14)
+    s.text(PX + 24, y + 50, "%d insan bulundu" % n_fin, 30, NAVY, "700")
+    s.text(PX + 24, y + 86, "%d ham kutu, çakışanlar elenince %d kişiye indi." % (n_raw, n_fin), 21, SLATE)
+    y += 170 + 70
 
     # 7) Çıktı
     sep(y - 40)
