@@ -1,6 +1,6 @@
 # Özgün katkılar
 
-> Hazır model ve yöntemlerin ötesinde projeye **bizim eklediğimiz** kısımlar, kanıtlarıyla. Henüz yapılmayanlar ayrı işaretli.
+> Hazır model ve yöntemlerin ötesinde projeye bizim eklediğimiz kısımlar, kanıtlarıyla. Henüz yapılmayanlar ayrı işaretli.
 
 > [!NOTE]
 > **Hazır bileşenler, özgünlük iddiası yok:** YOLO26n, YOLOv11n, YOLOv8n (Ultralytics), YOLOX-s-lite (TI), Dark Channel Prior, Koschmieder sis modeli, HERIDAL, SARD ve WiSARD veri setleri.
@@ -11,14 +11,14 @@
 
 | # | Katkı | Ne yaptık | Kanıt |
 |---|---|---|---|
-| 1 | **Sisli eğitim verisi üretimi** | Gerçek karolara parametreli sentetik sis uyguladık; her karonun hem ham hem sis giderilmiş çiftini ve `t`, `A` değerlerini kaydettik | [`scripts/data/`](../scripts/data/README.md) |
-| 2 | **Sis ölçümü ve düzeyi** | Kareyi ~1 ms'de "sisli / net" ayıran, öğrenme gerektirmeyen kural, %93,4 doğruluk. Aynı ölçüt sis yoğunluğuyla −0,94 korelasyonlu; buradan hafif / orta / yoğun düzeyi çıkarıldı | [`scripts/README.md`](../scripts/README.md#sis-ölçümü-ve-giderme) |
-| 3 | **Parça başına sis giderme + dilimleme hattı** | Eğitimle aynı 640×640 parça düzeninde ölçüm, giderme ve tespit; adım 512, NMS IoU 0,3. Tek komutla çalışır | `run.py`, `scripts/pipeline.py` |
-| 4 | **Ortak değerlendirici ve seçim yöntemi** | Dört modeli aynı kodla ölçtük; doğrulama + test bileşik skoru, eşli bootstrap güven aralığı, eşitlik bozucu sıra ve ağırlık duyarlılığı analizi | [`results/README.md`](../results/README.md) |
-| 5 | **Bağımsız, gerçek görüntülü test kümesi** | Eğitimde olmayan HERIDAL ve WiSARD görüntüleri; sis sentetik, görüntüler gerçek; hafif / orta / yoğun düzeyler ve insansız görüntüler | [`scripts/data/`](../scripts/data/README.md#test-kümesi-test-seti) |
-| 6 | **Olumsuz sonucu da raporlayan ablasyon** | Sis gidermenin ham modeli geçmediğini ölçtük; kabul kuralı önceden yazıldı. Bu yüzden standart çalışma ham görüntüdür | [`archive/docs/SURECLER_E0_AYRINTI.md`](../archive/docs/SURECLER_E0_AYRINTI.md) |
-| 7 | **Değerlendirme girdisi bulgusu** | Ultralytics `val` 640 karoyu 672'ye dolgular; aynı model 0,706 yerine 0,742 çıkıyor. İki ölçüm yolunun sayıları karıştırılmıyor | [`results/README.md`](../results/README.md#7-yöntem-notları) |
-| 8 | **HUD ve yan yana gösterim** | Çıktıda görüntü türü, sis düzeyi, insan sayısı ve iyileştirme durumu; ham ve iyileştirilmiş girdiyi tek görüntüde karşılaştıran betik | `scripts/hud.py`, `side_by_side.py` |
+| 1 | Sisli eğitim verisi üretimi | Gerçek karolara parametreli sentetik sis uyguladık; her karonun hem ham hem sis giderilmiş çiftini ve `t`, `A` değerlerini kaydettik | [`scripts/data/`](../scripts/data/README.md) |
+| 2 | Sis ölçümü ve düzeyi | Kareyi ~1 ms'de "sisli / net" ayıran, öğrenme gerektirmeyen kural, %93,4 doğruluk. Aynı ölçüt sis yoğunluğuyla −0,94 korelasyonlu; buradan hafif / orta / yoğun düzeyi çıkarıldı | [`scripts/README.md`](../scripts/README.md#sis-ölçümü-ve-giderme) |
+| 3 | Parça başına sis giderme + dilimleme hattı | Eğitimle aynı 640×640 parça düzeninde ölçüm, giderme ve tespit; adım 512, NMS IoU 0,3. Tek komutla çalışır | `run.py`, `scripts/pipeline.py` |
+| 4 | Ortak değerlendirici ve seçim yöntemi | Dört modeli aynı kodla ölçtük; doğrulama + test bileşik skoru, eşli bootstrap güven aralığı, eşitlik bozucu sıra ve ağırlık duyarlılığı analizi | [`results/README.md`](../results/README.md) |
+| 5 | Bağımsız, gerçek görüntülü test kümesi | Eğitimde olmayan HERIDAL ve WiSARD görüntüleri; sis sentetik, görüntüler gerçek; hafif / orta / yoğun düzeyler ve insansız görüntüler | [`scripts/data/`](../scripts/data/README.md#test-kümesi-test-seti) |
+| 6 | Olumsuz sonucu da raporlayan ablasyon | Sis gidermenin ham modeli geçmediğini ölçtük; kabul kuralı önceden yazıldı. Bu yüzden standart çalışma ham görüntüdür | [`archive/docs/SURECLER_E0_AYRINTI.md`](../archive/docs/SURECLER_E0_AYRINTI.md) |
+| 7 | Değerlendirme girdisi bulgusu | Ultralytics `val` 640 karoyu 672'ye dolgular; aynı model 0,706 yerine 0,742 çıkıyor. İki ölçüm yolunun sayıları karıştırılmıyor | [`results/README.md`](../results/README.md#7-yöntem-notları) |
+| 8 | HUD ve yan yana gösterim | Çıktıda görüntü türü, sis düzeyi, insan sayısı ve iyileştirme durumu; ham ve iyileştirilmiş girdiyi tek görüntüde karşılaştıran betik | `scripts/hud.py`, `side_by_side.py` |
 
 ---
 
@@ -26,11 +26,11 @@
 
 | Fikir | Gerekçe |
 |---|---|
-| **Yoğunluğa duyarlı sis giderme** | `dark` ölçütünden giderme parametresini o karenin sis yoğunluğuna göre ayarlamak; sabit parametre hafif sisi gereğinden fazla düzeltebilir |
-| **Mimari değişiklik** | P2 başlığı, SPD-Conv, NWD kaybı. Küçük insanlar için; yalnızca doğrulama ve testte kazanç gösterirse nihai modele alınır |
+| Yoğunluğa duyarlı sis giderme | `dark` ölçütünden giderme parametresini o karenin sis yoğunluğuna göre ayarlamak; sabit parametre hafif sisi gereğinden fazla düzeltebilir |
+| Mimari değişiklik | P2 başlığı, SPD-Conv, NWD kaybı. Küçük insanlar için; yalnızca doğrulama ve testte kazanç gösterirse nihai modele alınır |
 
 > [!WARNING]
-> Bunlar **denenmedi**; kazanç garantisi yoktur. Önceki deneyde sis giderme ham modeli geçemedi, bu yüzden yoğunluğa duyarlı sürümün de geçeceği varsayılmamalıdır.
+> Bunlar denenmedi; kazanç garantisi yoktur. Önceki deneyde sis giderme ham modeli geçemedi, bu yüzden yoğunluğa duyarlı sürümün de geçeceği varsayılmamalıdır.
 
 ---
 

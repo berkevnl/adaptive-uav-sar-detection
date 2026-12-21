@@ -1,6 +1,6 @@
 # Model karşılaştırması ve nihai model
 
-> Dört modeli **aynı veri, aynı bölme ve aynı değerlendiriciyle** eğittik ve ölçtük. Nihai model, doğrulama ve test sonuçlarına **birlikte** bakılarak seçildi.
+> Dört modeli aynı veri, aynı bölme ve aynı değerlendiriciyle eğittik ve ölçtük. Nihai model, doğrulama ve test sonuçlarına birlikte bakılarak seçildi.
 
 > [!IMPORTANT]
 > **Nihai model: YOLO26n.** Dört model istatistiksel olarak birbirine yakın çıktı; hiçbiri "kesin kazanan" değil. YOLO26n, doğrulama ile test arasında en tutarlı, recall'u yüksek ve sisli testte en iyi model olduğu için seçildi. Gerekçe ve sınırlar [Bölüm 4](#4-seçim) ve [Bölüm 5](#5-nihai-model)'te.
@@ -23,7 +23,7 @@ YOLOX       Aynı veri ve bölme; SGD, EMA, kosinüs öğrenme oranı, patience 
 Ölçüm       Hepsi aynı kodla: 640 karo, adım 512, NMS IoU 0,3, güven 0,25, mAP için 0,001
 ```
 
-**İki ölçüm kümesi:**
+İki ölçüm kümesi:
 
 | Küme | İçerik | Neyi ölçer |
 |---|---|---|
@@ -43,7 +43,7 @@ Test kümesinin ayrıntısı: [`scripts/data/README.md`](../scripts/data/README.
 | YOLOv11n | 0,755 [0,722–0,786] | 0,747 | 0,693 | 0,719 | 0,41 |
 | YOLO26n | 0,753 [0,718–0,787] | **0,759** | 0,701 | 0,729 | 0,40 |
 
-Doğrulamada **YOLOv8n** önde özellikle precision ve yanlış alarmda. Güven aralıkları örtüşüyor, fark kesin değil.
+Doğrulamada YOLOv8n önde özellikle precision ve yanlış alarmda. Güven aralıkları örtüşüyor, fark kesin değil.
 
 ## 3. Test sonuçları, 50 gerçek görüntü
 
@@ -63,15 +63,15 @@ Sis düzeyine göre mAP50:
 | Orta sis | 11 | **0,625** | 0,612 | 0,598 | 0,566 |
 | Yoğun sis | 8 | **0,804** | 0,681 | 0,635 | 0,728 |
 
-İnsansız 10 görüntüde yanlış alarm, görüntü başına: **YOLO26n 0,40**, YOLOv8n 0,60, YOLOX 1,00, YOLOv11n 1,30.
+İnsansız 10 görüntüde yanlış alarm, görüntü başına: YOLO26n 0,40, YOLOv8n 0,60, YOLOX 1,00, YOLOv11n 1,30.
 
-Testte **YOLO26n** önde, özellikle sisli görüntülerde. Bu kümede yalnızca 50 görüntü var; aralıklar geniş.
+Testte YOLO26n önde, özellikle sisli görüntülerde. Bu kümede yalnızca 50 görüntü var; aralıklar geniş.
 
 ---
 
 ## 4. Seçim
 
-**Ölçüt:** Her kümede mAP50, recall ve F1'in ortalaması alındı, sonra iki küme **eşit ağırlıkla** ortalandı. Aralıklar, aynı yeniden örneklenmiş görüntülerle, eşli bootstrap 2000 turla hesaplandı.
+Ölçüt: Her kümede mAP50, recall ve F1'in ortalaması alındı, sonra iki küme eşit ağırlıkla ortalandı. Aralıklar, aynı yeniden örneklenmiş görüntülerle, eşli bootstrap 2000 turla hesaplandı.
 
 | Model | Bileşik skor [%95 GA] | Lidere göre fark (%95 GA) |
 |---|---|---|
@@ -80,7 +80,7 @@ Testte **YOLO26n** önde, özellikle sisli görüntülerde. Bu kümede yalnızca
 | YOLOX-s-lite | 0,712 [0,670–0,747] | −0,014 … +0,051 |
 | YOLOv11n | 0,705 [0,670–0,737] | −0,005 … +0,054 |
 
-Fark aralıklarının hepsi 0'ı içeriyor: **dört model istatistiksel olarak ayırt edilemiyor.** Bu yüzden eşitlik bozucu sıra uygulandı:
+Fark aralıklarının hepsi 0'ı içeriyor: dört model istatistiksel olarak ayırt edilemiyor. Bu yüzden eşitlik bozucu sıra uygulandı:
 
 1. Doğrulama ile test skoru arasındaki fark küçük olan, yani daha tutarlı. Fark 0,01'den küçükse eşit sayılır.
 2. Eşitse çıkarım süresi daha düşük olan.
@@ -92,12 +92,12 @@ Fark aralıklarının hepsi 0'ı içeriyor: **dört model istatistiksel olarak a
 | YOLOv11n | 0,072 | 9,19 |
 | YOLOv8n | 0,090 | **6,69** |
 
-Çıkarım süresi: RTX 5060 Laptop GPU, tek 640×640 karo, ön işlem ve NMS dahil. **YOLO26n en tutarlı model** olduğu için seçildi.
+Çıkarım süresi: RTX 5060 Laptop GPU, tek 640×640 karo, ön işlem ve NMS dahil. YOLO26n en tutarlı model olduğu için seçildi.
 
 > [!WARNING]
 > **Seçim kuralı sonradan yazıldı.** Eşitlik bozucu sıra, üç Ultralytics modelinin sonuçları görüldükten sonra, YOLOX sonuçlarından önce belirlendi. Sonuçlardan tamamen bağımsız değildir. Ayrıca doğrulama ve test için eşit ağırlık benim seçimimdi.
 
-**Ağırlığa duyarlılık:** doğrulama ağırlığı arttıkça bileşik skor sırası:
+Ağırlığa duyarlılık: doğrulama ağırlığı arttıkça bileşik skor sırası:
 
 | Doğrulama ağırlığı | Sıra |
 |---|---|
@@ -112,13 +112,13 @@ Yalnızca doğrulamaya neredeyse tam güvenirsek YOLOv8n öne geçer.
 
 ## 5. Nihai model
 
-**YOLO26n** seçildi:
+YOLO26n seçildi:
 
-- **Genelleme:** Doğrulamadan teste en az düşen model (0,747 → 0,713). YOLOv8n 0,760 → 0,670.
-- **Recall:** Kurtarmada kaçırılan insan, yanlış alarmdan pahalıdır. YOLO26n recall'da doğrulamada 0,759 ve testte 0,760 ile üst sıralarda.
-- **Sisli test:** Yoğun sislide mAP50 0,804, ikinci en iyi 0,728. İnsansız görüntülerde en az yanlış alarm.
+- Genelleme: Doğrulamadan teste en az düşen model (0,747 → 0,713). YOLOv8n 0,760 → 0,670.
+- Recall: Kurtarmada kaçırılan insan, yanlış alarmdan pahalıdır. YOLO26n recall'da doğrulamada 0,759 ve testte 0,760 ile üst sıralarda.
+- Sisli test: Yoğun sislide mAP50 0,804, ikinci en iyi 0,728. İnsansız görüntülerde en az yanlış alarm.
 
-**Sınırlar:**
+Sınırlar:
 
 - Fark istatistiksel olarak anlamlı değil. "En iyi model" değil, "makul ve savunulabilir seçim" denmeli.
 - YOLOv8n doğrulamada daha iyi, precision ve yanlış alarmda, ve daha hızlı: 6,7 ms. Testin küçüklüğü bunu tersine çeviremez.
@@ -143,10 +143,10 @@ YOLOX'un sayıları kendi COCO değerlendiricisindendir; diğerleriyle doğrudan
 
 ## 7. Yöntem notları
 
-- **Neden ortak değerlendirici:** Ultralytics `val` ve YOLOX'un COCO değerlendirmesi AP'yi biraz farklı hesaplar. Hepsi aynı kodla ölçüldü: `scripts/evaluation/compare_models.py`.
-- **672 girdi bulgusu:** Ultralytics `val`, 640×640 karoyu 672×672'ye gri dolguyla taşır. Aynı model 640 düz girdide 0,706, 672'de 0,742 veriyor E0 modeliyle ölçüldü. Bu yüzden eğitim çıktısı sayıları (Bölüm 6) ortak değerlendiricinin sayılarından (Bölüm 2) yüksek çıkar. Sistem gerçekte 640 düz girdiyle çalışır.
-- **YOLOX eşit koşulda değil:** Parametresi 3,5 kat fazla, eğitim tarifi farklı: SGD, EMA, patience yok. Adil bir mimari karşılaştırması değil, hazır tarifleriyle bir karşılaştırmadır.
-- **Güven aralıkları** görüntüler yeniden örneklenerek hesaplandı; eğitim tekrarının varyansını içermez.
+- Neden ortak değerlendirici: Ultralytics `val` ve YOLOX'un COCO değerlendirmesi AP'yi biraz farklı hesaplar. Hepsi aynı kodla ölçüldü: `scripts/evaluation/compare_models.py`.
+- 672 girdi bulgusu: Ultralytics `val`, 640×640 karoyu 672×672'ye gri dolguyla taşır. Aynı model 640 düz girdide 0,706, 672'de 0,742 veriyor E0 modeliyle ölçüldü. Bu yüzden eğitim çıktısı sayıları (Bölüm 6) ortak değerlendiricinin sayılarından (Bölüm 2) yüksek çıkar. Sistem gerçekte 640 düz girdiyle çalışır.
+- YOLOX eşit koşulda değil: Parametresi 3,5 kat fazla, eğitim tarifi farklı: SGD, EMA, patience yok. Adil bir mimari karşılaştırması değil, hazır tarifleriyle bir karşılaştırmadır.
+- Güven aralıkları görüntüler yeniden örneklenerek hesaplandı; eğitim tekrarının varyansını içermez.
 
 ---
 
