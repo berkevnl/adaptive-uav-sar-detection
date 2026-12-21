@@ -143,7 +143,7 @@ Ayrıntı: [docs/SCRIPTS.md](docs/SCRIPTS.md#uçtan-uca-hat)
 run.py              Tek komutla çalıştırma
 weights/            Ana model ağırlığı (e0_best.pt)
 scripts/            Ana süreç betikleri (ayrıntı: scripts/README.md)
-results/            Model karşılaştırma ham çıktıları, eğitim çıktıları, T4 gecikme
+results/            Model karşılaştırma ham çıktıları, eğitim çıktıları
 docs/               Dokümanlar
 tests/              Birim testleri
 archive/            Ana süreç dışı deneyler ve yardımcı betikler
@@ -183,7 +183,7 @@ HERIDAL ve SARD kendi lisanslarına tabidir. WiSARD ve Cyprus verileri eğitimde
 | H1 · Veri seti ve sentetik bozulma | Tamamlandı |
 | H2 · İyileştirme modülleri ve bozulma analizi | Tamamlandı. Tür doğruluğu %93,4; eşikler gerçek veride doğrulanmadı |
 | H3 · Model eğitimi ve ablasyon | yolo26n seçildi (Colab). E0–E5 ve iyileştirme ablasyonu tamamlandı |
-| H4 · Uçtan uca hat ve gecikme | Tamamlandı (kısmen). Hat tamam; T4'te gecikme hedefi karşılandı (ham 4,7 ms, iyileştirmeli en kötü yol ~19–24 ms). FP16/TensorRT doğruluk kaybı yok (aynı 640 girdide `.pt` 0,7062, TensorRT 0,7060); karo mAP50 değerleri 672 girdili `val` ile ölçüldü (640 düz girdide E0 0,706). Ayrıntı: [SCRIPTS.md](docs/SCRIPTS.md#gecikme-ve-tensorrt-colab-t4) |
+| H4 · Uçtan uca hat | Tamamlandı. Hat çalışıyor (`run.py`); karo mAP50 değerleri ölçüm yoluna bağlıdır, ayrıntı: [SCRIPTS.md](docs/SCRIPTS.md#değerlendirme-girdisi-boyutu-672-bulgusu) |
 | H5 · Kendi test seti | Kısmen. Üretilmiş 20 görüntülük pilot tamamlandı; gerçek drone verisi bekleniyor |
 | H6 · Raporlama ve açık kaynak | Sürüyor |
 
@@ -195,7 +195,7 @@ HERIDAL ve SARD kendi lisanslarına tabidir. WiSARD ve Cyprus verileri eğitimde
 - Gerçek sis ve gece İHA verisi yok. Üretilmiş pilot küme gerçek dünya performansını göstermez.
 - İyileştirmenin tespite katkısı ablasyonda kanıtlanamadı; ana sistem ham modeldir.
 - Bozulma eşikleri sentetik sis ve karanlıkla ayarlandı. Net karelerde hatalar bölgeye bağlı (HERIDAL BRS: gölgeli güneşli sahneler karanlık sanılıyor). Karma bozulma (sis + karanlık) kapsam dışıdır.
-- Gecikme Colab T4'te ölçüldü (hedef ≤ 33 ms karşılandı) ama İHA donanımında (ör. Jetson) ölçülmedi. Karo düzeyi mAP50 değerleri Ultralytics `val`'ın 672×672 dolgulu girdisiyle ölçüldü; sistemin kullandığı 640×640 düz girdide E0'ın genel karo mAP50'si 0,706'dır ([SCRIPTS.md](docs/SCRIPTS.md#gecikme-ve-tensorrt-colab-t4)).
+- Karo düzeyi mAP50 değerleri Ultralytics `val`'ın 672×672 dolgulu girdisiyle ölçülür; sistemin kullandığı 640×640 düz girdide sayılar farklıdır ([SCRIPTS.md](docs/SCRIPTS.md#değerlendirme-girdisi-boyutu-672-bulgusu)).
 - Karo düzeyi ve tam kare ölçümleri birbiriyle karşılaştırılamaz.
 
 ---
@@ -211,7 +211,7 @@ Henüz belirlenmedi. Veri setlerinin lisansları ayrıdır.
 | Doküman | Ne anlatır |
 |---|---|
 | [SOZLUK.md](docs/SOZLUK.md) | Kullanılan terimler (mAP50, recall, karo, NMS, ablasyon…) |
-| [SCRIPTS.md](docs/SCRIPTS.md) | Tüm betikler; uçtan uca hat, iyileştirme, bozulma analizi, hata analizi, gecikme |
+| [SCRIPTS.md](docs/SCRIPTS.md) | Tüm betikler; uçtan uca hat, iyileştirme, bozulma analizi, hata analizi, 672 girdi bulgusu |
 | [RESULTS.md](docs/RESULTS.md) | Dört modelin karşılaştırması ve nihai model seçimi (hazırlanıyor) |
 | [DATASET.md](docs/DATASET.md) | Veri setleri, bölmeler, temiz veri seti |
 | [results/README.md](results/README.md) | Ham sonuç klasörleri |
