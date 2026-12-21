@@ -162,10 +162,10 @@ def main():
     s.text(60, y, "Hazırlık", 38, NAVY, "700"); s.text(250, y - 2, "bir kez yapılır", 26, MUTED)
     y += 40
     cards = [("Veri", "SARD + HERIDAL", ["2.750 eğitim karosu", "550 doğrulama karosu"]),
-             ("Sentetik sis", "Koschmieder modeli", ["temiz ve sisli karolar", "t = 0,3 – 0,8"]),
+             ("Sentetik sis", "Koschmieder modeli", ["1.210 temiz karo", "1.540 sisli karo"]),
              ("Eğitim", "4 model, aynı ayar", ["YOLO26n · YOLOv11n", "YOLOv8n · YOLOX-s-lite"]),
              ("Karşılaştırma", "tek ortak ölçüm", ["doğrulama: 550 karo", "test: 50 gerçek görüntü"]),
-             ("Seçim", a.model, ["bileşik skor", "weights/yolo26n_final.pt"])]
+             ("Seçim", a.model, ["doğrulama + test skoru", "en tutarlı model"])]
     cw_, gap = 304, 50
     for i, (tt, sub, lines) in enumerate(cards):
         x = 60 + i * (cw_ + gap)
@@ -209,152 +209,185 @@ def main():
         for ln in lines:
             s.text(RX + 24, yy_, ln, 22, SLATE); yy_ += 32
 
+    TW, GAP = 340, 50                      # küçük görüntü satırı (2. 3. 6. adım)
+    TH = TW * FH / FW
+
+    def thumb(x, y0, ref="photo", sw_=None, sh_=None, crop=None, stroke=LINE, swd=2):
+        """Küçük görüntü: tüm kare ya da crop=(x0, y0, w, h) bölgesi, TW×TH kutuda."""
+        cid = s.uid("c")
+        s.defs.append('<clipPath id="%s"><rect x="%.1f" y="%.1f" width="%d" height="%.1f" rx="10"/></clipPath>' % (cid, x, y0, TW, TH))
+        if crop:
+            cx0, cy0, cw0, ch0 = crop
+            kx = TW / cw0
+            tr = "translate(%.1f,%.1f) scale(%.5f)" % (x - cx0 * kx, y0 - cy0 * kx, kx)
+        else:
+            sw_, sh_ = sw_ or FW, sh_ or FH
+            tr = "translate(%.1f,%.1f) scale(%.5f,%.5f)" % (x, y0, TW / sw_, TH / sh_)
+        s.add('<g clip-path="url(#%s)"><use href="#%s" transform="%s"/></g>' % (cid, ref, tr))
+        s.rect(x, y0, TW, TH, stroke=stroke, sw=swd, rx=10)
+
+    def caption(x, y0, txt, col=MUTED, w=TW):
+        s.text(x + w / 2, y0, txt, 20, col, "600", "middle")
+
+    C3 = PX + 2 * (TW + GAP)               # üçüncü sütun: sağ kenar RX + RW ile aynı
+
+    def stat(y0, big, small, x=None, w=None):
+        x, w = x or RX, w or RW
+        s.rect(x, y0, w, 110, fill="#f8fafc", stroke=LINE, sw=2, rx=14)
+        s.text(x + 24, y0 + 50, big, 30, NAVY, "700")
+        s.text(x + 24, y0 + 84, small, 20, SLATE)
+
+    def left(y0, n, title, body):
+        step_head(y0, n, title)
+        s.para(60, y0 + 100, body, 34)
+
     # 1) Görüntü
-    step_head(y, 1, "Görüntü")
-    s.para(60, y + 100, "Fotoğraf, klasör ya da video.", 34)
+    left(y, 1, "Görüntü", "Fotoğraf, klasör ya da video.")
     s.photo(PX, y, PW)
-    lw = 14 + 11.5 * len("%d × %d piksel" % (FW, FH))
-    s.rect(PX + 14, y + 14, lw, 36, fill="#0f172a", rx=8, op=0.8)
-    s.text(PX + 14 + lw / 2, y + 39, "%d × %d piksel" % (FW, FH), 20, "white", "600", "middle")
-    note(y, 150, ["python run.py <kaynak>"], "Komut")
-    y += PH + 70
+    stat(y, "%d × %d" % (FW, FH), "örnek görüntü, hafif sisli")
+    s.rect(RX, y + 130, RW, 76, fill=NAVY, rx=14)
+    s.text(RX + 24, y + 177, "python run.py <kaynak>", 22, "white", "600", family=MONO)
+    y += PH + 80
 
     # 2) Sis ölçümü
-    sep(y - 35)
-    step_head(y, 2, "Sis ölçümü")
-    s.para(60, y + 100, "Kare küçültülür ve karanlık kanal haritasından tek bir sayı okunur: dark.", 34)
-    s.para(60, y + 230, "Sis her yere aynı parlaklığı eklediği için dark yükselir.", 34, fill=MUTED)
-    tw = 330; th = tw * FH / FW
-    xs3 = [PX, PX + tw + 55, PX + 2 * (tw + 55)]
-    s.photo(xs3[0], y, tw)
-    for xx, ref, sw_, sh_ in ((xs3[1], "small", 480, 360), (xs3[2], "dmap", 480, 360)):
-        cid = s.uid("c")
-        s.defs.append('<clipPath id="%s"><rect x="%.1f" y="%.1f" width="%d" height="%.1f" rx="10"/></clipPath>' % (cid, xx, y, tw, th))
-        s.add('<g clip-path="url(#%s)"><use href="#%s" transform="translate(%.1f,%.1f) scale(%.5f,%.5f)"/></g>' % (cid, ref, xx, y, tw / sw_, th / sh_))
-        s.rect(xx, y, tw, th, stroke=LINE, sw=2, rx=10)
-    for xx, lab in zip(xs3, ("görüntü", "160×120", "karanlık kanal haritası")):
-        s.text(xx + tw / 2, y + th + 30, lab, 20, MUTED, anchor="middle")
-    arrow_h(s, xs3[0] + tw + 8, xs3[1] - 8, y + th / 2)
-    arrow_h(s, xs3[1] + tw + 8, xs3[2] - 8, y + th / 2)
-    gy = y + th + 120
-    gx, gw, vmax = PX, 1120, 0.8
+    sep(y - 40)
+    left(y, 2, "Sis ölçümü", "Karanlık kanal ölçülür. Sis bu değeri yükseltir.")
+    xs3 = [PX, PX + TW + GAP, PX + 2 * (TW + GAP)]
+    thumb(xs3[0], y)
+    thumb(xs3[1], y, "small", 480, 360)
+    thumb(xs3[2], y, "dmap", 480, 360)
+    for xx, lab in zip(xs3, ("görüntü", "160 × 120", "karanlık kanal")):
+        caption(xx, y + TH + 30, lab)
+    for i in range(2):
+        arrow_h(s, xs3[i] + TW + 10, xs3[i + 1] - 10, y + TH / 2)
+    gy = y + TH + 105
+    gx, gw, vmax = PX, 3 * TW + 2 * GAP, 0.8
+    s.text(gx, gy - 40, "Sis düzeyi", 20, MUTED, "600")
     X = lambda v: gx + gw * v / vmax
-    s.text(gx, gy - 34, "dark = %.2f" % feats["dark"], 30, NAVY, "700")
     segs = [(0, THRESHOLDS["t_haze"], "#e2e8f0", "Net", NAVY), (THRESHOLDS["t_haze"], FOG_LEVEL_EDGES[0], "#cbd5e1", "Hafif", NAVY),
             (FOG_LEVEL_EDGES[0], FOG_LEVEL_EDGES[1], "#94a3b8", "Orta", "white"), (FOG_LEVEL_EDGES[1], vmax, "#64748b", "Yoğun", "white")]
     for v0, v1, col, lab, tc in segs:
-        s.rect(X(v0), gy, X(v1) - X(v0), 46, fill=col)
-        s.text((X(v0) + X(v1)) / 2, gy + 31, lab, 22, tc, "600", "middle")
-    for v in (0, THRESHOLDS["t_haze"], FOG_LEVEL_EDGES[0], FOG_LEVEL_EDGES[1], vmax):
-        s.text(X(v), gy + 76, ("%.2f" % v).replace(".", ","), 19, MUTED, anchor="middle")
+        s.rect(X(v0), gy, X(v1) - X(v0), 40, fill=col)
+        s.text((X(v0) + X(v1)) / 2, gy + 27, lab, 20, tc, "600", "middle")
+    for v in (THRESHOLDS["t_haze"], FOG_LEVEL_EDGES[0], FOG_LEVEL_EDGES[1]):
+        s.text(X(v), gy + 66, ("%.2f" % v).replace(".", ","), 18, MUTED, anchor="middle")
     mx = X(min(feats["dark"], vmax))
-    s.add('<path d="M%.1f,%.1f l-13,-22 l26,0 z" fill="%s"/>' % (mx, gy - 4, ACC))
-    s.line(mx, gy - 4, mx, gy + 46, ACC, 4)
-    ry = gy + 110
-    s.rect(gx, ry, 330, 60, fill=NAVY, rx=12)
-    s.text(gx + 165, ry + 40, cond_text, 28, "white", "700", "middle")
-    s.text(gx + 360, ry + 26, "0,21 üstü sisli. 0,40 ve 0,53 düzeyleri ayırır.", 21, SLATE)
-    s.text(gx + 360, ry + 54, "Düzey yalnızca etikettir, tespiti değiştirmez.", 21, SLATE)
-    s.text(gx, ry + 108, "Test kümesinde sisli/net 40/40, düzey 25/30 doğru. Hatalar komşu düzeye kayıyor.", 20, MUTED)
-    y = max(ry + 150, y + 330)
+    s.add('<path d="M%.1f,%.1f l-12,-20 l24,0 z" fill="%s"/>' % (mx, gy - 6, ACC))
+    s.text(mx, gy - 34, ("dark = %.2f" % feats["dark"]).replace(".", ","), 22, ACC, "700", "middle")
+    ry = gy + 100
+    s.rect(PX, ry, 300, 56, fill=NAVY, rx=12)
+    s.text(PX + 150, ry + 37, cond_text, 25, "white", "700", "middle")
+    s.text(PX + 330, ry + 36, "Test kümesi doğruluğu:  sisli/net 40/40  ·  sis düzeyi 25/30", 21, SLATE)
+    y = ry + 56 + 80
 
     # 3) Sis giderme
-    sep(y - 30)
-    step_head(y, 3, "Sis giderme")
-    s.para(60, y + 100, "İsteğe bağlı. Varsayılan olarak yapılmaz, model ham görüntüyle çalışır.", 34)
-    s.photo(PX, y, PW)
-    s.text(PX + 14, y + PH + 34, "ham görüntü modele gider", 21, SLATE, "600")
-    note(y, 190, ["python run.py <kaynak>", "  --enhance adaptive", "her parçaya Fast DCP"], "Açmak için")
-    y += PH + 90
+    sep(y - 40)
+    left(y, 3, "Sis giderme", "İsteğe bağlı. Varsayılan olarak kapalıdır.")
+    thumb(PX, y, stroke=NAVY, swd=4)
+    thumb(PX + TW + GAP, y, "enh", stroke=LINE)
+    caption(PX, y + TH + 30, "ham · varsayılan", NAVY)
+    caption(PX + TW + GAP, y + TH + 30, "Fast DCP · isteğe bağlı")
+    s.rect(C3, y, TW, 110, fill="#f8fafc", stroke=LINE, sw=2, rx=14)
+    s.text(C3 + 24, y + 48, "Açmak için", 20, MUTED, "600")
+    s.text(C3 + 24, y + 84, "--enhance adaptive", 22, NAVY, "600", family=MONO)
+    y += TH + 90
 
     # 4) Parçalara bölme
     sep(y - 40)
-    step_head(y, 4, "Parçalara bölme")
-    s.para(60, y + 100, "Görüntü 640×640 parçalara bölünür. Parçalar %20 üst üste biner, sınırdaki kişi kaçmaz.", 34)
+    left(y, 4, "Parçalara bölme", "640 × 640 parçalar, %20 üst üste biner.")
     s.photo(PX, y, PW)
     P, k = ov(PX, y, PW)
-    for (tx, ty_) in tiles:
-        px_, py_ = P(tx, ty_)
-        s.rect(px_, py_, TILE * k, TILE * k, fill=ACC, op=0.10)
-        s.rect(px_, py_, TILE * k, TILE * k, stroke="white", sw=2.5)
-    note(y, 120, ["her biri 640×640 piksel"], "%d × %d = %d parça" % (len(xs), len(ys), len(tiles)))
     zi = next((i for i, (tx, ty_) in enumerate(tiles) if any(tx <= (b[0] + b[2]) / 2 < tx + TILE and ty_ <= (b[1] + b[3]) / 2 < ty_ + TILE for b in boxes)), 0)
-    tx, ty_ = tiles[zi]
-    zx, zy, zs = RX, y + 160, RW
-    zcid = s.uid("z")
-    s.defs.append('<clipPath id="%s"><rect x="%d" y="%d" width="%d" height="%d" rx="10"/></clipPath>' % (zcid, zx, zy, zs, zs))
-    s.add('<g clip-path="url(#%s)"><use href="#photo" transform="translate(%.1f,%.1f) scale(%.5f)"/></g>' % (zcid, zx - tx * zs / TILE, zy - ty_ * zs / TILE, zs / TILE))
-    s.rect(zx, zy, zs, zs, stroke=ACC, sw=4, rx=10)
-    px_, py_ = P(tx, ty_)
+    for i, (tx, ty_) in enumerate(tiles):
+        px_, py_ = P(tx, ty_)
+        if i != zi:
+            s.rect(px_ + 2, py_ + 2, TILE * k - 4, TILE * k - 4, stroke="white", sw=2, op=0.85, dash="8 6")
+    px_, py_ = P(*tiles[zi])
+    s.rect(px_, py_, TILE * k, TILE * k, fill=ACC, op=0.18)
     s.rect(px_, py_, TILE * k, TILE * k, stroke=ACC, sw=4)
-    s.text(zx + zs / 2, zy + zs + 30, "modele giren bir parça", 20, MUTED, anchor="middle")
-    y += max(PH, 160 + zs + 50) + 70
+    stat(y, "%d × %d = %d parça" % (len(xs), len(ys), len(tiles)), "her biri 640 × 640 piksel")
+    # parçaların kendisi (gerçek kesitler)
+    gx0, gy0, cell, g = RX, y + 130, (RW - 3 * 10) / 4, 10
+    for i, (tx, ty_) in enumerate(tiles):
+        r_, c_ = divmod(i, len(xs))
+        cx_, cy_ = gx0 + c_ * (cell + g), gy0 + r_ * (cell + g)
+        cid = s.uid("t")
+        s.defs.append('<clipPath id="%s"><rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="6"/></clipPath>' % (cid, cx_, cy_, cell, cell))
+        s.add('<g clip-path="url(#%s)"><use href="#photo" transform="translate(%.1f,%.1f) scale(%.5f)"/></g>' % (cid, cx_ - tx * cell / TILE, cy_ - ty_ * cell / TILE, cell / TILE))
+        s.rect(cx_, cy_, cell, cell, stroke=ACC if i == zi else LINE, sw=4 if i == zi else 1.5, rx=6)
+    caption(RX, gy0 + 2 * cell + g + 30, "modele giren parçalar", w=RW)
+    y += PH + 80
 
     # 5) Tespit
     sep(y - 40)
-    step_head(y, 5, "İnsan tespiti")
-    s.para(60, y + 100, "%s her parçada insan arar. Güveni 0,25'in altındaki kutular atılır." % a.model, 34)
+    left(y, 5, "İnsan tespiti", "%s her parçada insan arar. Güveni 0,25 altı kutular atılır." % a.model)
     s.photo(PX, y, PW)
     P, k = ov(PX, y, PW)
     for b, sc in zip(raw_boxes, raw_scores):
         x1, y1 = P(b[0], b[1]); x2, y2 = P(b[2], b[3])
-        s.rect(x1, y1, x2 - x1, y2 - y1, stroke=ACC, sw=3)
-        s.rect(x1, y1 - 24, 50, 22, fill=ACC, rx=4)
-        s.text(x1 + 25, y1 - 7, ("%.2f" % sc).replace(".", ","), 16, "white", "700", "middle")
-    note(y, 130, ["her kutunun yanında güven skoru"], "%d ham kutu" % n_raw)
-    y += PH + 70
+        s.rect(x1, y1, x2 - x1, y2 - y1, stroke=ACC, sw=2.5)
+    stat(y, "%d ham kutu" % n_raw, "aynı kişi birden çok parçada bulunur")
+    y += PH + 80
 
-    # 6) Birleştirme
+    # 6) Birleştirme (gerçek kesit: en çok ham kutusu olan kişi)
     sep(y - 40)
-    step_head(y, 6, "Birleştirme")
-    s.para(60, y + 100, "Aynı kişiye ait çakışan kutulardan en güvenilir olan kalır.", 34)
-    s.photo(PX, y, PW)
-    P, k = ov(PX, y, PW)
-    for b in boxes:
-        x1, y1 = P(b[0], b[1]); x2, y2 = P(b[2], b[3])
-        s.rect(x1, y1, x2 - x1, y2 - y1, stroke=YELLOW, sw=4)
-    note(y, 130, ["%d insan" % n_fin], "%d kutu  →  %d kutu" % (n_raw, n_fin))
-    mx0, my0 = RX, y + 170
-    s.rect(mx0, my0, RW, 200, fill="white", stroke=LINE, sw=2, rx=14)
-    s.rect(mx0 + 40, my0 + 40, 90, 90, stroke=ACC, sw=3)
-    s.rect(mx0 + 66, my0 + 66, 90, 90, stroke=ACC, sw=3)
-    arrow_h(s, mx0 + 175, mx0 + 235, my0 + 100)
-    s.rect(mx0 + 270, my0 + 55, 90, 90, stroke=YELLOW, sw=5)
-    s.text(mx0 + RW / 2, my0 + 184, "en güvenilir kalır", 19, MUTED, anchor="middle")
-    y += max(PH, 380) + 70
+    left(y, 6, "Birleştirme", "Çakışan kutulardan en güvenilir olan kalır.")
+    def iou(p_, q_):
+        ix = max(0, min(p_[2], q_[2]) - max(p_[0], q_[0])); iy = max(0, min(p_[3], q_[3]) - max(p_[1], q_[1]))
+        u = (p_[2] - p_[0]) * (p_[3] - p_[1]) + (q_[2] - q_[0]) * (q_[3] - q_[1]) - ix * iy
+        return ix * iy / u if u else 0
+    groups = [[r for r in raw_boxes if iou(r, f) > 0.1] for f in boxes]
+    fi = int(np.argmax([len(g_) for g_ in groups]))
+    fb = boxes[fi]
+    cw0 = max(4.5 * (fb[2] - fb[0]), 4.5 * (fb[3] - fb[1]) * FW / FH, 90)
+    ch0 = cw0 * FH / FW
+    cx0 = min(max((fb[0] + fb[2]) / 2 - cw0 / 2, 0), FW - cw0); cy0 = min(max((fb[1] + fb[3]) / 2 - ch0 / 2, 0), FH - ch0)
+    kk = TW / cw0
+    for j, (bxs, col) in enumerate(((groups[fi], ACC), ([fb], YELLOW))):
+        xx = PX + j * (TW + GAP)
+        thumb(xx, y, crop=(cx0, cy0, cw0, ch0))
+        for b in bxs:
+            s.rect(xx + (b[0] - cx0) * kk, y + (b[1] - cy0) * kk, (b[2] - b[0]) * kk, (b[3] - b[1]) * kk, stroke=col, sw=2.5 if j == 0 else 4, op=0.85 if j == 0 else None)
+    arrow_h(s, PX + TW + 10, PX + TW + GAP - 10, y + TH / 2)
+    caption(PX, y + TH + 30, "önce: %d kutu" % len(groups[fi]))
+    caption(PX + TW + GAP, y + TH + 30, "sonra: 1 kutu")
+    stat(y, "%d → %d" % (n_raw, n_fin), "ham kutu → insan", C3, TW)
+    y += TH + 90
 
     # 7) Çıktı
     sep(y - 40)
-    step_head(y, 7, "Çıktı")
-    s.para(60, y + 100, "Kutular ve bilgi etiketi görüntüye çizilir.", 34)
+    left(y, 7, "Çıktı", "Kutular ve bilgi etiketi görüntüye çizilir.")
     s.photo(PX, y, PW)
     P, k = ov(PX, y, PW)
     for b in boxes:
         x1, y1 = P(b[0], b[1]); x2, y2 = P(b[2], b[3])
         s.rect(x1, y1, x2 - x1, y2 - y1, stroke=YELLOW, sw=4)
-    hx, hy, hh = PX + 14, y + 14, 48
+    hx, hy, hh = PX + 14, y + 14, 46
     dotc = {"hafif": "#fde047", "orta": "#fb923c", "yoğun": "#ef4444", "temiz": "#4ade80"}[cond_key]
-    segs = [(cond_text, "white", 150), ("İnsan: %d" % n_fin, "#fde047", 100), ("İyileştirme: yok", "#cbd5e1", 165)]
-    s.rect(hx, hy, 34 + sum(w for *_, w in segs) + 40, hh, fill="#111827", rx=8, op=0.88)
+    segs = [(cond_text, "white", 140), ("İnsan: %d" % n_fin, "#fde047", 92), ("İyileştirme: yok", "#cbd5e1", 160)]
+    s.rect(hx, hy, 34 + sum(w for *_, w in segs) + 44, hh, fill="#111827", rx=8, op=0.9)
     s.add('<circle cx="%d" cy="%d" r="7" fill="%s"/>' % (hx + 20, hy + hh / 2, dotc))
     cx_ = hx + 36
     for i, (tt, c, w_) in enumerate(segs):
-        s.text(cx_, hy + 31, tt, 19, c, "700")
+        s.text(cx_, hy + 30, tt, 18, c, "700")
         cx_ += w_ + 12
         if i < 2:
             s.line(cx_ - 8, hy + 11, cx_ - 8, hy + hh - 11, "#4b5563", 2)
             cx_ += 10
-    note(y, 190, ["1  görüntü türü ve sis düzeyi", "2  bulunan insan sayısı", "3  sis giderme durumu"], "Etiket")
-    s.rect(RX, y + 215, RW, 150, fill="#f8fafc", stroke=LINE, sw=2, rx=14)
-    s.text(RX + 24, y + 258, "Dosyalar", 22, MUTED, "600")
+    s.rect(RX, y, RW, 200, fill="#f8fafc", stroke=LINE, sw=2, rx=14)
+    for j, (k1, k2) in enumerate(((cond_text, "görüntü türü"), ("İnsan: %d" % n_fin, "bulunan insan"), ("İyileştirme", "sis giderme durumu"))):
+        s.text(RX + 24, y + 50 + j * 54, k1, 21, NAVY, "700")
+        s.text(RX + RW - 24, y + 50 + j * 54, k2, 20, SLATE, anchor="end")
+    s.rect(RX, y + 220, RW, PH - 220, fill="#f8fafc", stroke=LINE, sw=2, rx=14)
+    s.text(RX + 24, y + 262, "Çıktı dosyaları", 20, MUTED, "600")
     for j, f in enumerate(("<kare>.jpg", "detections.csv", "ozet.txt")):
-        s.text(RX + 24, y + 296 + j * 30, f, 21, NAVY, "600", family=MONO)
+        s.text(RX + 24, y + 300 + j * 36, f, 21, NAVY, "600", family=MONO)
     y += PH + 70
 
     # ---------------- alt bilgi
     s.rect(60, y, W - 120, 80, fill="#f1f5f9", rx=14)
-    s.text(W / 2, y + 36, "Bu örnekte toplam süre %.0f ms, %d parça, RTX 5060 Laptop." % (info["total_ms"], len(tiles)), 23, NAVY, "600", "middle")
-    s.text(W / 2, y + 64, "Şemadaki değerler bu görüntüden docs/img/make_schema.py ile hesaplandı.", 19, MUTED, anchor="middle")
+    s.text(W / 2, y + 36, "Toplam süre %.0f ms · %d parça · RTX 5060 Laptop" % (info["total_ms"], len(tiles)), 23, NAVY, "600", "middle")
+    s.text(W / 2, y + 64, "Tüm değerler bu görüntüden hesaplandı: docs/img/make_schema.py", 19, MUTED, anchor="middle")
     H = y + 130
 
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" role="img" '
