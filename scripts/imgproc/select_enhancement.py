@@ -21,7 +21,7 @@ import numpy as np
 from imgproc.analyze import analyze
 from imgproc.enhance import fast_dcp, lab_clahe
 
-# Eşikler evaluation/tune_thresholds.py ile doğrulama setinde arandı (docs/thresholds.json).
+# Eşikler evaluation/tune_thresholds.py ile doğrulama setinde arandı (scripts/evaluation/thresholds.json).
 # Sentetik bozulmayla ayarlandı; değiştirirsen tune_thresholds.py'yi yeniden çalıştır.
 THRESHOLDS = {
     "t_haze": 0.21,   # dark >= t_haze  -> sis

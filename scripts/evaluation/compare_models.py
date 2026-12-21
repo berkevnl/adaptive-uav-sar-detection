@@ -308,7 +308,7 @@ def cmd_select(a):
         lines.append("Lider, tüm modellerden istatistiksel olarak ayrılıyor; seçim: **%s**." % winner)
     else:
         lines += ["Fark aralığı 0'ı içeren (ayırt edilemeyen) modeller: %s." % ", ".join(ties), "",
-                  "Eşitlik bozucu sıra (bu sıra Ultralytics sonuçları görüldükten sonra, YOLOX sonuçlarından önce belirlendi; bkz. docs/RESULTS.md):",
+                  "Eşitlik bozucu sıra (bu sıra Ultralytics sonuçları görüldükten sonra, YOLOX sonuçlarından önce belirlendi; bkz. results/README.md):",
                   "1. Doğrulama ile test skoru arasındaki fark küçük olan (daha tutarlı); fark 0,01'den az ise eşit sayılır.",
                   "2. Eşitse tek 640×640 karede daha düşük çıkarım süresi.", "",
                   "| Model | Doğrulama–test farkı | Çıkarım (ms, medyan) |", "|---|---|---|"]

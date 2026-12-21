@@ -17,7 +17,7 @@ Sis, pus ve düşük ışık altında çekilmiş İHA görüntülerinde küçük
 - **Opsiyonel:** Koşula göre iyileştirme (sis için Fast DCP, düşük ışık için LAB-CLAHE). Ölçümlerde ana sistemi geçemediği için varsayılan değildir.
 - **Kapsam:** Yalnızca görünür bant (RGB). Termal görüntüleme ve hareket bulanıklığı kapsam dışındadır.
 
-![Koşullar](docs/conditions.jpg)
+![Koşullar](scripts/data/conditions.jpg)
 
 ---
 
@@ -45,7 +45,7 @@ Nihai yapılandırma: **E0 (yolo26n) · 640×640 karolar · adım 512 · NMS IoU
 | Temiz veriyle eğitim (E5) | Genel mAP50 0,579; E0'ın gerisinde | Araştırma modeli |
 | Üretilmiş test kümesi (20 görüntü, 10 sisli + 10 karanlık) | Füzyon sisli karelerde +0,034 (tek karşılaştırmada); karanlıkta ham ile eşit | Doğrulanmadı, deneysel |
 
-Ayrıntılar: [docs/SCRIPTS.md](docs/SCRIPTS.md#iyileştirme-modülleri) · [eski karşılaştırma](archive/docs/COMPARISON_E0_E5.md)
+Ayrıntılar: [scripts/README.md](scripts/README.md#iyileştirme-modülleri) · [eski karşılaştırma](archive/docs/COMPARISON_E0_E5.md)
 
 > **Önemli:** Üretilmiş test kümesi yapay zekâ aracıyla üretilip elle etiketlendi. Gerçek sis ve gece verisi değildir; gerçek dünya performansı hakkında kanıt sağlamaz. Gerçek drone çekimleriyle doğrulama bir sonraki adımdır.
 
@@ -133,7 +133,7 @@ Kare → Analiz (160×120, ~1 ms) → Koşul kararı → İyileştirme (her karo
 4. **Dilimleme:** 640×640 karolar, adım 512 (%20 bindirme).
 5. **Birleştirme:** Karo kutuları kare koordinatına taşınır, NMS (IoU 0,3) uygulanır.
 
-Ayrıntı: [docs/SCRIPTS.md](docs/SCRIPTS.md#uçtan-uca-hat)
+Ayrıntı: [scripts/README.md](scripts/README.md#uçtan-uca-hat)
 
 ---
 
@@ -170,7 +170,7 @@ Betikler yol bilgisini ortam değişkenlerinden okur: `PROJECT_ROOT`, `HERIDAL_R
 
 ## Veri
 
-Veri setleri ve karolar repoda **yoktur**. Kaynaklar, bölmeler ve lisans durumları: [DATASET.md](docs/DATASET.md)
+Veri setleri ve karolar repoda **yoktur**. Kaynaklar, bölmeler ve lisans durumları: [DATASET.md](scripts/data/README.md)
 
 HERIDAL ve SARD kendi lisanslarına tabidir. WiSARD ve Cyprus verileri eğitimde kullanılmadan önce lisans teyidi gerektirir.
 
@@ -183,7 +183,7 @@ HERIDAL ve SARD kendi lisanslarına tabidir. WiSARD ve Cyprus verileri eğitimde
 | H1 · Veri seti ve sentetik bozulma | Tamamlandı |
 | H2 · İyileştirme modülleri ve bozulma analizi | Tamamlandı. Tür doğruluğu %93,4; eşikler gerçek veride doğrulanmadı |
 | H3 · Model eğitimi ve ablasyon | yolo26n seçildi (Colab). E0–E5 ve iyileştirme ablasyonu tamamlandı |
-| H4 · Uçtan uca hat | Tamamlandı. Hat çalışıyor (`run.py`); karo mAP50 değerleri ölçüm yoluna bağlıdır, ayrıntı: [SCRIPTS.md](docs/SCRIPTS.md#değerlendirme-girdisi-boyutu-672-bulgusu) |
+| H4 · Uçtan uca hat | Tamamlandı. Hat çalışıyor (`run.py`); karo mAP50 değerleri ölçüm yoluna bağlıdır, ayrıntı: [SCRIPTS.md](scripts/README.md#değerlendirme-girdisi-boyutu-672-bulgusu) |
 | H5 · Kendi test seti | Kısmen. Üretilmiş 20 görüntülük pilot tamamlandı; gerçek drone verisi bekleniyor |
 | H6 · Raporlama ve açık kaynak | Sürüyor |
 
@@ -195,7 +195,7 @@ HERIDAL ve SARD kendi lisanslarına tabidir. WiSARD ve Cyprus verileri eğitimde
 - Gerçek sis ve gece İHA verisi yok. Üretilmiş pilot küme gerçek dünya performansını göstermez.
 - İyileştirmenin tespite katkısı ablasyonda kanıtlanamadı; ana sistem ham modeldir.
 - Bozulma eşikleri sentetik sis ve karanlıkla ayarlandı. Net karelerde hatalar bölgeye bağlı (HERIDAL BRS: gölgeli güneşli sahneler karanlık sanılıyor). Karma bozulma (sis + karanlık) kapsam dışıdır.
-- Karo düzeyi mAP50 değerleri Ultralytics `val`'ın 672×672 dolgulu girdisiyle ölçülür; sistemin kullandığı 640×640 düz girdide sayılar farklıdır ([SCRIPTS.md](docs/SCRIPTS.md#değerlendirme-girdisi-boyutu-672-bulgusu)).
+- Karo düzeyi mAP50 değerleri Ultralytics `val`'ın 672×672 dolgulu girdisiyle ölçülür; sistemin kullandığı 640×640 düz girdide sayılar farklıdır ([SCRIPTS.md](scripts/README.md#değerlendirme-girdisi-boyutu-672-bulgusu)).
 - Karo düzeyi ve tam kare ölçümleri birbiriyle karşılaştırılamaz.
 
 ---
@@ -211,8 +211,8 @@ Henüz belirlenmedi. Veri setlerinin lisansları ayrıdır.
 | Doküman | Ne anlatır |
 |---|---|
 | [SOZLUK.md](docs/SOZLUK.md) | Kullanılan terimler (mAP50, recall, karo, NMS, ablasyon…) |
-| [SCRIPTS.md](docs/SCRIPTS.md) | Tüm betikler; uçtan uca hat, iyileştirme, bozulma analizi, hata analizi, 672 girdi bulgusu |
-| [RESULTS.md](docs/RESULTS.md) | Dört modelin karşılaştırması ve nihai model seçimi (hazırlanıyor) |
-| [DATASET.md](docs/DATASET.md) | Veri setleri, bölmeler, temiz veri seti |
+| [SCRIPTS.md](scripts/README.md) | Tüm betikler; uçtan uca hat, iyileştirme, bozulma analizi, hata analizi, 672 girdi bulgusu |
+| [RESULTS.md](results/README.md) | Dört modelin karşılaştırması ve nihai model seçimi (hazırlanıyor) |
+| [DATASET.md](scripts/data/README.md) | Veri setleri, bölmeler, temiz veri seti |
 | [results/README.md](results/README.md) | Ham sonuç klasörleri |
 | [scripts/README.md](scripts/README.md) | Betikler ve ortam değişkenleri |

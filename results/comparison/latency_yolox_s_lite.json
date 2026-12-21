@@ -1,0 +1,1 @@
+{"name": "yolox_s_lite", "device": "cuda", "runs": 200, "median_ms": 17.761749993951526, "p95_ms": 19.709485006023893}

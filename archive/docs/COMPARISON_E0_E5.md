@@ -17,7 +17,7 @@
 | Model | E0 (yolo26n, COCO ön eğitimli, tek sınıf `human`) |
 | Ağırlık | `weights/e0_best.pt` (repoda; E0 eğitiminin en iyi epoch'u) |
 | Eğitim | 640 karo, batch 16, seed 42, epochs 100, patience 20 (66. epoch'ta durdu, en iyi 46. epoch), mosaic 1,0, close_mosaic 10, fliplr 0,5, scale 0,5, translate 0,1 |
-| Veri | 3.300 karo (train 2.750 / val 550). Ayrıntı: [DATASET.md](DATASET.md) |
+| Veri | 3.300 karo (train 2.750 / val 550). Ayrıntı: [DATASET.md](../../scripts/data/README.md) |
 | Çıkarım | Dilimleme, 640×640 karo, adım 512 (%20 bindirme), NMS IoU 0,3, conf 0,25 |
 
 ---
@@ -42,7 +42,7 @@ yolo26s yerelde eğitilmedi: daha yüksek doğruluk sağlamadı ve yaklaşık ik
 
 ## Deney özeti
 
-Ayrıntılı metrikler: [archive/experiments/README.md](experiments/README.md).
+Ayrıntılı metrikler: [archive/experiments/README.md](../experiments/README.md).
 
 | Deney | Değişiklik | Genel mAP50 | Karar |
 |---|---|---|---|
@@ -61,13 +61,13 @@ Amaç, iyileştirme yönteminin etkisini bozulmamış veriyle eğitilmiş bir mo
 
 **Sonuç:** E5, E0'ın gerisinde kaldı (temiz SARD 0,711'e karşılık 0,776; temiz HERIDAL 0,753'e karşılık 0,777). WiSARD doğrulama karolarında 0,386 mAP50 ile en zayıf alt küme. Bu nedenle E0 ana model olarak kaldı.
 
-**Veri:** SARD ve HERIDAL temiz karoları (1.210 train, 242 val) ile WiSARD'dan sahne bazında bölünmüş temiz karolar (790 train, 158 val). WiSARD kullanımı lisans teyidi bekliyor. Ayrıntı: [DATASET.md](DATASET.md).
+**Veri:** SARD ve HERIDAL temiz karoları (1.210 train, 242 val) ile WiSARD'dan sahne bazında bölünmüş temiz karolar (790 train, 158 val). WiSARD kullanımı lisans teyidi bekliyor. Ayrıntı: [DATASET.md](../../scripts/data/README.md).
 
 ---
 
 ## Uyarlanabilir iyileştirme: ablasyon ve pilot
 
-Tüm sayılar ve yöntemler: [ENHANCEMENT.md](../docs/SCRIPTS.md#iyileştirme-modülleri). Burada karar özeti:
+Tüm sayılar ve yöntemler: [ENHANCEMENT.md](../../scripts/README.md#iyileştirme-modülleri). Burada karar özeti:
 
 | Ölçüm | Yöntem | Sonuç | Karar |
 |---|---|---|---|

@@ -97,7 +97,7 @@ test-seti/
 | Çözünürlük | Karışık (örn. 4000×3000 ×25, 2688×1512 ×7, 3840×2160 ×5) |
 | Kutu yüksekliği | Medyan 54 px; yalnızca 2 kutu 32 px'in altında |
 
-**Sınırlar:** Sis sentetiktir (Koschmieder), gerçek sis başarımını ölçmez. Ağaç altında ya da eğik açıyla çekilmiş WiSARD uçuşları alınmadı; küme bu yönüyle kolaylaştırılmıştır. Yalnızca 50 görüntü olduğundan güven aralıkları geniştir ([RESULTS.md](RESULTS.md)). WiSARD karelerinde seçilebilen yüzler bulanıklaştırıldı.
+**Sınırlar:** Sis sentetiktir (Koschmieder), gerçek sis başarımını ölçmez. Ağaç altında ya da eğik açıyla çekilmiş WiSARD uçuşları alınmadı; küme bu yönüyle kolaylaştırılmıştır. Yalnızca 50 görüntü olduğundan güven aralıkları geniştir ([RESULTS.md](../../results/README.md)). WiSARD karelerinde seçilebilen yüzler bulanıklaştırıldı.
 
 **Değişiklikler ve atıflar:** HERIDAL: sentetik sis, insansız kareler 2688×1512 kırpıldı. WiSARD: sentetik sis, yüz bulanıklaştırma, insan kutuları yeniden etiketlendi.
 - D. Božić-Štulić, Ž. Marušić, S. Gotovac, "Deep Learning Approach in Aerial Imagery for Supporting Land Search and Rescue Missions", IJCV, 2019 (HERIDAL, CC BY 3.0).

@@ -1,8 +1,8 @@
 """Dayanıklılık taraması: eşikler bozulma şiddetine göre ne kadar dayanıklı?
 
 Kullanım:
-  python scripts/evaluation/robustness_sweep.py --data <dataset> --thresholds docs/thresholds.json \
-      --out docs/robustness.csv
+  python scripts/evaluation/robustness_sweep.py --data <dataset> --thresholds scripts/evaluation/thresholds.json \
+      --out scripts/evaluation/robustness.csv
 
 tune_thresholds.py eşikleri RASTGELE şiddetli bozulmalarla (t = 0,3-0,8, gama 2-4) seçti.
 Burada aynı eşikleri SABİT şiddetlerle deneriz: her seviyede 242 temiz doğrulama karosunun
@@ -40,7 +40,7 @@ def predict(imgs, thr):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", default=os.path.join(os.environ.get("PROJECT_ROOT", "."), "dataset"))
-    ap.add_argument("--thresholds", default="docs/thresholds.json")
+    ap.add_argument("--thresholds", default="scripts/evaluation/thresholds.json")
     ap.add_argument("--out", default="robustness.csv")
     args = ap.parse_args()
 

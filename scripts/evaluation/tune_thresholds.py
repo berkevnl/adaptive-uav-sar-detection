@@ -1,7 +1,7 @@
 """Bozulma eşiklerini doğrulama setinde ızgara aramayla seçer.
 
 Kullanım:
-  python scripts/evaluation/tune_thresholds.py --data <dataset> --out docs/thresholds.json
+  python scripts/evaluation/tune_thresholds.py --data <dataset> --out scripts/evaluation/thresholds.json
 
 Fikir:
   1. Doğrulama setindeki TEMİZ karolar alınır. Her birinden üç sürüm üretilir:

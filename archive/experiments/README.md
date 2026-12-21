@@ -1,6 +1,6 @@
 # Eski deneyler (E0–E5)
 
-> **Arşiv:** Yeni veri setiyle yapılan dört modelli karşılaştırmadan ([`docs/RESULTS.md`](../../docs/RESULTS.md)) önceki deneyler: eski karma veri setinde E0 (yolo26n), E5 ve ayar denemeleri. Güncel sonuçlar değildir; yöntem notları ve geçmiş karar gerekçeleri için saklanır.
+> **Arşiv:** Yeni veri setiyle yapılan dört modelli karşılaştırmadan ([`results/README.md`](../../results/README.md)) önceki deneyler: eski karma veri setinde E0 (yolo26n), E5 ve ayar denemeleri. Güncel sonuçlar değildir; yöntem notları ve geçmiş karar gerekçeleri için saklanır.
 
 Her deney klasöründe `metrics.csv` (doğrulama alt kümelerinde ölçümler) ve `egitim/` (eğitim eğrileri, `args.yaml`, `results.csv`) bulunur.
 
@@ -21,9 +21,9 @@ Her deney klasöründe `metrics.csv` (doğrulama alt kümelerinde ölçümler) v
 | E2a cls | `archive/experiments/E2a_cls/` | cls kayıp ağırlığı 1,0 | 0,697 | 0,706 | 0,755 | Alınmadı |
 | E4 (ek veri) | `archive/experiments/E4_light/` | E0 verisi + Cyprus, Manipal, WiSARD karoları | 0,715 | 0,717 | 0,795 | Alınmadı |
 
-**Ölçüm notu:** Bu tablodaki karo düzeyi mAP50 değerleri Ultralytics `val`'ın varsayılan dikdörtgen girdisiyle (`rect=True`, 640×640 karo 672×672 gri dolguyla verilir) ölçüldü. Sistemin gerçekte kullandığı 640×640 düz girdide E0'ın genel karo mAP50'si 0,706'dır (aynı model, aynı veri; ayrıntı: [SCRIPTS.md](../../docs/SCRIPTS.md#değerlendirme-girdisi-boyutu-672-bulgusu)). Deneyler aynı yolla karşılaştırıldığı için göreli sonuçlar geçerlidir.
+**Ölçüm notu:** Bu tablodaki karo düzeyi mAP50 değerleri Ultralytics `val`'ın varsayılan dikdörtgen girdisiyle (`rect=True`, 640×640 karo 672×672 gri dolguyla verilir) ölçüldü. Sistemin gerçekte kullandığı 640×640 düz girdide E0'ın genel karo mAP50'si 0,706'dır (aynı model, aynı veri; ayrıntı: [SCRIPTS.md](../../scripts/README.md#değerlendirme-girdisi-boyutu-672-bulgusu)). Deneyler aynı yolla karşılaştırıldığı için göreli sonuçlar geçerlidir.
 
-Ana çıkarım yöntemi: E0 + 640×640 karolarla dilimleme (adım 512), NMS IoU 0,3, conf 0,25. Yöntem karşılaştırmaları: [ENHANCEMENT.md](../../docs/SCRIPTS.md#iyileştirme-modülleri) · [COMPARISON.md](../docs/COMPARISON_E0_E5.md).
+Ana çıkarım yöntemi: E0 + 640×640 karolarla dilimleme (adım 512), NMS IoU 0,3, conf 0,25. Yöntem karşılaştırmaları: [ENHANCEMENT.md](../../scripts/README.md#iyileştirme-modülleri) · [COMPARISON.md](../docs/COMPARISON_E0_E5.md).
 
 ---
 
@@ -31,7 +31,7 @@ Ana çıkarım yöntemi: E0 + 640×640 karolarla dilimleme (adım 512), NMS IoU 
 
 **E0 (temel) ve yolo26s/yolo26n seçimi.** Colab'da yolo26s ve yolo26n aynı veri ve ayarlarla eğitildi. yolo26n genel mAP50'de 0,732'ye karşılık 0,719 ile önde (fark 0,013, karar eşiğinin altında). Her doğrulama alt kümesinde eşit ya da yüksek ve yaklaşık iki kat hızlı; bu yüzden seçildi. Gerekçe: [COMPARISON.md](../docs/COMPARISON_E0_E5.md).
 
-**E5 (temiz veriyle eğitim).** Sis ve karanlık karo görmeden, yalnızca temiz görüntülerle eğitilen model. Amaç, iyileştirmenin etkisini bozulmuş veriyle eğitilmiş bir modelde değil, temiz veriyle eğitilmiş bir modelde ölçmekti. Genel mAP50 E0'ın altında (0,579'a karşılık 0,743) ve temiz alt kümelerde de geride. E0 ana model olarak kaldı; E5 karşılaştırma amacıyla tutuldu. Veri: SARD ve HERIDAL temiz karoları ile WiSARD'dan sahne bazında bölünmüş temiz karolar. Ayrıntı: [DATASET.md](../../docs/DATASET.md).
+**E5 (temiz veriyle eğitim).** Sis ve karanlık karo görmeden, yalnızca temiz görüntülerle eğitilen model. Amaç, iyileştirmenin etkisini bozulmuş veriyle eğitilmiş bir modelde değil, temiz veriyle eğitilmiş bir modelde ölçmekti. Genel mAP50 E0'ın altında (0,579'a karşılık 0,743) ve temiz alt kümelerde de geride. E0 ana model olarak kaldı; E5 karşılaştırma amacıyla tutuldu. Veri: SARD ve HERIDAL temiz karoları ile WiSARD'dan sahne bazında bölünmüş temiz karolar. Ayrıntı: [DATASET.md](../../scripts/data/README.md).
 
 **E0_mosaic.** Mozaik artırmayı azaltıp eğitimi uzatma denemesi. Genel mAP50 0,033 düştü; SARD sis ve karanlık koşullarında belirgin geriledi. Kazanç yok.
 
