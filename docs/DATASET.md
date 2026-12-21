@@ -1,10 +1,11 @@
 # Veri seti
 
-> **Bu sayfa:** Eğitim ve doğrulama için kullanılan veri setlerini, bölme kurallarını ve karo üretimini anlatır.
+> **Bu sayfa:** Eğitim ve doğrulama için kullanılan veri seti (`yeni_dataset`), bağımsız test kümesi, bölme kuralları ve karo üretimi.
 
 ## Kısaca
 
-- Veri, SARD ve HERIDAL karolarından üretildi. Sis ve karanlık sentetik olarak eklendi.
+- Eğitim ve doğrulama verisi (`yeni_dataset`) SARD ve HERIDAL karolarından üretildi. Sis sentetik olarak eklendi (bu sürümde karanlık koşulu yok).
+- Test kümesi ayrıdır: 50 gerçek İHA görüntüsü, eğitimde hiç kullanılmadı, sis sentetiktir.
 - Eğitim ve doğrulama sahne bazında ayrıldı; böylece aynı sahne iki tarafta da görünmez.
 - Veri setleri repoda yoktur; kaynakları ve lisansları aşağıda.
 
@@ -27,6 +28,15 @@ Her karo tek bir koşulda kullanılır. Örnekler: [conditions.jpg](conditions.j
 
 | Koşul | Açıklama | Train | Val |
 |---|---|---|---|
+| temiz | Bozulmasız | 1.210 | 242 |
+| sis_ham | İyileştirilmemiş sentetik sis | 770 | 154 |
+| sis_iyi | Sentetik sis + Fast DCP | 770 | 154 |
+
+Sentetik sis karolamadan sonra uygulanır (Koschmieder): `I = J·t + A·(1−t)`, t = 0,3–0,8, A = 0,8–1,0. Her karonun `t` ve `A` değeri `manifest.csv` içindedir.
+
+**Önceki sürümden fark:** Eski karma veri setinde ayrıca karanlık koşulu vardı (düşük ışık, gama 2–4 + gürültü; 550 + 220 eğitim, 110 + 44 doğrulama karosu). `yeni_dataset` bu karoların yerine sis karoları içerir; kutu ve karo sayıları aynıdır. Önceki sürümle yapılan deneyler [`archive/`](../archive/experiments/README.md) altındadır. Karanlık üreteci ve iyileştirmesi kodda durur (`scripts/imgproc/degrade.py`, `enhance.py`) ama bu veri setinde kullanılmaz.
+
+---|---|---|---|
 | temiz | Bozulmasız | 1.210 | 242 |
 | sis-iyi | Sentetik sis + Fast DCP | 550 | 110 |
 | karanlik-iyi | Sentetik karanlık + LAB-CLAHE | 550 | 110 |
@@ -52,7 +62,7 @@ E5 için yalnızca temiz karolardan oluşan ayrı bir küme hazırlandı: `temiz
 - **Temizlik:** Yalnızca iyileştirme sınıflandırıcısının "net" dediği karolar alındı; sis ya da karanlık karolar dışlandı.
 - **Etiketler:** WiSARD etiketleri göz kontrolüyle incelendi. Birkaç kutunun insandan biraz büyük çizildiği görüldü ve kabul edildi. Bir karo (`0679`) insansız kabul edildi.
 - **Lisans:** WiSARD kullanımı lisans teyidi bekliyor; E5 yalnızca araştırma amaçlıdır.
-- Üretilmiş test kümesi (sisli ve karanlık, 20 görüntü) bu veri setine dahil değildir ve eğitimde kullanılmaz. Ayrıntı: [RESULTS.md](RESULTS.md).
+- Test kümesi (aşağıda) bu veri setinden ayrıdır ve eğitimde kullanılmaz.
 
 ---
 
@@ -85,3 +95,30 @@ E5 için yalnızca temiz karolardan oluşan ayrı bir küme hazırlandı: `temiz
 - Etiketler gözle ve örneklemeyle kontrol edildi; tamamı tek tek incelenmedi.
 - Bazı kişiler ağır örtülüdür.
 - **Lisanslar:** HERIDAL ve SARD kendi lisanslarına tabidir. WiSARD ve Cyprus verileri eğitimde kullanılmadan önce lisans teyidi gerektirir.
+
+---
+
+## Test kümesi (`test-seti`)
+
+Modelleri karşılaştırmak için kullanılan bağımsız küme. Görüntüler **gerçek** İHA görüntüleridir; yalnızca sis sentetik eklenmiştir. Eğitimde, doğrulamada ya da kalibrasyonda kullanılmadı. Boyutu (157 MB) nedeniyle repoda yoktur; klasör yapısı ve biçim aşağıda.
+
+```
+test-seti/
+  goruntuler/   50 JPEG (hafif-N, orta-N, yogun-N, temiz-N, insansiz-N)
+  etiketler/    50 YOLO etiketi (sınıf cx cy w h, 0-1 normalize; insansızlarda boş dosya)
+  siniflar.txt  human
+```
+
+| Özellik | Değer |
+|---|---|
+| Görüntü / insan | 50 görüntü, 196 insan (40 insanlı, 10 insansız) |
+| Kaynak | 36 HERIDAL (CC BY 3.0), 14 WiSARD (MIT) |
+| Sis düzeyi (insanlı) | 10 temiz, 11 hafif, 11 orta, 8 yoğun; insansızlarda karışık düzeyler |
+| Çözünürlük | Karışık (örn. 4000×3000 ×25, 2688×1512 ×7, 3840×2160 ×5) |
+| Kutu yüksekliği | Medyan 54 px; yalnızca 2 kutu 32 px'in altında |
+
+**Sınırlar:** Sis sentetiktir (Koschmieder), gerçek sis başarımını ölçmez. Ağaç altında ya da eğik açıyla çekilmiş WiSARD uçuşları alınmadı; küme bu yönüyle kolaylaştırılmıştır. Yalnızca 50 görüntü olduğundan güven aralıkları geniştir ([RESULTS.md](RESULTS.md)). WiSARD karelerinde seçilebilen yüzler bulanıklaştırıldı.
+
+**Değişiklikler ve atıflar:** HERIDAL: sentetik sis, insansız kareler 2688×1512 kırpıldı. WiSARD: sentetik sis, yüz bulanıklaştırma, insan kutuları yeniden etiketlendi.
+- D. Božić-Štulić, Ž. Marušić, S. Gotovac, "Deep Learning Approach in Aerial Imagery for Supporting Land Search and Rescue Missions", IJCV, 2019 (HERIDAL, CC BY 3.0).
+- D. Broyles, C. Hayner, K. Leung, "WiSARD: A Labeled Visual and Thermal Image Dataset for Wilderness Search and Rescue", IROS, 2022 (MIT lisansı, telif: 2022 Daniel Broyles, Christopher Hayner, Karen Leung).
