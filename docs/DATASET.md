@@ -27,29 +27,9 @@ Tek sınıf (`human`), YOLO biçimi, 640×640 karolar. Veri seti ve karolar repo
 Her karo tek bir koşulda kullanılır. Örnekler: [conditions.jpg](conditions.jpg).
 
 | Koşul | Açıklama | Train | Val |
-|---|---|---|---|
-| temiz | Bozulmasız | 1.210 | 242 |
-| sis_ham | İyileştirilmemiş sentetik sis | 770 | 154 |
-| sis_iyi | Sentetik sis + Fast DCP | 770 | 154 |
+|---
 
-Sentetik sis karolamadan sonra uygulanır (Koschmieder): `I = J·t + A·(1−t)`, t = 0,3–0,8, A = 0,8–1,0. Her karonun `t` ve `A` değeri `manifest.csv` içindedir.
-
-**Önceki sürümden fark:** Eski karma veri setinde ayrıca karanlık koşulu vardı (düşük ışık, gama 2–4 + gürültü; 550 + 220 eğitim, 110 + 44 doğrulama karosu). `yeni_dataset` bu karoların yerine sis karoları içerir; kutu ve karo sayıları aynıdır. Önceki sürümle yapılan deneyler [`archive/`](../archive/experiments/README.md) altındadır. Karanlık üreteci ve iyileştirmesi kodda durur (`scripts/imgproc/degrade.py`, `enhance.py`) ama bu veri setinde kullanılmaz.
-
----|---|---|---|
-| temiz | Bozulmasız | 1.210 | 242 |
-| sis-iyi | Sentetik sis + Fast DCP | 550 | 110 |
-| karanlik-iyi | Sentetik karanlık + LAB-CLAHE | 550 | 110 |
-| sis-ham | İyileştirilmemiş sis | 220 | 44 |
-| karanlik-ham | İyileştirilmemiş karanlık | 220 | 44 |
-
-Sentetik bozulma karolamadan sonra uygulanır:
-- **Sis (Koschmieder):** `I = J·t + A·(1−t)`, t = 0,3–0,8, A = 0,8–1,0
-- **Düşük ışık:** gama 2–4; ardından Poisson (foton 200–1000) ve Gauss (σ 0,005–0,02) gürültüsü
-
----
-
-## Temiz veri seti (E5)
+## Temiz veri seti (E5, eski deney)
 
 E5 için yalnızca temiz karolardan oluşan ayrı bir küme hazırlandı: `temiz_dataset` (repo dışında, masaüstünde `sgi_datasets/` altında). Karma veri setindeki temiz karolar (SARD ve HERIDAL) ile WiSARD'dan eklenen temiz karolardan oluşur.
 
