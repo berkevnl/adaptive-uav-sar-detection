@@ -176,10 +176,10 @@ olcumler.json         Özet sayılar ve güven aralıkları
 
 Betikler [`scripts/evaluation/`](../../scripts/README.md#evaluation) altındadır: `external_models.py` ölçer, GPU önerilir; `external_charts.py` özet sayıları ve grafikleri üretir.
 
-Yeniden üretme, proje kökünden:
+Yeniden üretme, proje kökünden. `foggy-test-dataset` [release sayfasından](https://github.com/berkevnl/adaptive-uav-sar-detection/releases/tag/dataset-v1.0) indirilir:
 
 ```bash
-python scripts/evaluation/external_models.py --data <test-seti-farkli-sis> --fog farkli_sis --weights <hazır ağırlık klasörü>
+python scripts/evaluation/external_models.py --data <foggy-test-dataset> --fog farkli_sis --weights <hazır ağırlık klasörü>
 python scripts/evaluation/external_models.py --data <test-seti> --fog ayni_sis --weights <hazır ağırlık klasörü>
 python scripts/evaluation/external_charts.py
 ```

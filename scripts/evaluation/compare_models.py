@@ -182,6 +182,10 @@ def read_labels(path, W, H):
     return np.array(boxes, np.float32).reshape(-1, 4)
 
 
+# foggy-test-dataset uses English names; groups and frame order stay those of test-seti
+EN_GROUPS = {"clear": "temiz", "light": "hafif", "medium": "orta", "dense": "yogun", "empty": "insansiz"}
+
+
 def load_set(kind, data):
     """Returns [(group list, image path, label path)]. A frame may belong to several groups."""
     items = []
@@ -195,10 +199,15 @@ def load_set(kind, data):
                 items.append((groups, os.path.join(data, "images", "val", r["dosya"] + ".jpg"),
                               os.path.join(data, "labels", "val", r["dosya"] + ".txt")))
     else:
-        for p in sorted(glob.glob(os.path.join(data, "goruntuler", "*.jpg"))):
+        images, labels = (("images", "labels") if os.path.isdir(os.path.join(data, "images"))
+                          else ("goruntuler", "etiketler"))
+        frames = []
+        for p in glob.glob(os.path.join(data, images, "*.jpg")):
             name = os.path.splitext(os.path.basename(p))[0]
-            items.append((["tumu", name.rsplit("-", 1)[0]], p,
-                          os.path.join(data, "etiketler", name + ".txt")))
+            group, no = name.rsplit("-", 1)
+            group = EN_GROUPS.get(group, group)
+            frames.append((group + "-" + no, group, p, os.path.join(data, labels, name + ".txt")))
+        items = [(["tumu", group], p, lab) for _, group, p, lab in sorted(frames)]
     return items
 
 
@@ -304,7 +313,7 @@ def cmd_latency(a):
     """Median / p95 time of one 640x640 tile (single image, batch 1) through the same detector wrapper
     that `run` uses (pre-processing, network, NMS). Same machine and device for every model."""
     detector = (UltraDetector if a.kind == "ultra" else YoloxDetector)(a.weights, a.device)
-    img = read_image(sorted(glob.glob(os.path.join(a.data, "goruntuler", "*")))[0])
+    img = read_image(load_set("test", a.data)[0][1])
     tile = img[:TILE, :TILE]
     for _ in range(30):                       # warm-up (CUDA initialisation, cache)
         detector([tile])

@@ -1,6 +1,6 @@
 # Veri
 
-> Eğitim ve doğrulama için `yeni_dataset`, model karşılaştırması için ayrı bir test kümesi. Veri setleri repoda yoktur; kaynaklar, bölme kuralları ve lisanslar aşağıda.
+> Eğitim ve doğrulama için `yeni_dataset`, model karşılaştırması için ayrı bir test kümesi. Veri setleri repoda yoktur, yalnızca farklı sisli test kümesi release olarak yayımlandı; kaynaklar, bölme kuralları ve lisanslar aşağıda.
 
 ```
 yeni_dataset    2750 eğitim + 550 doğrulama karosu · SARD + HERIDAL · temiz + sentetik sis
@@ -76,16 +76,27 @@ Değişiklikler: HERIDAL: sentetik sis, insansız kareler 2688×1512 kırpıldı
 
 ### Farklı sisli test kümesi
 
-Hazır modellerle karşılaştırmada kullanılır. Aynı 50 görüntü ve aynı etiketler; 36 sisli görüntünün sisi, sissiz orijinalinden başlanarak `add_varied_haze` ile yeniden eklendi. 14 temiz görüntü değişmedi.
+`foggy-test-dataset`, [release sayfasından](https://github.com/berkevnl/adaptive-uav-sar-detection/releases/tag/dataset-v1.0) indirilir (686 MB). Hazır modellerle karşılaştırmada kullanılır. Aynı 50 görüntü ve aynı etiketler; 36 sisli görüntünün sisi, sissiz orijinalinden başlanarak `add_varied_haze` ile yeniden eklendi. 14 temiz görüntü değişmedi.
 
-| | Eğitim ve `test-seti` | `test-seti-farkli-sis` |
+```
+foggy-test-dataset/
+  images/       50 JPEG: clear, light, medium, dense, empty
+  labels/       50 YOLO etiketi, insansız görüntüde boş dosya
+  clean/        36 PNG, sisli görüntülerin sissiz halleri
+  classes.txt   human
+  fog.csv       Sis düzeyi ve parametreleri
+  sources.csv   Kaynak veri seti ve orijinal dosya adı
+  LICENSES.md   Lisanslar, atıflar, değişiklikler
+```
+
+| | Eğitim ve `test-seti` | `foggy-test-dataset` |
 |---|---|---|
 | Geçirgenlik `t` | Sabit, 0,30–0,80 | Kare içinde değişken; ortalaması hafif 0,60–0,75, orta 0,42–0,58, yoğun 0,22–0,36 |
 | Hava ışığı `A` | 0,80–1,00, gri | 0,60–0,80, hafif mavimsi |
 | Bulanıklık ve gürültü | Yok | Var |
 
 ```bash
-python scripts/data/make_fog_variant.py --test <test-seti> --clean <sissiz kareler> --out <test-seti-farkli-sis>
+python scripts/data/make_fog_variant.py --test <test-seti> --clean <foggy-test-dataset/clean> --out <yeni klasör>
 ```
 
 Ayarlar ve tohum, modeller bu kümede çalıştırılmadan önce sabitlendi. Sonuçlar: [`results/external/README.md`](../../results/external/README.md).
@@ -97,7 +108,7 @@ Ayarlar ve tohum, modeller bu kümede çalıştırılmadan önce sabitlendi. Son
 | Veri | Lisans | Atıf |
 |---|---|---|
 | HERIDAL | CC BY 3.0 | D. Božić-Štulić, Ž. Marušić, S. Gotovac, *Deep Learning Approach in Aerial Imagery for Supporting Land Search and Rescue Missions*, IJCV, 2019 |
-| SARD | Kendi lisansı | Eğitim ve doğrulama karolarında kullanıldı |
+| SARD | CC BY 4.0 ([IEEE DataPort](https://ieee-dataport.org/documents/search-and-rescue-image-dataset-person-detection-sard)) | S. Sambolek, M. Ivašić-Kos, *Search and Rescue Image Dataset for Person Detection - SARD*, IEEE DataPort, doi:10.21227/ahxm-k331 |
 | WiSARD | MIT, © 2022 Daniel Broyles, Christopher Hayner, Karen Leung | D. Broyles, C. Hayner, K. Leung, *WiSARD: A Labeled Visual and Thermal Image Dataset for Wilderness Search and Rescue*, IROS, 2022 |
 
 Veri setlerinin lisansları projeden bağımsızdır; kullanmadan önce kaynağındaki koşullara bakın.

@@ -127,4 +127,4 @@ archive/            Önceki deneyler
 
 ## Veri ve lisans
 
-Veri setleri repoda yoktur. HERIDAL (CC BY 3.0) ve SARD kendi lisanslarına, WiSARD MIT lisansına tabidir. Kaynaklar ve atıflar: [`scripts/data/README.md`](scripts/data/README.md). Proje lisansı henüz belirlenmedi.
+Veri setleri repoda yoktur. Farklı sisli test kümesi `foggy-test-dataset` ayrıca indirilebilir: [Foggy Test Dataset v1.0](https://github.com/berkevnl/adaptive-uav-sar-detection/releases/tag/dataset-v1.0) (686 MB). HERIDAL CC BY 3.0, SARD CC BY 4.0, WiSARD MIT lisansına tabidir. Kaynaklar ve atıflar: [`scripts/data/README.md`](scripts/data/README.md). Proje lisansı henüz belirlenmedi.
