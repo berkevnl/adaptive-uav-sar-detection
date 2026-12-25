@@ -70,7 +70,25 @@ test-seti/
 > [!WARNING]
 > **Sınırlar:** Gerçek siste çekilmiş, insan içeren ve tamamen bağımsız bir küme bulamadık ve oluşturamadık; bu yüzden sis sentetiktir ve sonuçlar gerçek sis başarımını ölçmez. Görüntülerin çoğu, eğitimde de kullanılan HERIDAL'ın başka görüntüleridir. Ağaç altında ya da eğik açıyla çekilmiş WiSARD uçuşları alınmadı, küme bu yönüyle kolaylaştırılmıştır. 50 görüntü az olduğundan güven aralıkları geniştir.
 
+Sis, eğitim verisini üreten `add_haze` ile ve aynı parametre aralığıyla eklendi.
+
 Değişiklikler: HERIDAL: sentetik sis, insansız kareler 2688×1512 kırpıldı. WiSARD: sentetik sis, seçilebilen yüzler bulanıklaştırıldı, insan kutuları yeniden etiketlendi.
+
+### Farklı sisli test kümesi
+
+Hazır modellerle karşılaştırmada kullanılır. Aynı 50 görüntü ve aynı etiketler; 36 sisli görüntünün sisi, sissiz orijinalinden başlanarak `add_varied_haze` ile yeniden eklendi. 14 temiz görüntü değişmedi.
+
+| | Eğitim ve `test-seti` | `test-seti-farkli-sis` |
+|---|---|---|
+| Geçirgenlik `t` | Sabit, 0,30–0,80 | Kare içinde değişken; ortalaması hafif 0,60–0,75, orta 0,42–0,58, yoğun 0,22–0,36 |
+| Hava ışığı `A` | 0,80–1,00, gri | 0,60–0,80, hafif mavimsi |
+| Bulanıklık ve gürültü | Yok | Var |
+
+```bash
+python scripts/data/make_fog_variant.py --test <test-seti> --clean <sissiz kareler> --out <test-seti-farkli-sis>
+```
+
+Ayarlar ve tohum, modeller bu kümede çalıştırılmadan önce sabitlendi. Sonuçlar: [`results/external/README.md`](../../results/external/README.md).
 
 ---
 

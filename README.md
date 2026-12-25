@@ -53,13 +53,13 @@ Dört model, aynı veriyle ve aynı değerlendiriciyle ölçüldü.
 
 ### Hazır modellerle karşılaştırma
 
-Nihai model, havadan insan tespiti için yayımlanmış hazır modellerle de aynı test görüntülerinde ölçüldü. Hazır modeller en iyi sonuç verdikleri ölçekte değerlendirildi.
+Nihai model, havadan insan tespiti için yayımlanmış hazır modellerle de karşılaştırıldı. Eğitimde gördüğü sis modele avantaj sağlamasın diye, aynı 50 görüntünün sisi başka bir üretimle yeniden eklendi. Bu yüzden buradaki sayılar yukarıdaki tablodan düşüktür. Hazır modeller en iyi sonuç verdikleri ölçekte değerlendirildi.
 
 ![Hazır modellerle mAP50 karşılaştırması](results/external/genel_map50.png)
 
-- mAP50: bizim model 0,698, en yakın hazır model AerialPerson-l 0,478. Fark +0,220, %95 güven aralığı [+0,136, +0,306].
-- Görüntü başına yanlış alarm ikisinde de 1,88. Bizim model 196 insanın 149'unu, AerialPerson-l 102'sini buldu.
-- Üstünlük sisli görüntülerden geliyor; temiz görüntülerde AerialPerson modelleriyle fark kesin değil. Koşullar bizim modelin lehine: aynı tür sentetik sisle eğitildi. Ayrıntı: [`results/external/README.md`](results/external/README.md).
+- mAP50: bizim model 0,571, en yakın hazır model AerialPerson-l 0,481. Fark +0,090 [+0,011, +0,169], köşeli parantez %95 güven aralığı.
+- Bizim model 196 insanın 120'sini, AerialPerson-l 95'ini buldu. Görüntü başına yanlış alarm 1,52'ye karşı 1,32.
+- Hafif ve orta siste bizim model önde; yoğun siste AerialPerson-n öne geçiyor. Eğitimdekiyle aynı siste bizim model 0,698 alıyordu: başarımın bir kısmı sis türüne bağlı. Ayrıntı: [`results/external/README.md`](results/external/README.md).
 
 ---
 
@@ -117,6 +117,7 @@ archive/            Önceki deneyler
 ## Sınırlılıklar
 
 - Gerçek siste çekilmiş, insan içeren ve tamamen bağımsız bir İHA görüntü kümesi bulamadık ve oluşturamadık. Bunun yerine, eğitimde kullanılmamış gerçek görüntülere farklı yoğunluklarda sentetik sis (Koschmieder) ekleyip karma bir test kümesi hazırladık; modeller bu kümede ölçüldü. Sonuçlar gerçek sisteki başarımı ölçmez.
+- Model, eğitimde gördüğü sis türüne kısmen bağımlı: aynı görüntülere farklı üretilmiş sis eklenince test mAP50'si 0,698'den 0,571'e düştü.
 - Test kümesi 50 görüntüden oluşur, güven aralıkları geniştir. Görüntülerin çoğu, eğitimde de kullanılan HERIDAL veri setinin başka görüntüleridir.
 - Sis giderme, sabit ya da sis düzeyine göre ayarlanmış haliyle, testte ham modeli geçemedi. Bu yüzden kapalıdır; iyileştirme güven eşiği ayarında aranır. Ayrıntı: [results/README.md](results/README.md#sis-giderme-ve-güven-eşiği)
 - Dört model istatistiksel olarak ayırt edilemiyor. Seçim bir eşitlik bozucu kuralla yapıldı ve kural sonuçlar görüldükten sonra belirlendi.

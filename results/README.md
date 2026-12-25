@@ -5,7 +5,7 @@
 > [!IMPORTANT]
 > **Nihai model: YOLO26n.** Dört model istatistiksel olarak birbirine yakın çıktı; hiçbiri "kesin kazanan" değil. YOLO26n, doğrulama ile test arasında en tutarlı, recall'u yüksek ve sisli testte en iyi model olduğu için seçildi. Gerekçe ve sınırlar [Bölüm 4](#4-seçim) ve [Bölüm 5](#5-nihai-model)'te.
 
-Yayımlanmış hazır modellerle karşılaştırma ayrı dokümanda: [`external/README.md`](external/README.md).
+Yayımlanmış hazır modellerle karşılaştırma ayrı dokümanda: [`external/README.md`](external/README.md). Orada test sisi farklı bir üretimle eklendi.
 
 ---
 
@@ -125,6 +125,7 @@ Sınırlar:
 - Fark istatistiksel olarak anlamlı değil. "En iyi model" değil, "makul ve savunulabilir seçim" denmeli.
 - YOLOv8n doğrulamada daha iyi, precision ve yanlış alarmda, ve daha hızlı: 6,7 ms. Testin küçüklüğü bunu tersine çeviremez.
 - Tek eğitim, tek tohum. 50 görüntülük test kümesinde sis sentetik; gerçek sisteki başarımı ölçmez.
+- Test sisi eğitimdekiyle aynı kodla üretildi, bu yüzden bu bölümdeki test sayıları iyimserdir. Seçilen model farklı üretilmiş siste 0,571 mAP50 aldı. Diğer üç model o kümede ölçülmedi, seçim yenilenmedi.
 
 ### Sis giderme ve güven eşiği
 
@@ -138,7 +139,7 @@ Sis giderme testte ham modeli geçemedi. Sisli 36 test görüntüsünde mAP50:
 | Sabit Fast DCP, omega 0,85 | 0,644 | −0,069 [−0,106, −0,029] |
 | Sis düzeyine göre ayarlanan DCP | 0,689 | −0,024 [−0,062, +0,017] |
 
-Tam rapor: [`comparison/adaptive_dcp.md`](comparison/adaptive_dcp.md). Ham model sentetik sisten zaten pek etkilenmiyor: test mAP50 temiz 0,680, hafif 0,756, orta 0,625, yoğun 0,804. Zayıf nokta sis değil, precision.
+Tam rapor: [`comparison/adaptive_dcp.md`](comparison/adaptive_dcp.md). Ham model, eğitimdekiyle aynı üretilen sentetik sisten pek etkilenmiyor: test mAP50 temiz 0,680, hafif 0,756, orta 0,625, yoğun 0,804. Bu kümede zayıf nokta sis değil, precision. Farklı üretilmiş siste durum değişiyor: aynı görüntülerde test mAP50'si 0,698'den 0,571'e düştü, bkz. [`external/README.md`](external/README.md#4-sis-üretiminin-etkisi). Sis giderme o kümede denenmedi.
 
 Sis gidermenin sınırları:
 

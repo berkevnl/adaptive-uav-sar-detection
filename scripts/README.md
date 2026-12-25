@@ -23,13 +23,14 @@ scripts/
 | Betik | Görev |
 |---|---|
 | `prepare_dataset.py` | HERIDAL ve SARD'dan 640×640 karo veri seti üretir: temiz, sis ham, sis giderilmiş. Manifest, etiket ve önizleme verir. Ayrıntı: [`data/README.md`](data/README.md) |
+| `make_fog_variant.py` | Test kümesinin sisli görüntülerini eğitimdekinden farklı bir sisle yeniden üretir. Ayrıntı: [`data/README.md`](data/README.md#farklı-sisli-test-kümesi) |
 | `make_sample_sheet.py` | Veri setinden temiz ve üç sis düzeyi için örnek tabaka üretir, `ornek_sis.jpg`. Model tespitleri ve HUD ile çizer |
 
 ### `imgproc/`
 
 | Betik | Görev |
 |---|---|
-| `degrade.py` | Sentetik sis üretimi: `I = J·t + A·(1−t)` |
+| `degrade.py` | Sentetik sis üretimi: `I = J·t + A·(1−t)`. `add_haze` eğitim verisi, `add_varied_haze` farklı sisli test kümesi için |
 | `analyze.py` | Kareyi 160×120'ye küçültüp sis ölçütlerini çıkarır, yaklaşık 1 ms. Karar vermez, yalnızca ölçer |
 | `select_enhancement.py` | Sisli mi, net mi? Tek eşikli kural, histerezis ve kenar denetimi |
 | `enhance.py` | Fast DCP ile sis giderme |
@@ -47,7 +48,7 @@ scripts/
 | Betik | Görev |
 |---|---|
 | `compare_models.py` | Dört modeli tek ortak değerlendiriciyle karşılaştırır. Alt komutlar: `run`, `latency`, `report`, `select`, `threshold` |
-| `external_models.py` | Nihai modeli ve yayımlanmış hazır modelleri test kümesinde üç ölçekte ölçer. Sonuç: [`results/external/README.md`](../results/external/README.md) |
+| `external_models.py` | Nihai modeli ve yayımlanmış hazır modelleri üç ölçekte ölçer. Sonuç: [`results/external/README.md`](../results/external/README.md) |
 | `external_charts.py` | Hazır model karşılaştırmasının özet sayılarını, güven aralıklarını ve grafiklerini üretir |
 | `scale_pass.py` | Küçültülmüş ek geçiş deneyi: büyük görünen insanlar için kareyi küçültüp ikinci kez taramak. Sonuç: [`results/comparison/olcek_gecis.md`](../results/comparison/olcek_gecis.md) |
 | `size_recall.py` | Kutu boyutuna göre recall: model hangi boyutta insanları kaçırıyor. Sonuç: [`results/comparison/boyut_recall.md`](../results/comparison/boyut_recall.md) |
@@ -141,6 +142,6 @@ Sonuçlar ve yorum: [`results/README.md`](../results/README.md).
 |---|---|---|
 | `YOLOX_VERI`, `YOLOX_CIKTI` | `yolox_exp.py` | YOLOX veri ve çıktı klasörü |
 
-Testler: `python -m unittest discover -s tests` 18 test: sis analizi, seçim kuralı, sis düzeyi, parça yerleşimi.
+Testler: `python -m unittest discover -s tests` 20 test: sis analizi, seçim kuralı, sis düzeyi, parça yerleşimi, farklı sis üretimi.
 
 Arşiv: Ana süreç dışı betikler [`archive/scripts/`](../archive/scripts/) altındadır: ablasyon, süre ölçümü, eski veri hazırlığı. Eski düzene göre yazıldıkları için çalışmaları garanti değildir.

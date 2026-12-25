@@ -1,7 +1,8 @@
-"""results/external/kareler/*.json ölçümlerinden özet sayıları (olcumler.json) ve üç grafiği üretir. GPU gerekmez.
+"""results/external/kareler/<sis>/*.json ölçümlerinden özet sayıları (olcumler.json) ve dört grafiği üretir. GPU gerekmez.
 
 Kullanım (proje kökünden): python scripts/evaluation/external_charts.py
 Çıktılar results/external/ altına yazılır.
+farkli_sis: eğitimdekinden farklı üretilen sis, ana sonuç. ayni_sis: eğitimdeki üretici, kıyas için.
 Güven aralıkları: görüntüler yeniden örneklenir; model başına 1000 tur, model farkı için 2000 eşli tur.
 """
 import json
@@ -23,6 +24,7 @@ SUBSETS = {"tumu": None, "temiz": ("temiz",), "sisli": ("hafif", "orta", "yogun"
            "orta": ("orta",), "yogun": ("yogun",), "insansiz": ("insansiz",)}
 
 NAVY, SLATE, GRID, BLUE, GRAY = "#1e293b", "#475569", "#e2e8f0", "#2563eb", "#94a3b8"
+LIGHT_BLUE, LIGHT_GRAY = "#bfdbfe", "#dbe2ea"
 HALO = dict(facecolor="white", edgecolor="none", pad=1.5)   # yazının altındaki ızgarayı kapatır
 plt.rcParams.update({"font.family": ["Segoe UI", "DejaVu Sans"], "font.size": 11, "text.color": NAVY,
                      "axes.edgecolor": GRID, "axes.labelcolor": SLATE, "xtick.color": SLATE, "ytick.color": NAVY,
@@ -67,8 +69,11 @@ def interval(values):
     return [float(v) for v in np.percentile(values, [2.5, 97.5])]
 
 
-def summarise():
-    frames = {n: json.load(open(os.path.join(OUT, "kareler", n + ".json"), encoding="utf-8")) for n in LABELS}
+def load(fog):
+    return {n: json.load(open(os.path.join(OUT, "kareler", fog, n + ".json"), encoding="utf-8")) for n in LABELS}
+
+
+def summarise(frames):
     out = {}
     for n, by_scale in frames.items():
         out[n] = {"olcek": {}}
@@ -116,8 +121,8 @@ def bold_ours(texts, order):
 def chart_overall(res, order):
     fig, ax = plt.subplots(figsize=(10, 4.8))
     fig.subplots_adjust(left=0.175, right=0.96, top=0.80, bottom=0.05)
-    heading(fig, "Bizim model, hazır modellerin en iyi sonucunun üzerinde",
-            "Test kümesinde mAP50, yüksek daha iyi. Her model kendi en iyi ölçeğinde.")
+    heading(fig, "Bizim model, eğitimde görmediği siste de önde",
+            "Farklı sisli test kümesinde mAP50, yüksek daha iyi. Her model kendi en iyi ölçeğinde.")
     for i, n in enumerate(order):
         v = res[n]["olcek"][res[n]["en_iyi"]]["mAP50"]
         ax.barh(i, v, 0.56, color=color(n))
@@ -136,7 +141,7 @@ def chart_overall(res, order):
 def chart_fog(res, order):
     fig, axes = plt.subplots(1, 4, figsize=(12, 4.9), sharey=True)
     fig.subplots_adjust(left=0.135, right=0.985, top=0.74, bottom=0.07, wspace=0.10)
-    heading(fig, "En yakın rakiple fark temiz görüntüde küçük, siste büyük",
+    heading(fig, "Hafif ve orta siste bizim model önde, yoğun siste değil",
             "Sis düzeyine göre mAP50. Her model genelde en iyi olduğu ölçekte.")
     counts = {"temiz": 10, "hafif": 11, "orta": 11, "yogun": 8}
     for ax, (key, title) in zip(axes, LEVELS.items()):
@@ -158,22 +163,23 @@ def chart_fog(res, order):
 
 
 def chart_operating(res, order):
+    # etiketin noktaya göre yeri: (yatay, dikey) piksel; birbirine yakın noktalar çakışmasın diye elle verildi
+    place = {"aerialperson_l": (-13, 8), "yehort_n_1280": (10, -24), "yehort_n_640": (-13, 0)}
     fig, ax = plt.subplots(figsize=(10, 5.6))
     fig.subplots_adjust(left=0.085, right=0.96, top=0.82, bottom=0.12)
-    heading(fig, "Aynı yanlış alarm düzeyinde daha çok insan bulunuyor",
+    heading(fig, "En çok insanı bizim model buluyor",
             "Güven eşiği 0,25. Her model kendi en iyi ölçeğinde. Sol üst köşe daha iyi.")
     for n in order:
         m = res[n]["olcek"][res[n]["en_iyi"]]
         x, y = m["yanlis_alarm"], 100 * m["recall"]
-        ax.plot(x, y, "o", ms=15 if n == OURS else 11, color=color(n), mec="white", mew=2)
-        down = -20 if n == "aerialperson_n" else 0      # AerialPerson-l etiketiyle çakışmasın
-        ax.annotate("%s\n%d / 196 insan" % (LABELS[n], m["bulunan"]), (x, y), xytext=(13, down),
-                    textcoords="offset points", va="center", fontsize=11,
-                    linespacing=1.35, bbox=HALO,
-                    fontweight="bold" if n == OURS else "normal")
-    ax.set_xlim(0, 3)
+        dx, dy = place.get(n, (13, 0))
+        ax.plot(x, y, "o", ms=15 if n == OURS else 11, color=color(n), mec="white", mew=2, zorder=4)
+        ax.annotate("%s\n%d / 196 insan" % (LABELS[n], m["bulunan"]), (x, y), xytext=(dx, dy),
+                    textcoords="offset points", va="center", ha="right" if dx < 0 else "left", fontsize=11,
+                    linespacing=1.35, bbox=HALO, fontweight="bold" if n == OURS else "normal")
+    ax.set_xlim(0, 2.5)
     ax.set_ylim(0, 100)
-    ax.set_xticks(np.arange(0, 3.1, 0.5), [tr(v, 1) for v in np.arange(0, 3.1, 0.5)])
+    ax.set_xticks(np.arange(0, 2.6, 0.5), [tr(v, 1) for v in np.arange(0, 2.6, 0.5)])
     ax.set_yticks(range(0, 101, 20), ["%%%d" % v for v in range(0, 101, 20)])
     ax.set_xlabel("Görüntü başına yanlış alarm (düşük daha iyi)")
     ax.set_ylabel("Bulunan insan oranı, recall (yüksek daha iyi)")
@@ -182,22 +188,49 @@ def chart_operating(res, order):
     save(fig, "recall_yanlis_alarm.png")
 
 
+def chart_fog_change(same, new, order):
+    """Aynı sahneler, yalnızca sis üretimi farklı: sisli 30 görüntüde mAP50."""
+    fig, ax = plt.subplots(figsize=(10, 5.6))
+    fig.subplots_adjust(left=0.175, right=0.96, top=0.76, bottom=0.04)
+    heading(fig, "Sis üretimi değişince bizim modelin avantajı azalıyor",
+            "Aynı 30 sisli görüntü, yalnızca eklenen sis farklı. mAP50, yüksek daha iyi.")
+    for i, n in enumerate(order):
+        for dy, res, c in ((-0.2, same, LIGHT_BLUE if n == OURS else LIGHT_GRAY), (0.2, new, color(n))):
+            v = res[n]["olcek"][new[n]["en_iyi"]]["alt_kume"]["sisli"]
+            ax.barh(i + dy, v, 0.36, color=c)
+            ax.text(v + 0.008, i + dy, tr(v, 3), va="center", fontsize=11,
+                    fontweight="bold" if n == OURS else "normal")
+    ax.set_yticks(range(len(order)), [LABELS[n] for n in order], fontsize=12)
+    bold_ours(ax.get_yticklabels(), order)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 0.8)
+    ax.set_xticks([])
+    ax.tick_params(length=0)
+    ax.spines["bottom"].set_visible(False)
+    ax.spines["left"].set_color(GRAY)
+    keys = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (LIGHT_GRAY, GRAY)]
+    ax.legend(keys, ["Açık ton: eğitimdeki sis üretimi", "Koyu ton: farklı sis üretimi"], loc="lower left",
+              bbox_to_anchor=(-0.01, 1.0), ncol=2, frameon=False)
+    save(fig, "sis_degisimi.png")
+
+
 def main():
-    res = summarise()
+    data = {fog: load(fog) for fog in ("farkli_sis", "ayni_sis")}
+    out = {fog: summarise(frames) for fog, frames in data.items()}
+    res, same = out["farkli_sis"], out["ayni_sis"]
+    for n in LABELS:                      # aynı ölçek, aynı kareler; yalnızca sis farklı
+        a, b = (Run(data[f][n][res[n]["en_iyi"]], SUBSETS["sisli"]) for f in ("farkli_sis", "ayni_sis"))
+        res[n]["sis_degisimi"] = dict(fark=a.ap() - b.ap(), ga=interval(a.boot(2000) - b.boot(2000)))
     with open(os.path.join(OUT, "olcumler.json"), "w", encoding="utf-8") as f:
-        json.dump(res, f, ensure_ascii=False, indent=1)
+        json.dump(out, f, ensure_ascii=False, indent=1)
     order = sorted(res, key=lambda n: res[n]["olcek"][res[n]["en_iyi"]]["mAP50"], reverse=True)
     chart_overall(res, order)
     chart_fog(res, order)
     chart_operating(res, order)
+    chart_fog_change(same, res, order)
     for n in order:
-        for s, m in res[n]["olcek"].items():
-            print("%-15s %s%s mAP50 %.3f [%.3f-%.3f] bulunan %d R %.3f P %.3f F1 %.3f YA %.2f insansiz %.2f | %s" % (
-                n, s, "*" if s == res[n]["en_iyi"] else " ", m["mAP50"], *m["ga"], m["bulunan"], m["recall"],
-                m["precision"], m["f1"], m["yanlis_alarm"], m["yanlis_alarm_insansiz"],
-                " ".join("%s %.3f" % kv for kv in m["alt_kume"].items() if kv[0] != "tumu")))
-        for k, d in res[n].get("fark", {}).items():
-            print("    fark %-6s %+.3f [%+.3f, %+.3f]" % (k, d["fark"], *d["ga"]))
+        m = res[n]["olcek"][res[n]["en_iyi"]]
+        print("%-15s ölçek %s mAP50 %.3f recall %.3f" % (n, res[n]["en_iyi"], m["mAP50"], m["recall"]))
 
 
 if __name__ == "__main__":

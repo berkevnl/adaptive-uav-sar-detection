@@ -15,7 +15,7 @@ from evaluation.tune_thresholds import classify as classify_vectorized  # noqa: 
 from imgproc.analyze import analyze  # noqa: E402
 from evaluation.tune_thresholds import classify as classify_vectorized  # noqa: E402
 from imgproc.analyze import fog_level  # noqa: E402
-from imgproc.degrade import add_haze  # noqa: E402
+from imgproc.degrade import add_haze, add_varied_haze  # noqa: E402
 from imgproc.select_enhancement import (  # noqa: E402
     HAZE, NET, THRESHOLDS, EnhancementSelector, classify_frame)
 
@@ -131,6 +131,22 @@ class FogLevelTest(unittest.TestCase):
         self.assertEqual(fog_level(0.30), "hafif")
         self.assertEqual(fog_level(0.47), "orta")
         self.assertEqual(fog_level(0.60), "yoğun")
+
+
+class VariedHazeTest(unittest.TestCase):
+    """Test kümesi için kullanılan, eğitimdekinden farklı sis."""
+
+    def test_same_seed_gives_same_image(self):
+        a, pa = add_varied_haze(CLEAR, np.random.default_rng(1), 0.5)
+        b, pb = add_varied_haze(CLEAR, np.random.default_rng(1), 0.5)
+        self.assertTrue(np.array_equal(a, b))
+        self.assertEqual(pa, pb)
+
+    def test_differs_from_training_haze(self):
+        for seed in range(20):
+            _, p = add_varied_haze(CLEAR, np.random.default_rng(seed), 0.5)
+            self.assertLess(p["A"], 0.8 + 1e-9)               # eğitimde A >= 0,8
+            self.assertGreater(p["t_max"] - p["t_min"], 0.1)  # eğitimde t kare içinde sabit
 
 
 if __name__ == "__main__":

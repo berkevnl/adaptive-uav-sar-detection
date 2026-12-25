@@ -2,13 +2,14 @@
 
 Karo, NMS, eşleşme ve AP kodu compare_models.py dosyasından alınır.
 Kutular küçültülen karede bulunur, özgün koordinata taşınır ve özgün etiketle eşleştirilir.
-Çıktı: results/external/kareler/<model>.json (ölçek başına, kare başına skor ve eşleşme).
+Çıktı: results/external/kareler/<sis>/<model>.json (ölçek başına, kare başına skor ve eşleşme).
 
 Kullanım (proje kökünden):
-  python scripts/evaluation/external_models.py --data <test-seti> --weights <hazır ağırlık klasörü> [--models cvit ...]
+  python scripts/evaluation/external_models.py --data <test kümesi> --fog farkli_sis|ayni_sis --weights <hazır ağırlık klasörü> [--models cvit ...]
 """
 import argparse
 import json
+import logging
 import os
 import sys
 
@@ -28,16 +29,29 @@ MODELS = {
 }
 
 
+class StopOnTimeout(logging.Handler):
+    """GPU aşırı yüklüyse Ultralytics NMS'i yarıda keser ve tespitleri sessizce atar; o sonuç kullanılamaz."""
+
+    def emit(self, record):
+        if "NMS time limit" in record.getMessage():
+            os.write(2, "HATA: NMS süre sınırı aşıldı, sonuç eksik olurdu. GPU'yu boşaltıp yeniden çalıştırın.\n".encode())
+            os._exit(1)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", required=True)
     ap.add_argument("--weights", required=True)
-    ap.add_argument("--out", default=os.path.join(ROOT, "results", "external", "kareler"))
+    ap.add_argument("--out", help="varsayılan: results/external/kareler/<sis>")
+    ap.add_argument("--fog", choices=("farkli_sis", "ayni_sis"), default="farkli_sis")
     ap.add_argument("--models", nargs="+", choices=list(MODELS), default=list(MODELS))
     a = ap.parse_args()
+    a.out = a.out or os.path.join(ROOT, "results", "external", "kareler", a.fog)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import compare_models as cm
     from ultralytics import YOLO
+    from ultralytics.utils import LOGGER
+    LOGGER.addHandler(StopOnTimeout())
 
     items = cm.load_set("test", a.data)
     os.makedirs(a.out, exist_ok=True)
