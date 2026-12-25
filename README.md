@@ -51,6 +51,16 @@ Dört model, aynı veriyle ve aynı değerlendiriciyle ölçüldü.
 - Doğrulama: 550 karo, eğitimle aynı dağılım. Test: 50 gerçek İHA görüntüsü, eğitimde hiç kullanılmadı, hafif / orta / yoğun sentetik sis.
 - Fark istatistiksel olarak anlamlı değil. YOLO26n, doğrulama ile test arasında en tutarlı model olduğu için seçildi. Ayrıntı, güven aralıkları ve seçim kuralı: [`results/README.md`](results/README.md).
 
+### Hazır modellerle karşılaştırma
+
+Nihai model, havadan insan tespiti için yayımlanmış hazır modellerle de aynı test görüntülerinde ölçüldü. Hazır modeller en iyi sonuç verdikleri ölçekte değerlendirildi.
+
+![Hazır modellerle mAP50 karşılaştırması](results/external/genel_map50.png)
+
+- mAP50: bizim model 0,698, en yakın hazır model AerialPerson-l 0,478. Fark +0,220, %95 güven aralığı [+0,136, +0,306].
+- Görüntü başına yanlış alarm ikisinde de 1,88. Bizim model 196 insanın 149'unu, AerialPerson-l 102'sini buldu.
+- Üstünlük sisli görüntülerden geliyor; temiz görüntülerde AerialPerson modelleriyle fark kesin değil. Koşullar bizim modelin lehine: aynı tür sentetik sisle eğitildi. Ayrıntı: [`results/external/README.md`](results/external/README.md).
+
 ---
 
 ## Hızlı başlangıç
@@ -84,8 +94,8 @@ Testler: `python -m unittest discover -s tests`
 ```
 run.py              Tek komutla çalıştırma
 scripts/            Tüm betikler
-results/            Model karşılaştırması, eğitim kayıtları ve nihai ağırlık
-docs/               Özgünlük, sözlük, şema
+results/            Model karşılaştırmaları, eğitim kayıtları ve nihai ağırlık
+docs/               Özgünlük, şema, örnek görseller
 tests/              Birim testleri
 archive/            Önceki deneyler
 ```
@@ -97,6 +107,7 @@ archive/            Önceki deneyler
 | Doküman | İçerik |
 |---|---|
 | [results/README.md](results/README.md) | Dört modelin doğrulama ve test sonuçları, nihai model seçimi |
+| [results/external/README.md](results/external/README.md) | Hazır modellerle karşılaştırma |
 | [scripts/README.md](scripts/README.md) | Betikler ve çalışma hattı |
 | [scripts/data/README.md](scripts/data/README.md) | Eğitim veri seti ve test kümesi |
 | [docs/ORIGINALITY.md](docs/ORIGINALITY.md) | Projeye özgü katkılar |
@@ -105,7 +116,8 @@ archive/            Önceki deneyler
 
 ## Sınırlılıklar
 
-- Sis sentetiktir (Koschmieder); gerçek sisteki başarımı ölçmez. Test kümesi 50 görüntüden oluşur, güven aralıkları geniştir.
+- Gerçek siste çekilmiş, insan içeren ve tamamen bağımsız bir İHA görüntü kümesi bulamadık ve oluşturamadık. Bunun yerine, eğitimde kullanılmamış gerçek görüntülere farklı yoğunluklarda sentetik sis (Koschmieder) ekleyip karma bir test kümesi hazırladık; modeller bu kümede ölçüldü. Sonuçlar gerçek sisteki başarımı ölçmez.
+- Test kümesi 50 görüntüden oluşur, güven aralıkları geniştir. Görüntülerin çoğu, eğitimde de kullanılan HERIDAL veri setinin başka görüntüleridir.
 - Sis giderme, sabit ya da sis düzeyine göre ayarlanmış haliyle, testte ham modeli geçemedi. Bu yüzden kapalıdır; iyileştirme güven eşiği ayarında aranır. Ayrıntı: [results/README.md](results/README.md#sis-giderme-ve-güven-eşiği)
 - Dört model istatistiksel olarak ayırt edilemiyor. Seçim bir eşitlik bozucu kuralla yapıldı ve kural sonuçlar görüldükten sonra belirlendi.
 - Veri küçük ve tek sınıf. Model dikey, kuşbakışı görüntülere göre eğitildi. Farklı yükseklik, kamera ya da bölgede performans düşebilir.

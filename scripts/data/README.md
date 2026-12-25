@@ -50,7 +50,7 @@ Sınırlılıklar: SARD ardışık video olduğundan aynı bölmede çok benzer 
 
 ## Test kümesi
 
-Modelleri karşılaştırmak için kullanılan bağımsız küme. Görüntüler gerçek İHA görüntüleridir, yalnızca sis sentetik eklenmiştir. Eğitimde ve doğrulamada kullanılmadı. 157 MB olduğu için repoda yoktur.
+Modelleri karşılaştırmak için kullanılan ayrı küme. Görüntüler gerçek İHA görüntüleridir, yalnızca sis sentetik eklenmiştir. Eğitimde ve doğrulamada kullanılmadı. 157 MB olduğu için repoda yoktur.
 
 ```
 test-seti/
@@ -68,7 +68,7 @@ test-seti/
 | Kutu yüksekliği | Medyan 54 px; yalnızca 2 kutu 32 px'in altında |
 
 > [!WARNING]
-> **Sınırlar:** Sis sentetiktir; gerçek sis başarımını ölçmez. Ağaç altında ya da eğik açıyla çekilmiş WiSARD uçuşları alınmadı, küme bu yönüyle kolaylaştırılmıştır. 50 görüntü az olduğundan güven aralıkları geniştir.
+> **Sınırlar:** Gerçek siste çekilmiş, insan içeren ve tamamen bağımsız bir küme bulamadık ve oluşturamadık; bu yüzden sis sentetiktir ve sonuçlar gerçek sis başarımını ölçmez. Görüntülerin çoğu, eğitimde de kullanılan HERIDAL'ın başka görüntüleridir. Ağaç altında ya da eğik açıyla çekilmiş WiSARD uçuşları alınmadı, küme bu yönüyle kolaylaştırılmıştır. 50 görüntü az olduğundan güven aralıkları geniştir.
 
 Değişiklikler: HERIDAL: sentetik sis, insansız kareler 2688×1512 kırpıldı. WiSARD: sentetik sis, seçilebilen yüzler bulanıklaştırıldı, insan kutuları yeniden etiketlendi.
 

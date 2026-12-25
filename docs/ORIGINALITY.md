@@ -3,7 +3,7 @@
 > Hazır model ve yöntemlerin ötesinde projeye bizim eklediğimiz kısımlar, kanıtlarıyla. Henüz yapılmayanlar ayrı işaretli.
 
 > [!NOTE]
-> **Hazır bileşenler, özgünlük iddiası yok:** YOLO26n, YOLOv11n, YOLOv8n (Ultralytics), YOLOX-s-lite (TI), Dark Channel Prior, Koschmieder sis modeli, HERIDAL, SARD ve WiSARD veri setleri.
+> **Hazır bileşenler, özgünlük iddiası yok:** YOLO26n, YOLOv11n, YOLOv8n (Ultralytics), YOLOX-s-lite (TI), Dark Channel Prior, Koschmieder sis modeli, HERIDAL, SARD ve WiSARD veri setleri; karşılaştırmada kullanılan AerialPerson, yehort ve cvit ağırlıkları.
 
 ---
 
@@ -15,7 +15,7 @@
 | 2 | Sis ölçümü ve düzeyi | Kareyi ~1 ms'de "sisli / net" ayıran, öğrenme gerektirmeyen kural, %96,7 doğruluk. Aynı ölçüt sis yoğunluğuyla −0,94 korelasyonlu; buradan hafif / orta / yoğun düzeyi çıkarıldı | [`scripts/README.md`](../scripts/README.md#sis-ölçümü-ve-giderme) |
 | 3 | Parça başına sis giderme + dilimleme hattı | Eğitimle aynı 640×640 parça düzeninde ölçüm, giderme ve tespit; adım 512, NMS IoU 0,3. Tek komutla çalışır | `run.py`, `scripts/pipeline.py` |
 | 4 | Ortak değerlendirici ve seçim yöntemi | Dört modeli aynı kodla ölçtük; doğrulama + test bileşik skoru, eşli bootstrap güven aralığı, eşitlik bozucu sıra ve ağırlık duyarlılığı analizi | [`results/README.md`](../results/README.md) |
-| 5 | Bağımsız, gerçek görüntülü test kümesi | Eğitimde olmayan HERIDAL ve WiSARD görüntüleri; sis sentetik, görüntüler gerçek; hafif / orta / yoğun düzeyler ve insansız görüntüler | [`scripts/data/`](../scripts/data/README.md#test-kümesi-test-seti) |
+| 5 | Ayrı, gerçek görüntülü test kümesi | Eğitimde olmayan HERIDAL ve WiSARD görüntüleri; sis sentetik, görüntüler gerçek; hafif / orta / yoğun düzeyler ve insansız görüntüler | [`scripts/data/`](../scripts/data/README.md#test-kümesi) |
 | 6 | Olumsuz sonucu da raporlayan ablasyon | Sis gidermenin ham modeli geçmediğini ölçtük; kabul kuralı önceden yazıldı. Bu yüzden standart çalışma ham görüntüdür | [`archive/docs/SURECLER_E0_AYRINTI.md`](../archive/docs/SURECLER_E0_AYRINTI.md) |
 | 7 | Değerlendirme girdisi bulgusu | Ultralytics `val` 640 karoyu 672'ye dolgular; aynı model 0,706 yerine 0,742 çıkıyor. İki ölçüm yolunun sayıları karıştırılmıyor | [`results/README.md`](../results/README.md#7-yöntem-notları) |
 | 8 | HUD ve yan yana gösterim | Çıktıda görüntü türü, sis düzeyi, insan sayısı ve iyileştirme durumu; ham ve iyileştirilmiş girdiyi tek görüntüde karşılaştıran betik | `scripts/imgproc/hud.py`, `side_by_side.py` |
@@ -24,6 +24,7 @@
 | 11 | Ölçek uyarlama denemesi | Büyük görünen insanlar için kareyi küçültüp ikinci geçiş eklemek. Doğrulamada mAP50 düştü, testte fark anlamsız; eklenmedi | [`results/README.md`](../results/README.md#küçültülmüş-ek-geçiş) |
 | 12 | Veriye dayalı mimari deneme | Hata analizi küçük insanlarda düşük recall gösterdi; bunun üzerine P2 başlığı eklendi. Küçük insanlarda recall artmadı, gecikme arttı; kabul edilmedi | [`results/comparison/mimari_p2.md`](../results/comparison/mimari_p2.md) |
 | 13 | Kayıp fonksiyonu denemesi | Küçük kutular için NWD kaybı eklendi. Küçük insanlarda recall düştü, doğrulama mAP50'si düştü; kabul edilmedi | [`results/comparison/mimari_nwd.md`](../results/comparison/mimari_nwd.md) |
+| 14 | Hazır modellerle karşılaştırma | Yayımlanmış dört ağırlığı aynı test kümesinde, üç ölçekte, ortak değerlendiriciyle ölçtük. mAP50 bizde 0,698, en yakın hazır modelde 0,478; üstünlük sisli görüntülerde, temizde AerialPerson ile fark kesin değil | [`results/external/README.md`](../results/external/README.md) |
 
 ---
 
@@ -42,5 +43,5 @@
 ## Sınırlar
 
 - Sis ölçümü eşikleri sentetik sisle seçildi; gerçek sis görüntüsünde doğrulanmadı.
-- Test kümesinin sisi sentetiktir; gerçek sis başarımını ölçmez.
+- Gerçek sisli, insan içeren ve tamamen bağımsız bir test kümesi bulunamadı ve oluşturulamadı. Test, eğitimde kullanılmamış görüntülere eklenen karma sentetik sisle yapıldı; gerçek sis başarımını ölçmez.
 - Tek eğitim, tek tohum: küçük farklar gürültü içinde olabilir, bu yüzden güven aralığı raporlanır.

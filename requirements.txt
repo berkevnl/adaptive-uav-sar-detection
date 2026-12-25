@@ -5,3 +5,4 @@ torchvision          # NMS (dilimleme)
 opencv-python>=4.8
 numpy
 pillow
+matplotlib           # karsilastirma grafikleri (external_charts.py)

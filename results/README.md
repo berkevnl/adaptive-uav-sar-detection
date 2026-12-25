@@ -5,6 +5,8 @@
 > [!IMPORTANT]
 > **Nihai model: YOLO26n.** Dört model istatistiksel olarak birbirine yakın çıktı; hiçbiri "kesin kazanan" değil. YOLO26n, doğrulama ile test arasında en tutarlı, recall'u yüksek ve sisli testte en iyi model olduğu için seçildi. Gerekçe ve sınırlar [Bölüm 4](#4-seçim) ve [Bölüm 5](#5-nihai-model)'te.
 
+Yayımlanmış hazır modellerle karşılaştırma ayrı dokümanda: [`external/README.md`](external/README.md).
+
 ---
 
 ## 1. Ne karşılaştırıldı
@@ -30,7 +32,7 @@ YOLOX       Aynı veri ve bölme; SGD, EMA, kosinüs öğrenme oranı, patience 
 | **Doğrulama** | 550 karo, eğitimle aynı dağılım, sahne bazında ayrılmış | Dağılım içi başarım |
 | **Test** | 50 gerçek İHA görüntüsü, tam çözünürlük, hafif / orta / yoğun sentetik sis, HERIDAL + WiSARD, eğitimde yok | Görülmemiş sahnede genelleme |
 
-Test kümesinin ayrıntısı: [`scripts/data/README.md`](../scripts/data/README.md#test-kümesi-test-seti).
+Test kümesinin ayrıntısı: [`scripts/data/README.md`](../scripts/data/README.md#test-kümesi).
 
 ---
 
@@ -245,6 +247,7 @@ YOLOX'un sayıları kendi COCO değerlendiricisindendir; diğerleriyle doğrudan
 ```
 comparison/    Ortak değerlendirici çıktıları: val_<model>.json, test_<model>.json,
                latency_<model>.json, rapor.md, secim.md
+external/      Yayımlanmış hazır modellerle karşılaştırma
 training/      Model başına eğitim çıktısı: metrics.csv, README.md, egitim/
 ```
 

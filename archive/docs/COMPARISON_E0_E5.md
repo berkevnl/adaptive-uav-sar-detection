@@ -67,7 +67,7 @@ Amaç, iyileştirme yönteminin etkisini bozulmamış veriyle eğitilmiş bir mo
 
 ## Uyarlanabilir iyileştirme: ablasyon ve pilot
 
-Tüm sayılar ve yöntemler: [ENHANCEMENT.md](../../scripts/README.md#iyileştirme-modülleri). Burada karar özeti:
+Tüm sayılar ve yöntemler: [ENHANCEMENT.md](../../scripts/README.md#sis-ölçümü-ve-giderme). Burada karar özeti:
 
 | Ölçüm | Yöntem | Sonuç | Karar |
 |---|---|---|---|
