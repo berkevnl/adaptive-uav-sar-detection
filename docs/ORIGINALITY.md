@@ -3,7 +3,7 @@
 > Hazır model ve yöntemlerin ötesinde projeye bizim eklediğimiz kısımlar, kanıtlarıyla. Henüz yapılmayanlar ayrı işaretli.
 
 > [!NOTE]
-> **Hazır bileşenler, özgünlük iddiası yok:** YOLO26n, YOLOv11n, YOLOv8n (Ultralytics), YOLOX-s-lite (TI), Dark Channel Prior, Koschmieder sis modeli, HERIDAL, SARD ve WiSARD veri setleri; karşılaştırmada kullanılan AerialPerson, yehort ve cvit ağırlıkları.
+> **Hazır bileşenler, özgünlük iddiası yok:** YOLO26n, YOLOv11n, YOLOv8n (Ultralytics), YOLOX-s-lite (TI), Dark Channel Prior, Koschmieder sis modeli, HERIDAL, SARD ve WiSARD veri setleri; karşılaştırmada kullanılan AerialPerson, yehort ve cvit ağırlıkları. AeroHumaze, YOLO26n mimarisinin bu projede eğitilen ağırlığının adıdır; mimari bize ait değildir.
 
 ---
 
@@ -24,8 +24,8 @@
 | 11 | Ölçek uyarlama denemesi | Büyük görünen insanlar için kareyi küçültüp ikinci geçiş eklemek. Doğrulamada mAP50 düştü, testte fark anlamsız; eklenmedi | [`results/README.md`](../results/README.md#küçültülmüş-ek-geçiş) |
 | 12 | Veriye dayalı mimari deneme | Hata analizi küçük insanlarda düşük recall gösterdi; bunun üzerine P2 başlığı eklendi. Küçük insanlarda recall artmadı, gecikme arttı; kabul edilmedi | [`results/comparison/mimari_p2.md`](../results/comparison/mimari_p2.md) |
 | 13 | Kayıp fonksiyonu denemesi | Küçük kutular için NWD kaybı eklendi. Küçük insanlarda recall düştü, doğrulama mAP50'si düştü; kabul edilmedi | [`results/comparison/mimari_nwd.md`](../results/comparison/mimari_nwd.md) |
-| 14 | Hazır modellerle karşılaştırma | Yayımlanmış dört ağırlığı, eğitimdekinden farklı üretilmiş sisli test kümesinde, üç ölçekte, ortak değerlendiriciyle ölçtük. mAP50 bizde 0,571, en yakın hazır modelde 0,481; yoğun siste AerialPerson-n öne geçiyor | [`results/external/README.md`](../results/external/README.md) |
-| 15 | Sis üretimine bağımlılık ölçümü | Aynı test sahnelerine eğitimdekinden farklı bir sis ekledik: bölgesel, daha koyu, bulanıklık ve gürültülü. Sisli görüntülerde bizim modelin mAP50'si 0,714'ten 0,547'ye düştü; modelin sis türüne kısmen bağımlı olduğu görüldü | [`results/external/README.md`](../results/external/README.md#4-sis-üretiminin-etkisi) |
+| 14 | Hazır modellerle karşılaştırma | Yayımlanmış dört ağırlığı, eğitimdekinden farklı üretilmiş sisli test kümesinde, üç ölçekte, ortak değerlendiriciyle ölçtük. mAP50 AeroHumaze için 0,571, en yakın hazır model için 0,481; yoğun siste AerialPerson-n öne geçiyor | [`results/external/README.md`](../results/external/README.md) |
+| 15 | Sis üretimine bağımlılık ölçümü | Aynı test sahnelerine eğitimdekinden farklı bir sis ekledik: bölgesel, daha koyu, bulanıklık ve gürültülü. Sisli görüntülerde AeroHumaze modelinin mAP50'si 0,714'ten 0,547'ye düştü; modelin sis türüne kısmen bağımlı olduğu görüldü | [`results/external/README.md`](../results/external/README.md#4-sis-üretiminin-etkisi) |
 
 ---
 

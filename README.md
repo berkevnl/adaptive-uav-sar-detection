@@ -1,12 +1,13 @@
 # Sisli İHA Görüntülerinde Kazazede Tespiti
 
-![Model](https://img.shields.io/badge/model-YOLO26n-2e8b57) ![Test recall](https://img.shields.io/badge/test%20recall-0.76-2f6db5) ![Test mAP50](https://img.shields.io/badge/test%20mAP50-0.70-2f6db5) ![Python](https://img.shields.io/badge/python-3.9%2B-1f3a5f)
+![Model](https://img.shields.io/badge/model-AeroHumaze%20(YOLO26n)-2e8b57) ![Test recall, farklı sis](https://img.shields.io/badge/test%20recall%20(farkl%C4%B1%20sis)-0.61-2f6db5) ![Test mAP50, farklı sis](https://img.shields.io/badge/test%20mAP50%20(farkl%C4%B1%20sis)-0.57-2f6db5) ![Python](https://img.shields.io/badge/python-3.9%2B-1f3a5f)
 
 Samsun Üniversitesi · Yazılım Mühendisliği · YZM209 Sayısal Görüntü İşleme (2026–2027 Güz)
 
-> Sis ve pus altında çekilmiş İHA görüntülerinde küçük insanları, yani kazazedeleri bulan bir sistem. Dört model aynı veriyle eğitilip karşılaştırıldı; YOLO26n seçildi.
+> Sis ve pus altında çekilmiş İHA görüntülerinde küçük insanları, yani kazazedeleri bulan bir sistem. Dört model aynı veriyle eğitilip karşılaştırıldı; seçilen YOLO26n modeline AeroHumaze adı verildi.
 
-- Model: YOLO26n, tek sınıf (`human`). Görüntü 640×640 parçalara bölünerek taranır.
+- Model: **AeroHumaze**, YOLO26n mimarisinin bu proje için eğittiğimiz sürümüdür. Ad; *aero* (havadan), *human* (insan) ve *haze* (pus) kelimelerinden gelir. Tek sınıf (`human`). Görüntü 640×640 parçalara bölünerek taranır.
+- Veri: Görüntüler bize ait değil. Hazır veri setlerinden (HERIDAL, SARD) uygun kareleri ayıkladık, bir bölümüne sentetik sis ekledik ve temiz ile sisli karolardan oluşan karma bir eğitim seti hazırladık.
 - Standart çalışma: Ham görüntü üzerinde tespit. Sis giderme isteğe bağlıdır ve varsayılan olarak kapalıdır.
 - Kapsam: Yalnızca görünür bant ve sis. Termal görüntü ve hareket bulanıklığı kapsam dışıdır.
 
@@ -43,7 +44,7 @@ Dört model, aynı veriyle ve aynı değerlendiriciyle ölçüldü.
 
 | Model | Doğrulama mAP50 | Doğrulama recall | Test mAP50 | Test recall | Bileşik skor |
 |---|---|---|---|---|---|
-| **YOLO26n (seçilen)** | 0,753 | **0,759** | **0,698** | 0,760 | **0,730** |
+| **YOLO26n (seçilen, AeroHumaze)** | 0,753 | **0,759** | **0,698** | 0,760 | **0,730** |
 | YOLOv8n | **0,779** | 0,741 | 0,668 | 0,694 | 0,715 |
 | YOLOX-s-lite | 0,756 | **0,759** | 0,682 | 0,735 | 0,712 |
 | YOLOv11n | 0,755 | 0,747 | 0,628 | **0,776** | 0,705 |
@@ -53,13 +54,13 @@ Dört model, aynı veriyle ve aynı değerlendiriciyle ölçüldü.
 
 ### Hazır modellerle karşılaştırma
 
-Nihai model, havadan insan tespiti için yayımlanmış hazır modellerle de karşılaştırıldı. Eğitimde gördüğü sis modele avantaj sağlamasın diye, aynı 50 görüntünün sisi başka bir üretimle yeniden eklendi. Bu yüzden buradaki sayılar yukarıdaki tablodan düşüktür. Hazır modeller en iyi sonuç verdikleri ölçekte değerlendirildi.
+AeroHumaze, havadan insan tespiti için yayımlanmış hazır modellerle de karşılaştırıldı. Eğitimde gördüğü sis modele avantaj sağlamasın diye, aynı 50 görüntünün sisi başka bir üretimle yeniden eklendi. Bu yüzden buradaki sayılar yukarıdaki tablodan düşüktür. Hazır modeller en iyi sonuç verdikleri ölçekte değerlendirildi.
 
 ![Hazır modellerle mAP50 karşılaştırması](results/external/genel_map50.png)
 
-- mAP50: bizim model 0,571, en yakın hazır model AerialPerson-l 0,481. Fark +0,090 [+0,011, +0,169], köşeli parantez %95 güven aralığı.
-- Bizim model 196 insanın 120'sini, AerialPerson-l 95'ini buldu. Görüntü başına yanlış alarm 1,52'ye karşı 1,32.
-- Hafif ve orta siste bizim model önde; yoğun siste AerialPerson-n öne geçiyor. Eğitimdekiyle aynı siste bizim model 0,698 alıyordu: başarımın bir kısmı sis türüne bağlı. Ayrıntı: [`results/external/README.md`](results/external/README.md).
+- mAP50: AeroHumaze 0,571, en yakın hazır model AerialPerson-l 0,481. Fark +0,090 [+0,011, +0,169], köşeli parantez %95 güven aralığı.
+- AeroHumaze 196 insanın 120'sini, AerialPerson-l 95'ini buldu. Görüntü başına yanlış alarm 1,52'ye karşı 1,32.
+- Hafif ve orta siste AeroHumaze önde; yoğun siste AerialPerson-n öne geçiyor. Eğitimdekiyle aynı siste AeroHumaze 0,698 alıyordu: başarımın bir kısmı sis türüne bağlı. Ayrıntı: [`results/external/README.md`](results/external/README.md).
 
 ---
 
@@ -117,7 +118,7 @@ archive/            Önceki deneyler
 ## Sınırlılıklar
 
 - Gerçek siste çekilmiş, insan içeren ve tamamen bağımsız bir İHA görüntü kümesi bulamadık ve oluşturamadık. Bunun yerine, eğitimde kullanılmamış gerçek görüntülere farklı yoğunluklarda sentetik sis (Koschmieder) ekleyip karma bir test kümesi hazırladık; modeller bu kümede ölçüldü. Sonuçlar gerçek sisteki başarımı ölçmez.
-- Model, eğitimde gördüğü sis türüne kısmen bağımlı: aynı görüntülere farklı üretilmiş sis eklenince test mAP50'si 0,698'den 0,571'e düştü.
+- AeroHumaze, eğitimde gördüğü sis türüne kısmen bağımlı: aynı görüntülere farklı üretilmiş sis eklenince test mAP50'si 0,698'den 0,571'e düştü.
 - Test kümesi 50 görüntüden oluşur, güven aralıkları geniştir. Görüntülerin çoğu, eğitimde de kullanılan HERIDAL veri setinin başka görüntüleridir.
 - Sis giderme, sabit ya da sis düzeyine göre ayarlanmış haliyle, testte ham modeli geçemedi. Bu yüzden kapalıdır; iyileştirme güven eşiği ayarında aranır. Ayrıntı: [results/README.md](results/README.md#sis-giderme-ve-güven-eşiği)
 - Dört model istatistiksel olarak ayırt edilemiyor. Seçim bir eşitlik bozucu kuralla yapıldı ve kural sonuçlar görüldükten sonra belirlendi.

@@ -17,7 +17,7 @@ import numpy as np  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "results", "external")
 OURS, CONF = "bizim_yolo26n", 0.25
-LABELS = {OURS: "YOLO26n (bizim)", "aerialperson_l": "AerialPerson-l", "aerialperson_n": "AerialPerson-n",
+LABELS = {OURS: "AeroHumaze (bizim)", "aerialperson_l": "AerialPerson-l", "aerialperson_n": "AerialPerson-n",
           "yehort_n_1280": "yehort-n (1280)", "yehort_n_640": "yehort-n (640)", "cvit": "cvit"}
 LEVELS = {"temiz": "Temiz", "hafif": "Hafif sis", "orta": "Orta sis", "yogun": "Yoğun sis"}
 SUBSETS = {"tumu": None, "temiz": ("temiz",), "sisli": ("hafif", "orta", "yogun"), "hafif": ("hafif",),
@@ -120,8 +120,8 @@ def bold_ours(texts, order):
 
 def chart_overall(res, order):
     fig, ax = plt.subplots(figsize=(10, 4.8))
-    fig.subplots_adjust(left=0.175, right=0.96, top=0.80, bottom=0.05)
-    heading(fig, "Bizim model, eğitimde görmediği siste de önde",
+    fig.subplots_adjust(left=0.205, right=0.96, top=0.80, bottom=0.05)
+    heading(fig, "AeroHumaze, eğitimde görmediği siste de önde",
             "Farklı sisli test kümesinde mAP50, yüksek daha iyi. Her model kendi en iyi ölçeğinde.")
     for i, n in enumerate(order):
         v = res[n]["olcek"][res[n]["en_iyi"]]["mAP50"]
@@ -140,8 +140,8 @@ def chart_overall(res, order):
 
 def chart_fog(res, order):
     fig, axes = plt.subplots(1, 4, figsize=(12, 4.9), sharey=True)
-    fig.subplots_adjust(left=0.135, right=0.985, top=0.74, bottom=0.07, wspace=0.10)
-    heading(fig, "Hafif ve orta siste bizim model önde, yoğun siste değil",
+    fig.subplots_adjust(left=0.155, right=0.985, top=0.74, bottom=0.07, wspace=0.10)
+    heading(fig, "Hafif ve orta siste AeroHumaze önde, yoğun siste değil",
             "Sis düzeyine göre mAP50. Her model genelde en iyi olduğu ölçekte.")
     counts = {"temiz": 10, "hafif": 11, "orta": 11, "yogun": 8}
     for ax, (key, title) in zip(axes, LEVELS.items()):
@@ -167,7 +167,7 @@ def chart_operating(res, order):
     place = {"aerialperson_l": (-13, 8), "yehort_n_1280": (10, -24), "yehort_n_640": (-13, 0)}
     fig, ax = plt.subplots(figsize=(10, 5.6))
     fig.subplots_adjust(left=0.085, right=0.96, top=0.82, bottom=0.12)
-    heading(fig, "En çok insanı bizim model buluyor",
+    heading(fig, "En çok insanı AeroHumaze buluyor",
             "Güven eşiği 0,25. Her model kendi en iyi ölçeğinde. Sol üst köşe daha iyi.")
     for n in order:
         m = res[n]["olcek"][res[n]["en_iyi"]]
@@ -191,8 +191,8 @@ def chart_operating(res, order):
 def chart_fog_change(same, new, order):
     """Aynı sahneler, yalnızca sis üretimi farklı: sisli 30 görüntüde mAP50."""
     fig, ax = plt.subplots(figsize=(10, 5.6))
-    fig.subplots_adjust(left=0.175, right=0.96, top=0.76, bottom=0.04)
-    heading(fig, "Sis üretimi değişince bizim modelin avantajı azalıyor",
+    fig.subplots_adjust(left=0.205, right=0.96, top=0.76, bottom=0.04)
+    heading(fig, "Sis üretimi değişince AeroHumaze modelinin avantajı azalıyor",
             "Aynı 30 sisli görüntü, yalnızca eklenen sis farklı. mAP50, yüksek daha iyi.")
     for i, n in enumerate(order):
         for dy, res, c in ((-0.2, same, LIGHT_BLUE if n == OURS else LIGHT_GRAY), (0.2, new, color(n))):

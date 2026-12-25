@@ -320,7 +320,7 @@ def main():
 
     # 5) Tespit
     sep(y - 40)
-    left(y, 5, "İnsan tespiti", "%s her parçada insan arar. Güveni 0,25 altı kutular atılır." % a.model)
+    left(y, 5, "İnsan tespiti", "AeroHumaze her parçada insan arar. Güveni 0,25 altı kutular atılır.")
     s.photo(PX, y, PW)
     P, k = ov(PX, y, PW)
     for b, sc in zip(raw_boxes, raw_scores):

@@ -1,9 +1,9 @@
 # Hazır modellerle karşılaştırma
 
-> Nihai modelimizi, havadan insan tespiti için yayımlanmış hazır modellerle aynı test görüntülerinde ve aynı değerlendiriciyle ölçtük. Test sisi, bizim modelin eğitiminde kullanılandan farklı bir üretimle eklendi.
+> Nihai modelimiz AeroHumaze, havadan insan tespiti için yayımlanmış hazır modellerle aynı test görüntülerinde ve aynı değerlendiriciyle karşılaştırıldı. Test sisi, AeroHumaze eğitiminde kullanılandan farklı bir üretimle eklendi.
 
 > [!IMPORTANT]
-> **En yüksek mAP50 bizim modelde: 0,571. En yakın hazır model 0,481.** Fark +0,090 [+0,011, +0,169], köşeli parantez %95 güven aralığı. Üstünlük hafif ve orta siste belirgin; yoğun siste AerialPerson-n öne geçiyor. Eğitimdekiyle aynı sis kullanıldığında fark +0,220 çıkıyordu, yani o farkın yarısından fazlası sis üretiminin tanıdık olmasından geliyordu.
+> **En yüksek mAP50 AeroHumaze modelinde: 0,571. En yakın hazır model 0,481.** Fark +0,090 [+0,011, +0,169], köşeli parantez %95 güven aralığı. Üstünlük hafif ve orta siste belirgin; yoğun siste AerialPerson-n öne geçiyor. Eğitimdekiyle aynı sis kullanıldığında fark +0,220 çıkıyordu, yani o farkın yarısından fazlası sis üretiminin tanıdık olmasından geliyordu.
 
 ---
 
@@ -11,11 +11,13 @@
 
 | Model | Mimari | Parametre | Eğitim verisi | Lisans |
 |---|---|---|---|---|
-| **YOLO26n (bizim)** | YOLO26n | 2,53 M | SARD + HERIDAL, temiz + sentetik sis | Belirlenmedi |
+| **AeroHumaze (bizim)** | YOLO26n | 2,53 M | SARD + HERIDAL'dan ayıklanmış, temiz + sentetik sisli karma set | Belirlenmedi |
 | [AerialPerson-l](https://huggingface.co/alejp1998/AerialPerson-YOLO26) | YOLO26l | 26,18 M | HERIDAL, SARD, LADD, NOMAD | AGPL-3.0 |
 | [AerialPerson-n](https://huggingface.co/alejp1998/AerialPerson-YOLO26) | YOLO26n | 2,50 M | HERIDAL, SARD, LADD, NOMAD | AGPL-3.0 |
 | [yehort-n](https://huggingface.co/yehort/yolo11n-1280-sar-person-e3-real-plus-10pct-synth) | YOLO11n | 2,60 M | VisDrone, SeaDronesSee, yaklaşık %10 sentetik | Yalnızca araştırma |
 | [cvit](https://github.com/AntonioDantas/cvit) | YOLO11x | 56,87 M | Sentetik: gerçek afet görüntülerine yerleştirilmiş insanlar | Belirtilmemiş |
+
+**AeroHumaze**, YOLO26n mimarisinin bu proje için eğittiğimiz sürümüdür. Ad; *aero* (havadan), *human* (insan) ve *haze* (pus) kelimelerinden gelir. Mimari Ultralytics'e aittir. Görüntüler bize ait değil. Hazır veri setlerinden (HERIDAL, SARD) uygun kareleri ayıkladık, bir bölümüne sentetik sis ekledik ve temiz ile sisli karolardan oluşan karma bir eğitim seti hazırladık. Ayrıntı: [`scripts/data/README.md`](../../scripts/data/README.md).
 
 ```
 Test        50 gerçek İHA görüntüsü, 196 insan, 10 insansız görüntü · HERIDAL + WiSARD · farklı üretilmiş sentetik sis
@@ -28,7 +30,7 @@ Neden üç ölçek: Hazır modeller farklı insan boyutlarıyla eğitilmiş olab
 
 ### Neden farklı sis
 
-İlk test kümesinin sisi, bizim modelin eğitim verisini üreten kodla ve aynı parametre aralığıyla eklenmişti. Bu bizim modele avantaj sağlıyordu. Aynı görüntülerin sissiz orijinallerine dönüp sisi baştan, başka bir üretimle ekledik:
+İlk test kümesinin sisi, AeroHumaze eğitim verisini üreten kodla ve aynı parametre aralığıyla eklenmişti. Bu, AeroHumaze modeline avantaj sağlıyordu. Aynı görüntülerin sissiz orijinallerine dönüp sisi baştan, başka bir üretimle ekledik:
 
 | | Eğitim ve ilk test kümesi | Farklı sisli test kümesi |
 |---|---|---|
@@ -46,9 +48,9 @@ Sahneler, etiketler ve 14 temiz görüntü iki kümede aynıdır. Ayarlar ve toh
 
 ![Genel mAP50](genel_map50.png)
 
-| Model | Ölçek | mAP50 [%95 GA] | Recall | Precision | F1 | Yanlış alarm / görüntü | Bizim modelin farkı [%95 GA] |
+| Model | Ölçek | mAP50 [%95 GA] | Recall | Precision | F1 | Yanlış alarm / görüntü | AeroHumaze farkı [%95 GA] |
 |---|---|---|---|---|---|---|---|
-| **YOLO26n (bizim)** | 1,00 | **0,571** [0,462–0,683] | **0,612** | **0,612** | **0,612** | 1,52 |  |
+| **AeroHumaze (bizim)** | 1,00 | **0,571** [0,462–0,683] | **0,612** | **0,612** | **0,612** | 1,52 |  |
 | AerialPerson-l | 0,50 | 0,481 [0,394–0,581] | 0,485 | 0,590 | 0,532 | 1,32 | +0,090 [+0,011, +0,169] |
 | AerialPerson-n | 0,50 | 0,433 [0,336–0,538] | 0,429 | 0,522 | 0,471 | 1,54 | +0,138 [+0,031, +0,258] |
 | yehort-n (640) | 0,75 | 0,384 [0,246–0,529] | 0,362 | 0,612 | 0,455 | **0,90** | +0,187 [+0,100, +0,277] |
@@ -63,7 +65,7 @@ AerialPerson-l'nin parametresi bizimkinin yaklaşık 10 katı, cvit'inki 22 kat�
 
 ![Recall ve yanlış alarm](recall_yanlis_alarm.png)
 
-Bizim model 196 insanın 120'sini, AerialPerson-l 95'ini buluyor. Karşılığında görüntü başına yanlış alarmı biraz daha yüksek: 1,52'ye karşı 1,32. AerialPerson-n ile yanlış alarm neredeyse aynı (1,54), bulunan insan 84.
+AeroHumaze 196 insanın 120'sini, AerialPerson-l 95'ini buluyor. Karşılığında görüntü başına yanlış alarmı biraz daha yüksek: 1,52'ye karşı 1,32. AerialPerson-n ile yanlış alarm neredeyse aynı (1,54), bulunan insan 84.
 
 yehort-n daha az yanlış alarm veriyor, ama insanların yarısından fazlasını kaçırıyor. Kurtarmada kaçırılan insan, yanlış alarmdan pahalıdır.
 
@@ -75,14 +77,14 @@ yehort-n daha az yanlış alarm veriyor, ama insanların yarısından fazlasın�
 
 | Model | Temiz | Hafif sis | Orta sis | Yoğun sis | Sisli, toplam |
 |---|---|---|---|---|---|
-| **YOLO26n (bizim)** | **0,679** | **0,653** | **0,541** | 0,494 | **0,547** |
+| **AeroHumaze (bizim)** | **0,679** | **0,653** | **0,541** | 0,494 | **0,547** |
 | AerialPerson-l | 0,636 | 0,542 | 0,397 | 0,478 | 0,438 |
 | AerialPerson-n | 0,619 | 0,478 | 0,288 | **0,546** | 0,377 |
 | yehort-n (640) | 0,466 | 0,569 | 0,521 | 0,147 | 0,406 |
 | yehort-n (1280) | 0,555 | 0,400 | 0,453 | 0,170 | 0,317 |
 | cvit | 0,248 | 0,265 | 0,083 | 0,002 | 0,108 |
 
-Bizim modelin farkı:
+AeroHumaze farkı:
 
 | Rakip | Temiz, 10 görüntü | Sisli, 30 görüntü |
 |---|---|---|
@@ -107,20 +109,20 @@ Aynı 30 sisli görüntü, aynı ölçek; yalnızca eklenen sis farklı:
 
 | Model | Eğitimdeki sis üretimi | Farklı sis üretimi | Değişim [%95 GA] |
 |---|---|---|---|
-| **YOLO26n (bizim)** | 0,714 | 0,547 | −0,168 [−0,257, −0,086] |
+| **AeroHumaze (bizim)** | 0,714 | 0,547 | −0,168 [−0,257, −0,086] |
 | AerialPerson-l | 0,437 | 0,438 | +0,002 [−0,037, +0,052] |
 | AerialPerson-n | 0,378 | 0,377 | −0,001 [−0,050, +0,062] |
 | yehort-n (640) | 0,328 | 0,406 | +0,078 [+0,014, +0,138] |
 | yehort-n (1280) | 0,392 | 0,317 | −0,076 [−0,159, −0,006] |
 | cvit | 0,148 | 0,108 | −0,041 [−0,112, +0,016] |
 
-Bizim modelin düşüşü en büyük ve kesin. AerialPerson modelleri neredeyse hiç değişmedi. Bizim model, eğitimde gördüğü sis türüne kısmen uyum sağlamış; bu üstünlüğün bir kısmı başka bir sise taşınmıyor. Yeni sisin yoğun düzeyi eskisinden biraz daha koyu olduğundan düşüşün bir bölümü zorluk artışından da gelebilir; ancak AerialPerson modellerinin düşmemesi, bunun tek açıklama olmadığını gösteriyor.
+AeroHumaze modelinin düşüşü en büyük ve kesin. AerialPerson modelleri neredeyse hiç değişmedi. AeroHumaze, eğitimde gördüğü sis türüne kısmen uyum sağlamış; bu üstünlüğün bir kısmı başka bir sise taşınmıyor. Yeni sisin yoğun düzeyi eskisinden biraz daha koyu olduğundan düşüşün bir bölümü zorluk artışından da gelebilir; ancak AerialPerson modellerinin düşmemesi, bunun tek açıklama olmadığını gösteriyor.
 
 İlk kümedeki tam sonuçlar, kıyas için:
 
-| Model | Ölçek | mAP50 | Recall | Yanlış alarm / görüntü | Bizim modelin farkı [%95 GA] |
+| Model | Ölçek | mAP50 | Recall | Yanlış alarm / görüntü | AeroHumaze farkı [%95 GA] |
 |---|---|---|---|---|---|
-| **YOLO26n (bizim)** | 1,00 | 0,698 | 0,760 | 1,88 |  |
+| **AeroHumaze (bizim)** | 1,00 | 0,698 | 0,760 | 1,88 |  |
 | AerialPerson-l | 0,50 | 0,478 | 0,520 | 1,88 | +0,220 [+0,136, +0,306] |
 | AerialPerson-n | 0,50 | 0,434 | 0,454 | 1,70 | +0,264 [+0,161, +0,359] |
 | yehort-n (640) | 0,75 | 0,319 | 0,286 | 0,82 | +0,379 [+0,276, +0,475] |
@@ -135,21 +137,21 @@ Farklı sisli kümede mAP50, üç ölçekte:
 
 | Model | 1,00 | 0,75 | 0,50 |
 |---|---|---|---|
-| **YOLO26n (bizim)** | **0,571** | 0,553 | 0,480 |
+| **AeroHumaze (bizim)** | **0,571** | 0,553 | 0,480 |
 | AerialPerson-l | 0,226 | 0,414 | **0,481** |
 | AerialPerson-n | 0,205 | 0,287 | **0,433** |
 | yehort-n (640) | 0,273 | **0,384** | 0,331 |
 | yehort-n (1280) | 0,109 | 0,221 | **0,364** |
 | cvit | 0,044 | 0,064 | **0,137** |
 
-Hazır modellerin hepsi küçültülmüş görüntüde daha iyi. Bizim model özgün boyutta en iyi; sistem de özgün boyutta çalışır. Bizim model 0,50 ölçekte 0,480'e iniyor, yani AerialPerson-l ile eşitleniyor.
+Hazır modellerin hepsi küçültülmüş görüntüde daha iyi. AeroHumaze özgün boyutta en iyi; sistem de özgün boyutta çalışır. AeroHumaze 0,50 ölçekte 0,480'e iniyor, yani AerialPerson-l ile eşitleniyor.
 
 ---
 
 ## 6. Sınırlar
 
 > [!WARNING]
-> **Koşullar hâlâ kısmen bizim modelin lehine.** Sis üretimi artık farklı, ama modelimiz sentetik sisle ve test görüntülerinin çoğunun kaynağı olan HERIDAL'la eğitildi. Model kartlarında hazır modellerin sisle eğitildiğine dair bir bilgi yok; yehort-n ve cvit HERIDAL'la da eğitilmemiş. Doğru ifade "her ortamda daha iyi" değil, "bu projenin koşullarında daha iyi" olur.
+> **Koşullar hâlâ kısmen AeroHumaze modelinin lehine.** Sis üretimi artık farklı, ama modelimiz sentetik sisle ve test görüntülerinin çoğunun kaynağı olan HERIDAL'la eğitildi. Model kartlarında hazır modellerin sisle eğitildiğine dair bir bilgi yok; yehort-n ve cvit HERIDAL'la da eğitilmemiş. Doğru ifade "her ortamda daha iyi" değil, "bu projenin koşullarında daha iyi" olur.
 
 - **Gerçek sisli test kümesi yok.** Gerçek siste çekilmiş, insan içeren ve eğitim kaynaklarından tamamen bağımsız bir İHA görüntü kümesi aradık; taradığımız kaynaklarda uygun bir küme bulamadık ve kendimiz de oluşturamadık. Bunun yerine, modelimizin eğitiminde kullanılmamış gerçek görüntülere farklı yoğunluklarda sentetik sis ekleyip karma bir test kümesi hazırladık. Farklı sis üretimi testi daha zorlu ve daha gerçekçi yapar, ama gerçek sisin yerini tutmaz.
 - Yeni sis tek bir üretim ve tek tohumdur. Başka bir sis türünde sıralama değişebilir.
@@ -159,7 +161,7 @@ Hazır modellerin hepsi küçültülmüş görüntüde daha iyi. Bizim model öz
 - En iyi ölçek test sonucuna bakılarak seçildi. Bu, hazır modellerin lehinedir.
 - Güven eşiği her modelde 0,25'tir, modele göre ayarlanmadı. mAP50 bu seçimden etkilenmez; recall, precision, F1 ve yanlış alarm etkilenir.
 - AerialPerson da HERIDAL ile eğitildi. Test görüntülerimizi eğitimde görüp görmediği bilinmiyor; gördüyse sonucu olduğundan iyi çıkmıştır.
-- İlk kümede bizim modelin yanlış alarmı burada 1,88, [`results/README.md`](../README.md) içinde 1,86. Aradaki fark, 50 görüntüde tek bir fazla kutudur.
+- İlk kümede AeroHumaze modelinin yanlış alarmı burada 1,88, [`results/README.md`](../README.md) içinde 1,86. Aradaki fark, 50 görüntüde tek bir fazla kutudur.
 
 ---
 

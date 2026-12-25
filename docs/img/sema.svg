@@ -171,7 +171,7 @@
 <circle cx="90.0" cy="2393.5" r="28" fill="#1e293b"/>
 <text x="90.0" y="2403.6" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="29.400000000000002" font-weight="700" fill="white" text-anchor="middle" >5</text>
 <text x="140.0" y="2403.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="32" font-weight="700" fill="#1e293b" text-anchor="start" >İnsan tespiti</text>
-<text x="60.0" y="2463.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#475569" text-anchor="start" >YOLO26n her parçada insan arar.</text>
+<text x="60.0" y="2463.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#475569" text-anchor="start" >AeroHumaze her parçada insan arar.</text>
 <text x="60.0" y="2499.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#475569" text-anchor="start" >Güveni 0,25 altı kutular atılır.</text>
 <g clip-path="url(#c16)"><use href="#photo" transform="translate(600.0,2363.5) scale(0.35417)"/></g>
 <rect x="600.0" y="2363.5" width="680.0" height="382.5" rx="10" fill="none" stroke="#e2e8f0" stroke-width="2" />

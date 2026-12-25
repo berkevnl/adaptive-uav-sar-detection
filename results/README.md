@@ -3,7 +3,7 @@
 > Dört modeli aynı veri, aynı bölme ve aynı değerlendiriciyle eğittik ve ölçtük. Nihai model, doğrulama ve test sonuçlarına birlikte bakılarak seçildi.
 
 > [!IMPORTANT]
-> **Nihai model: YOLO26n.** Dört model istatistiksel olarak birbirine yakın çıktı; hiçbiri "kesin kazanan" değil. YOLO26n, doğrulama ile test arasında en tutarlı, recall'u yüksek ve sisli testte en iyi model olduğu için seçildi. Gerekçe ve sınırlar [Bölüm 4](#4-seçim) ve [Bölüm 5](#5-nihai-model)'te.
+> **Nihai model: YOLO26n, projedeki adıyla AeroHumaze.** Dört model istatistiksel olarak birbirine yakın çıktı; hiçbiri "kesin kazanan" değil. YOLO26n, doğrulama ile test arasında en tutarlı, recall'u yüksek ve sisli testte en iyi model olduğu için seçildi. Gerekçe ve sınırlar [Bölüm 4](#4-seçim) ve [Bölüm 5](#5-nihai-model)'te.
 
 Yayımlanmış hazır modellerle karşılaştırma ayrı dokümanda: [`external/README.md`](external/README.md). Orada test sisi farklı bir üretimle eklendi.
 
@@ -114,7 +114,9 @@ Yalnızca doğrulamaya neredeyse tam güvenirsek YOLOv8n öne geçer.
 
 ## 5. Nihai model
 
-YOLO26n seçildi:
+YOLO26n seçildi. Eğittiğimiz bu ağırlık, hazır modellerle karşılaştırmada ve ana README'de **AeroHumaze** adıyla anılır (*aero* + *human* + *haze*). Mimari Ultralytics'e aittir. Bu dokümanda mimariler karşılaştırıldığı için YOLO26n adı korundu.
+
+Seçim gerekçesi:
 
 - Genelleme: Doğrulamadan teste en az düşen model (0,747 → 0,713). YOLOv8n 0,760 → 0,670.
 - Recall: Kurtarmada kaçırılan insan, yanlış alarmdan pahalıdır. YOLO26n recall'da doğrulamada 0,759 ve testte 0,760 ile üst sıralarda.
@@ -139,7 +141,7 @@ Sis giderme testte ham modeli geçemedi. Sisli 36 test görüntüsünde mAP50:
 | Sabit Fast DCP, omega 0,85 | 0,644 | −0,069 [−0,106, −0,029] |
 | Sis düzeyine göre ayarlanan DCP | 0,689 | −0,024 [−0,062, +0,017] |
 
-Tam rapor: [`comparison/adaptive_dcp.md`](comparison/adaptive_dcp.md). Ham model, eğitimdekiyle aynı üretilen sentetik sisten pek etkilenmiyor: test mAP50 temiz 0,680, hafif 0,756, orta 0,625, yoğun 0,804. Bu kümede zayıf nokta sis değil, precision. Farklı üretilmiş siste durum değişiyor: aynı görüntülerde test mAP50'si 0,698'den 0,571'e düştü, bkz. [`external/README.md`](external/README.md#4-sis-üretiminin-etkisi). Sis giderme o kümede denenmedi.
+Tam rapor: [`comparison/adaptive_dcp.md`](comparison/adaptive_dcp.md). Ham model, eğitimdekiyle aynı üretilen sentetik sisten pek etkilenmiyor: test mAP50 temiz 0,680, hafif 0,756, orta 0,625, yoğun 0,804. Bu kümede zayıf nokta sis değil, precision. Farklı üretilmiş siste durum değişiyor: aynı görüntülerde test mAP50'si 0,698'den 0,571'e düştü, bkz. [`external/README.md`](external/README.md#4-sis-üretiminin-etkisi).
 
 Sis gidermenin sınırları:
 
